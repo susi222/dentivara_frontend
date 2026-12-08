@@ -1,0 +1,96 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE } from "@/lib/auth/constants";
+import { BACKEND_URL } from "@/lib/backend";
+
+/** Pages for signed-out visitors; signed-in users are sent to their dashboard instead. */
+const GUEST_PAGES = new Set(["/", "/login", "/register", "/admin/login"]);
+
+/** Admin and super admin accounts work in the admin area, not the applicant pages. */
+function isAdminRole(role: string | undefined) {
+  return role === "admin" || role === "super_admin";
+}
+
+/**
+ * Runs before the matched pages render.
+ * - Landing, login and sign-up: a signed-in user goes straight to /dashboard. The session is
+ *   verified with the backend first, so a stale cookie can't cause a redirect loop; it is
+ *   cleared and the page is shown normally.
+ * - Protected pages: visitors without a session cookie are sent to /login. This is a fast,
+ *   optimistic check; the pages themselves verify the session with the backend.
+ */
+export async function proxy(request: NextRequest) {
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+
+  const path = request.nextUrl.pathname;
+  const adminArea = path === "/admin" || path.startsWith("/admin/");
+
+  if (GUEST_PAGES.has(path)) {
+    if (!token) return NextResponse.next();
+
+    const session = await checkSession(token);
+    if (session.status === "valid") {
+      const home = isAdminRole(session.role) ? "/admin" : "/dashboard";
+      return NextResponse.redirect(new URL(home, request.url));
+    }
+    const response = NextResponse.next();
+    if (session.status === "invalid") response.cookies.delete(SESSION_COOKIE);
+    return response;
+  }
+
+  if (!token) {
+    const login = adminArea ? "/admin/login" : "/login";
+    return NextResponse.redirect(new URL(login, request.url));
+  }
+
+  // Admins opening an applicant page go to the admin area instead.
+  if (!adminArea) {
+    const session = await checkSession(token);
+    if (session.status === "valid" && isAdminRole(session.role)) {
+      return NextResponse.redirect(new URL("/admin", request.url));
+    }
+  }
+  return NextResponse.next();
+}
+
+/**
+ * Asks the backend whether a session token is still valid. "unknown" (backend unreachable or
+ * erroring) leaves the visitor on the page they asked for rather than blocking it.
+ */
+async function checkSession(token: string): Promise<{
+  status: "valid" | "invalid" | "unknown";
+  role?: string;
+}> {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+      headers: { cookie: `${SESSION_COOKIE}=${token}` },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const data: { user?: { role?: string } } = await res
+        .json()
+        .catch(() => ({}));
+      return { status: "valid", role: data.user?.role };
+    }
+    if (res.status === 401) return { status: "invalid" };
+    return { status: "unknown" };
+  } catch {
+    return { status: "unknown" };
+  }
+}
+
+export const config = {
+  matcher: [
+    "/",
+    "/login",
+    "/register",
+    "/dashboard/:path*",
+    "/schools/:path*",
+    "/compare/:path*",
+    "/saved/:path*",
+    "/profile/:path*",
+    "/preparation/:path*",
+    "/applications/:path*",
+    "/interview-prep/:path*",
+    "/admin/:path*",
+  ],
+};

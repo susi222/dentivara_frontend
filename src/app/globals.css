@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3f8f6;
+  --foreground: #12302b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+
+  /* Ink: deep green-slate text */
+  --color-ink-950: #0b2420;
+  --color-ink-900: #12302b;
+  --color-ink-800: #1b3f38;
+  --color-ink-700: #2d5049;
+  --color-ink-600: #4a6862;
+  --color-ink-300: #b3c8c2;
+  --color-ink-200: #d3e2dd;
+  --color-ink-100: #e5efeb;
+
+  /* Aqua (named for history): deep teal-green brand accent */
+  --color-aqua-700: #0e5a50;
+  --color-aqua-600: #136c5f;
+  --color-aqua-500: #1d8a77;
+  --color-aqua-400: #4db39e;
+  --color-aqua-300: #a3dccd;
+  --color-aqua-100: #d5eee6;
+  --color-aqua-50: #ebf6f2;
+
+  /* Enamel: pale mint page and soft green neutrals */
+  --color-enamel: #f3f8f6;
+  --color-sand: #e9f2ee;
+  --color-sand-200: #d6e6df;
+
+  /* Coral: warm gum-pink highlight, used sparingly */
+  --color-coral-500: #ee6b58;
+  --color-coral-700: #b3382a;
+  --color-coral-100: #fde7e2;
+
+  --shadow-soft:
+    0 1px 2px rgb(11 36 32 / 0.04), 0 12px 32px -8px rgb(11 36 32 / 0.12);
+  --shadow-lift:
+    0 2px 4px rgb(11 36 32 / 0.05), 0 24px 56px -12px rgb(11 36 32 / 0.22);
+}
+
+/* The one dark surface of the app: deep teal at the top fading to ink. Used by the sidebar, the
+   school banner, the compare table header, the preparation card and the compare bar, so dark
+   areas always match. */
+.bg-deep {
+  background-color: var(--color-ink-950);
+  background-image: linear-gradient(
+    165deg,
+    var(--color-aqua-700) 0%,
+    #0c4841 42%,
+    #0b2f2a 100%
+  );
+}
+
+/* The soft mint wash at the top of pages without a full header band. */
+.bg-page-wash {
+  background-image: linear-gradient(
+    180deg,
+    #dff5ee 0,
+    #eff9f5 14rem,
+    var(--color-enamel) 26rem
+  );
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-aqua-500);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--color-aqua-300);
+  color: var(--color-ink-950);
+}
+
+.bg-dots {
+  background-image: radial-gradient(rgb(18 48 43 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-dots-light {
+  background-image: radial-gradient(
+    rgb(255 255 255 / 0.1) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes grow-ring {
+  from {
+    stroke-dashoffset: var(--ring-circumference);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+
+.animate-ring {
+  animation: grow-ring 1.4s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Scroll-driven reveal where supported; elements stay visible elsewhere. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Signed-in pages (AppHeader): room for the sidebar on wide screens, and for the tab bar along
+   the bottom on phones and tablets. Fixed bars near the bottom (the compare bar) sit above it. */
+@media (min-width: 64rem) {
+  body:has([data-app-sidebar]) {
+    padding-left: 15rem;
+  }
+
+  body:has([data-app-sidebar]) [data-above-tabbar] {
+    left: 15rem;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  body:has([data-app-sidebar]) {
+    padding-bottom: 4.5rem;
+  }
+
+  body:has([data-app-sidebar]) [data-above-tabbar] {
+    bottom: 4.25rem;
+  }
+}

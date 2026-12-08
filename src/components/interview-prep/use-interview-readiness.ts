@@ -1,0 +1,111 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  BENCH_ITEMS,
+  QUESTION_TYPES,
+  type BenchItemId,
+  type QuestionTypeId,
+} from "@/content/interview-prep";
+import { api } from "@/lib/profile/api";
+
+type Checklist<Id extends string> = {
+  percent: number;
+  ready: Id[];
+  total: number;
+};
+
+/**
+ * GET/PUT /api/interview-prep: the question types marked as ready and the score, with the bench
+ * test checklist and its own score under `bench`, all worked out by the server.
+ */
+export type InterviewReadiness = Checklist<QuestionTypeId> & {
+  bench: Checklist<BenchItemId>;
+};
+
+export type PrepItemId = QuestionTypeId | BenchItemId;
+
+/** The checklist with one item ticked or unticked (unchanged if the item isn't in it). */
+function toggled<Id extends string>(
+  list: Checklist<Id>,
+  ids: readonly Id[],
+  id: string,
+  ready: boolean,
+): Checklist<Id> {
+  if (!(ids as readonly string[]).includes(id)) return list;
+  const items = ids.filter((t) => (t === id ? ready : list.ready.includes(t)));
+  return {
+    ...list,
+    ready: items,
+    percent: Math.round((items.length / list.total) * 100),
+  };
+}
+
+/** Both checklists with one item ticked or unticked. */
+function withItem(
+  current: InterviewReadiness,
+  id: PrepItemId,
+  ready: boolean,
+): InterviewReadiness {
+  return {
+    ...toggled(
+      current,
+      QUESTION_TYPES.map((t) => t.id),
+      id,
+      ready,
+    ),
+    bench: toggled(
+      current.bench,
+      BENCH_ITEMS.map((t) => t.id),
+      id,
+      ready,
+    ),
+  };
+}
+
+/**
+ * The signed-in user's interview readiness (null while loading) and a setter that shows the
+ * change at once, then keeps the server's answer, or undoes it if saving failed.
+ */
+export function useInterviewReadiness() {
+  const [readiness, setReadiness] = useState<InterviewReadiness | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api<InterviewReadiness>("/api/interview-prep", {
+      signal: controller.signal,
+    })
+      .then(setReadiness)
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error(error);
+      });
+    return () => controller.abort();
+  }, []);
+
+  // Which save is the latest: only its answer is kept, so a slower answer to an earlier tick
+  // can't undo a tick made since.
+  const latestSave = useRef(0);
+
+  async function setReady(id: PrepItemId, ready: boolean) {
+    if (!readiness) return;
+    const apply = (value: boolean) =>
+      setReadiness((current) => current && withItem(current, id, value));
+    apply(ready);
+    setSaveFailed(false);
+    const save = ++latestSave.current;
+    try {
+      const saved = await api<InterviewReadiness>(`/api/interview-prep/${id}`, {
+        method: "PUT",
+        body: { ready },
+      });
+      if (save === latestSave.current) setReadiness(saved);
+    } catch (error) {
+      console.error(error);
+      apply(!ready);
+      setSaveFailed(true);
+    }
+  }
+
+  return { readiness, saveFailed, setReady };
+}

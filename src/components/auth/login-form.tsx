@@ -1,0 +1,159 @@
+"use client";
+
+import { LockKeyhole, Mail } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useActionState, useState, type ReactNode } from "react";
+import { submitAuthForm } from "@/lib/auth/client";
+import { loginSchema, type AuthFormState } from "@/lib/auth/validation";
+import { FormField } from "./form-field";
+import { Notice } from "./notice";
+import { SubmitButton } from "./submit-button";
+import { useLiveValidation } from "./use-live-validation";
+
+/** `notice`: a status message (e.g. "logged out") shown until a login error replaces it. */
+export function LoginForm({ notice }: { notice?: ReactNode }) {
+  const router = useRouter();
+  const [state, action, pending] = useActionState<AuthFormState, FormData>(
+    async (_previous, formData) => {
+      const error = await submitAuthForm("/api/auth/login", formData);
+      if (error) return error;
+      router.push("/dashboard");
+      return {};
+    },
+    {},
+  );
+  const { catchUp, ...form } = useLiveValidation(loginSchema, state, action);
+
+  return (
+    // onSubmit validates first, then calls `action`, which posts the form to the backend API.
+    <form
+      action={action}
+      onSubmit={form.onSubmit}
+      ref={catchUp}
+      onChange={form.onChange}
+      onBlur={form.onBlur}
+      noValidate
+      className="space-y-5"
+    >
+      {state.code === "account_closing" ? (
+        <KeepAccountChoice message={state.message} deleteOn={state.deleteOn} />
+      ) : state.code === "use_admin_login" ? (
+        <Notice tone="error">
+          {state.message}{" "}
+          <Link
+            href="/admin/login"
+            className="font-semibold underline underline-offset-2"
+          >
+            Go to the admin login
+          </Link>
+        </Notice>
+      ) : state.message ? (
+        <Notice tone="error">{state.message}</Notice>
+      ) : (
+        notice
+      )}
+      <FormField
+        id="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        icon={Mail}
+        defaultValue={state.values?.email}
+        errors={form.errorsFor("email")}
+      />
+      <FormField
+        id="password"
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        icon={LockKeyhole}
+        errors={form.errorsFor("password")}
+      />
+      <SubmitButton
+        pending={pending}
+        label="Log in"
+        pendingLabel="Logging in…"
+      />
+    </form>
+  );
+}
+
+/**
+ * Logged in to an account they deleted (still in its grace period): keep it, or let the
+ * deletion go ahead. Nothing changes until they choose.
+ */
+function KeepAccountChoice({
+  message,
+  deleteOn,
+}: {
+  message?: string;
+  deleteOn?: string;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function keep() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/keep-account", { method: "POST" });
+      if (res.ok) {
+        router.push("/dashboard?restored=1");
+        return;
+      }
+      setError(
+        res.status === 401
+          ? "That took too long. Please log in again."
+          : "Something went wrong. Please try again.",
+      );
+    } catch {
+      setError(
+        "We couldn't reach the server. Check your connection and try again.",
+      );
+    }
+    setBusy(false);
+  }
+
+  async function letItGo() {
+    setBusy(true);
+    // Ends the short login; the deletion stays as it was.
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    const day = deleteOn?.slice(0, 10) ?? "1";
+    // A full page load, so the login form starts afresh.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`/login?deleted=${day}`);
+  }
+
+  return (
+    <div
+      role="alert"
+      className="border-coral-500/30 bg-coral-100/40 space-y-3 rounded-xl border p-4 text-sm"
+    >
+      <p className="text-ink-950 font-semibold">{message}</p>
+      <p className="text-ink-700">
+        Keeping it cancels the deletion, with everything in it as you left it.
+      </p>
+      {error && <p className="text-coral-700 font-medium">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={keep}
+          disabled={busy}
+          className="bg-aqua-700 inline-flex min-h-10 items-center rounded-full px-4 font-semibold text-white hover:opacity-90 disabled:opacity-50"
+        >
+          Keep my account
+        </button>
+        <button
+          type="button"
+          onClick={letItGo}
+          disabled={busy}
+          className="border-ink-200 text-ink-800 hover:border-coral-500 inline-flex min-h-10 items-center rounded-full border bg-white px-4 font-semibold disabled:opacity-50"
+        >
+          Continue with deletion
+        </button>
+      </div>
+    </div>
+  );
+}

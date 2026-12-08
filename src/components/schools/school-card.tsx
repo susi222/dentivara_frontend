@@ -1,0 +1,235 @@
+import {
+  ArrowUpRight,
+  CalendarClock,
+  CalendarRange,
+  Check,
+  Coins,
+  GitCompareArrows,
+  MapPin,
+  type LucideIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { CampusArt } from "@/components/illustrations/hero-art";
+import type { ReactNode } from "react";
+import { deadline, formatDeadline, SOON_DAYS } from "@/lib/schools/deadline";
+import {
+  firstPart,
+  idpStatus,
+  isUnavailable,
+  tuitionHeadline,
+} from "@/lib/schools/format";
+import type { SchoolSummary } from "@/lib/schools/types";
+import { IdpBadge, ProgramTypeBadge, VisaBadge } from "./badges";
+import { SaveButton } from "./save-button";
+import { SchoolBadge } from "./school-badge";
+
+type CompareProps = {
+  /** This school is in the comparison selection. */
+  selected: boolean;
+  /** Two other schools are already selected. */
+  selectionFull: boolean;
+  onToggle: () => void;
+};
+
+/**
+ * One school as a full-width row: logo (or initials) badge, name and location, then program length,
+ * tuition and deadline, with Save and Compare buttons. The school name is a link stretched over
+ * the whole row, so the row opens the details page while the buttons stay separately clickable.
+ */
+export function SchoolCard({
+  school,
+  compare,
+}: {
+  school: SchoolSummary;
+  compare: CompareProps;
+}) {
+  const { selected, selectionFull, onToggle } = compare;
+  return (
+    <li
+      data-testid="school-card"
+      className={`group shadow-soft relative overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_top_right,var(--color-aqua-50),transparent_45%)] p-5 transition-all duration-200 hover:shadow-[0_14px_34px_-16px_rgb(11_36_32/0.35)] sm:p-6 ${
+        selected
+          ? "border-aqua-600 ring-aqua-600 ring-1"
+          : "border-ink-100 hover:border-aqua-300"
+      }`}
+    >
+      {/* A campus drawing fading in at the top right (wider screens) */}
+      <CampusArt
+        id={`campus-${school.slug}`}
+        className="pointer-events-none absolute top-2 right-2 hidden h-24 w-auto [mask-image:linear-gradient(to_left,black_55%,transparent)] opacity-90 sm:block"
+      />
+      <div className="flex items-start gap-4">
+        <SchoolBadge
+          slug={school.slug}
+          university={school.university || school.name}
+        />
+        <div className="min-w-0 flex-1">
+          <div className="space-y-2.5">
+            <div className="min-w-0 sm:pr-44">
+              <h2 className="text-ink-950 text-lg leading-snug font-semibold tracking-tight">
+                <Link
+                  href={`/schools/${school.slug}`}
+                  className="after:absolute after:inset-0 after:rounded-2xl"
+                >
+                  {school.name}
+                </Link>
+              </h2>
+              <p className="text-ink-600 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm">
+                <span>{school.university}</span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin aria-hidden="true" className="size-3.5" />
+                  {school.city}, {school.state}
+                </span>
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <ProgramTypeBadge type={school.programType} />
+              <VisaBadge value={school.acceptsInternational} />
+              {idpStatus(school.internationalDentistProgram) ===
+              "yes" ? null : (
+                <IdpBadge value={school.internationalDentistProgram} />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Indented under the name on wider screens; full width on phones. */}
+      <div className="sm:pl-[60px]">
+        <dl className="sm:divide-ink-100 mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 sm:gap-x-0 sm:divide-x">
+          <Fact label="Duration" icon={CalendarRange}>
+            {isUnavailable(school.programDuration) ? (
+              <Muted>Not published</Muted>
+            ) : (
+              firstPart(school.programDuration)
+            )}
+          </Fact>
+          <Fact label="Tuition" icon={Coins}>
+            <TuitionSummary text={school.tuitionFees} />
+          </Fact>
+          <Fact label="Deadline" icon={CalendarClock}>
+            <DeadlineSummary value={school.deadlineDate} />
+          </Fact>
+        </dl>
+
+        <div className="border-ink-100 mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+          <span
+            aria-hidden="true"
+            className="text-aqua-700 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 group-hover:underline"
+          >
+            View details
+            <ArrowUpRight className="size-4" />
+          </span>
+          {/* Above the stretched link, so they act instead of opening the details page. */}
+          <div className="flex items-center gap-2">
+            <SaveButton school={school} variant="outline" />
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-pressed={selected}
+              aria-label={`Compare ${school.name}`}
+              disabled={!selected && selectionFull}
+              title={
+                !selected && selectionFull
+                  ? "You can compare two schools at a time"
+                  : undefined
+              }
+              className={`relative z-10 inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                selected
+                  ? "border-aqua-700 bg-aqua-700 text-white"
+                  : "border-aqua-700/60 text-ink-900 hover:bg-aqua-50 bg-white"
+              }`}
+            >
+              {selected ? (
+                <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+              ) : (
+                <GitCompareArrows aria-hidden="true" className="size-4" />
+              )}
+              Compare
+            </button>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** A labelled fact in the row, with its icon: duration, tuition or deadline. */
+function Fact({
+  label,
+  icon: Icon,
+  children,
+}: {
+  label: string;
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 gap-2.5 sm:px-5 sm:first:pl-0">
+      <Icon
+        aria-hidden="true"
+        className="text-aqua-600 mt-0.5 size-[18px] shrink-0"
+      />
+      <div className="min-w-0">
+        <dt className="text-ink-600 text-xs font-medium">{label}</dt>
+        <dd className="text-ink-950 mt-0.5 text-[15px] font-semibold">
+          {children}
+        </dd>
+      </div>
+    </div>
+  );
+}
+
+function Muted({ children }: { children: ReactNode }) {
+  return <span className="text-ink-600 font-normal">{children}</span>;
+}
+
+function TuitionSummary({ text }: { text: string }) {
+  const tuition = tuitionHeadline(text);
+  if (!tuition) return <Muted>Not published</Muted>;
+  return (
+    <>
+      <span className="tabular-nums">{tuition.amount}</span>
+      {tuition.note ? (
+        <span
+          className="text-ink-600 block truncate text-xs font-normal"
+          title={text}
+        >
+          {tuition.note}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function DeadlineSummary({ value }: { value: string }) {
+  const d = deadline(value);
+  if (d.status === "none") return <Muted>Not published</Muted>;
+  if (d.status === "passed") {
+    return (
+      <>
+        <span className="text-ink-700">{formatDeadline(d)}</span>
+        <span className="text-ink-600 block text-xs font-normal">Passed</span>
+      </>
+    );
+  }
+  return (
+    <>
+      {formatDeadline(d)}
+      <span
+        className={`block text-xs ${
+          d.daysLeft <= SOON_DAYS
+            ? "text-coral-700 font-semibold"
+            : "text-ink-600 font-normal"
+        }`}
+      >
+        {d.yearly
+          ? "Every year"
+          : d.daysLeft === 0
+            ? "Today"
+            : `${d.daysLeft} days left`}
+      </span>
+    </>
+  );
+}

@@ -1,0 +1,178 @@
+"use client";
+
+import { LockKeyhole, Mail, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
+import { submitAuthForm } from "@/lib/auth/client";
+import {
+  PASSWORD_RULES,
+  registerSchema,
+  type AuthFormState,
+} from "@/lib/auth/validation";
+import { FormField } from "./form-field";
+import { Notice } from "./notice";
+import { PasswordChecklist } from "./password-checklist";
+import { SubmitButton } from "./submit-button";
+import { useLiveValidation } from "./use-live-validation";
+
+const RULE_MESSAGES = new Set<string>(
+  PASSWORD_RULES.map((rule) => rule.message),
+);
+
+export function RegisterForm() {
+  const router = useRouter();
+  const [created, setCreated] = useState(false);
+  const [state, action, pending] = useActionState<AuthFormState, FormData>(
+    async (_previous, formData) => {
+      const error = await submitAuthForm("/api/auth/register", formData);
+      if (error) return error;
+      // New users see an "account created" message on the dashboard. Until it opens (or if
+      // the connection drops on the way), the form says so with a way to continue.
+      setCreated(true);
+      router.push("/dashboard?welcome=1");
+      return {};
+    },
+    {},
+  );
+  const { catchUp, ...form } = useLiveValidation(registerSchema, state, action);
+  const passwordErrors = form.errorsFor("password");
+  const termsError = form.errorsFor("acceptTerms")?.[0];
+
+  // If the dashboard hasn't opened a few seconds after sign-up (the in-app navigation
+  // occasionally stalls), load it directly. Leaving this page cancels the timer.
+  useEffect(() => {
+    if (!created) return;
+    const timer = window.setTimeout(
+      // A full page load on purpose: it's the fallback for when router.push stalls.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      () => window.location.assign("/dashboard?welcome=1"),
+      4000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [created]);
+
+  if (created) {
+    return (
+      <div className="space-y-4">
+        <Notice tone="success">
+          Your account was created. Opening your dashboard…
+        </Notice>
+        <a
+          href="/dashboard?welcome=1"
+          className="bg-aqua-700 hover:bg-ink-900 inline-flex min-h-11 w-full items-center justify-center rounded-full px-5 text-sm font-semibold text-white"
+        >
+          Continue to your dashboard
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    // onSubmit validates first, then calls `action`, which posts the form to the backend API.
+    <form
+      action={action}
+      onSubmit={form.onSubmit}
+      ref={catchUp}
+      onChange={form.onChange}
+      onBlur={form.onBlur}
+      noValidate
+      className="space-y-5"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField
+          id="firstName"
+          label="First name"
+          autoComplete="given-name"
+          icon={UserRound}
+          defaultValue={state.values?.firstName}
+          errors={form.errorsFor("firstName")}
+        />
+        <FormField
+          id="lastName"
+          label="Last name"
+          autoComplete="family-name"
+          defaultValue={state.values?.lastName}
+          errors={form.errorsFor("lastName")}
+        />
+      </div>
+      <FormField
+        id="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        icon={Mail}
+        defaultValue={state.values?.email}
+        errors={form.errorsFor("email")}
+      />
+      <FormField
+        id="password"
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        icon={LockKeyhole}
+        // The checklist shows the rule messages, so only other errors (e.g. too long) go below.
+        errors={passwordErrors?.filter((error) => !RULE_MESSAGES.has(error))}
+        invalid={Boolean(passwordErrors?.length)}
+        describedById="password-rules"
+      >
+        <PasswordChecklist
+          id="password-rules"
+          value={form.valueOf("password")}
+          showUnmet={form.isActive("password")}
+        />
+      </FormField>
+      <FormField
+        id="confirmPassword"
+        label="Confirm password"
+        type="password"
+        autoComplete="new-password"
+        icon={LockKeyhole}
+        errors={form.errorsFor("confirmPassword")}
+      />
+      <div>
+        <label className="text-ink-700 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+          <input
+            id="acceptTerms"
+            name="acceptTerms"
+            type="checkbox"
+            value="true"
+            aria-invalid={Boolean(termsError) || undefined}
+            aria-describedby={termsError ? "acceptTerms-error" : undefined}
+            className="accent-aqua-700 mt-0.5 size-[18px] shrink-0"
+          />
+          <span>
+            I agree to the DentiVara{" "}
+            {/* New tab, so the half-filled form isn't lost. */}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="text-aqua-700 font-semibold underline underline-offset-2"
+            >
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="text-aqua-700 font-semibold underline underline-offset-2"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
+        {termsError && (
+          <p id="acceptTerms-error" className="text-coral-700 mt-1.5 text-sm">
+            {termsError}
+          </p>
+        )}
+      </div>
+      <SubmitButton
+        pending={pending}
+        label="Create account"
+        pendingLabel="Creating account…"
+      />
+    </form>
+  );
+}

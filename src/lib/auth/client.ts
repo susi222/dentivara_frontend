@@ -1,0 +1,68 @@
+import type { AuthField, AuthFormState } from "./validation";
+
+type AuthEndpoint =
+  "/api/auth/login" | "/api/auth/admin/login" | "/api/auth/register";
+
+/**
+ * Sends a login or sign-up form to the backend. On success the backend sets the session cookie
+ * and this returns null; otherwise it returns the form state to display (field errors from
+ * the backend, or a message), keeping what the user typed except passwords.
+ */
+export async function submitAuthForm(
+  endpoint: AuthEndpoint,
+  formData: FormData,
+): Promise<AuthFormState | null> {
+  const body = Object.fromEntries(
+    Array.from(formData, ([key, value]) => [key, String(value)]),
+  );
+  const values = {
+    firstName: body.firstName,
+    lastName: body.lastName,
+    email: body.email,
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return {
+      message:
+        "We couldn't reach the server. Check your connection and try again.",
+      values,
+    };
+  }
+  if (res.ok) return null;
+
+  const data: {
+    errors?: Partial<Record<AuthField, string[]>>;
+    message?: string;
+    code?: string;
+    deleteOn?: string;
+  } = await res.json().catch(() => ({}));
+  if (data.errors) return { errors: data.errors, values };
+  return {
+    message: data.message ?? "Something went wrong. Please try again.",
+    code: data.code,
+    deleteOn: data.deleteOn,
+    values,
+  };
+}
+
+/**
+ * Sends the user to the login page with a full page load, used when the API reports that the
+ * session has ended (401). A full load (not a client-side navigation) discards pages Next.js
+ * kept in memory, which may show the signed-out user's data, and leaves clean browser history.
+ */
+export function redirectToLogin(): void {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/login");
+}
+
+/** Ends the session on the backend. */
+export async function logOut(): Promise<void> {
+  await fetch("/api/auth/logout", { method: "POST" });
+}

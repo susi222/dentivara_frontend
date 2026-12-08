@@ -1,0 +1,317 @@
+import { expect, test } from "@playwright/test";
+import {
+  afterSubmit,
+  confirmInput,
+  logIn,
+  logOut,
+  password,
+  passwordInput,
+  registerUser,
+  uniqueEmail,
+} from "./helpers";
+
+test("unauthenticated users are redirected from protected pages to login", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+
+  const api = await page.request.get("/api/schools");
+  expect(api.status()).toBe(401);
+});
+
+test("register, log out, log in again and log out", async ({
+  page,
+}, testInfo) => {
+  const email = uniqueEmail(testInfo.project.name);
+
+  // 1. A new user can register and lands on the dashboard with a success message
+  await registerUser(page, "E2E Tester", email);
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
+  await afterSubmit(
+    page.getByText("Your account has been created"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+  ).toBeVisible();
+
+  await expect(page.getByText("Welcome, E2E Tester")).toBeVisible();
+
+  // The welcome message is shown once: the URL is cleaned up, so a refresh drops it
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+  ).toBeVisible();
+  await expect(page.getByText("Your account has been created")).toHaveCount(0);
+
+  // The header shows a profile menu with the user's name and email
+  const account = page.getByRole("button", {
+    name: "Account menu for E2E Tester",
+  });
+  await expect(account).toHaveText(/ET/);
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await account.click();
+  await expect(account).toHaveAttribute("aria-expanded", "true");
+  const menu = page.getByRole("menu", { name: "Account" });
+  await expect(menu).toContainText("E2E Tester");
+  await expect(menu).toContainText(email);
+  // Focus moves to the first item in the menu.
+  await expect(
+    menu.getByRole("menuitem", { name: "Your profile" }),
+  ).toBeFocused();
+  await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeVisible();
+  // Escape closes it and returns focus to the avatar button
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(account).toBeFocused();
+  // A click outside closes it too
+  await account.click();
+  // (Near the bottom of the screen: on phones the open menu covers the page heading.)
+  const viewport = page.viewportSize()!;
+  await page.mouse.click(8, viewport.height - 8);
+  await expect(menu).toHaveCount(0);
+
+  // 10. The user can log out
+  await logOut(page);
+  await afterSubmit(page).toHaveURL(/\/login\?loggedOut=1/);
+  await expect(page.getByText("You have been logged out.")).toBeVisible();
+
+  // 2 + 4. An existing user can log in and is redirected to the dashboard
+  await logIn(page, email);
+  await afterSubmit(page).toHaveURL(/\/dashboard$/);
+  await expect(
+    page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+  ).toBeVisible();
+
+  // 5. After logging out, the dashboard is protected again
+  await logOut(page);
+  await afterSubmit(page).toHaveURL(/\/login/);
+  await page.goto("/dashboard");
+  await afterSubmit(page).toHaveURL(/\/login$/);
+
+  // From the login page the user can go back to the home page
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "advanced-standing dental programs",
+  );
+});
+
+test("sign-up page links back to the top of the home page", async ({
+  page,
+}) => {
+  await page.goto("/register");
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  // Regression: with smooth scrolling, page changes used to open the home page at the bottom.
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("invalid credentials and duplicate emails are rejected", async ({
+  page,
+}, testInfo) => {
+  const email = uniqueEmail(testInfo.project.name);
+  await registerUser(page, "Duplicate Check", email);
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
+  await logOut(page);
+  await afterSubmit(page).toHaveURL(/\/login/);
+
+  // 3. Invalid login credentials are handled
+  await logIn(page, email, "wrong-password1");
+  await afterSubmit(page.getByText("Invalid email or password.")).toBeVisible();
+  await afterSubmit(page).toHaveURL(/\/login/);
+
+  // Duplicate registration with the same email is prevented (checked by the server)
+  await registerUser(page, "Duplicate Check", email);
+  await afterSubmit(
+    page.getByText("An account with this email already exists."),
+  ).toBeVisible();
+  // What the user typed is kept after the server error
+  await expect(page.getByLabel("First name")).toHaveValue("Duplicate");
+  await expect(page.getByLabel("Last name")).toHaveValue("Check");
+  await expect(passwordInput(page)).toHaveValue(password);
+});
+
+test("sign-up validates fields in real time and on submit", async ({
+  page,
+}) => {
+  await page.goto("/register");
+
+  // Errors appear while typing, before submitting
+  await page.getByLabel("Email").fill("not-an-email");
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await page.getByLabel("Email").fill("valid@example.com");
+  await expect(page.getByText("Enter a valid email address.")).toBeHidden();
+
+  await passwordInput(page).fill(password);
+  await confirmInput(page).fill("dental2027");
+  await expect(page.getByText("Passwords do not match.")).toBeVisible();
+  await confirmInput(page).fill(password);
+  await expect(page.getByText("Passwords do not match.")).toBeHidden();
+
+  // Submitting with a missing field shows the error and stays on the page
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("First name is required.")).toBeVisible();
+  await afterSubmit(page).toHaveURL(/\/register$/);
+});
+
+test("sign-up shows every missing-field error on submit", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("First name is required.")).toBeVisible();
+  await expect(page.getByText("Last name is required.")).toBeVisible();
+  await expect(page.getByText("Email is required.")).toBeVisible();
+  // Password rules are shown as an unmet checklist instead of error text
+  await expect(
+    page.locator("#password-rules li[data-state='unmet']"),
+  ).toHaveCount(3);
+  await expect(page.getByText("Please confirm your password.")).toBeVisible();
+  await expect(
+    page.getByText(
+      "Please agree to the Terms of Service and Privacy Policy to create an account.",
+    ),
+  ).toBeVisible();
+});
+
+test("password checklist updates as the user types", async ({ page }) => {
+  await page.goto("/register");
+  const rules = page.locator("#password-rules li");
+  await expect(rules).toHaveCount(3);
+
+  await passwordInput(page).fill("dental");
+  await expect(rules.filter({ hasText: "Contains a letter" })).toHaveAttribute(
+    "data-state",
+    "met",
+  );
+  await expect(
+    rules.filter({ hasText: "At least 8 characters" }),
+  ).toHaveAttribute("data-state", "unmet");
+
+  await passwordInput(page).fill("dental2026");
+  await expect(
+    page.locator("#password-rules li[data-state='met']"),
+  ).toHaveCount(3);
+});
+
+test("password fields can be shown and hidden", async ({ page }) => {
+  await page.goto("/register");
+  await passwordInput(page).fill(password);
+  await expect(passwordInput(page)).toHaveAttribute("type", "password");
+
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(passwordInput(page)).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(passwordInput(page)).toHaveAttribute("type", "password");
+
+  await page.getByRole("button", { name: "Show confirm password" }).click();
+  await expect(confirmInput(page)).toHaveAttribute("type", "text");
+});
+
+test("landing page header links to log in and sign up", async ({ page }) => {
+  await page.goto("/");
+  const mobileMenu = page.getByRole("button", { name: "Open menu" });
+  const isMobile = await mobileMenu.isVisible();
+  const nav = page.getByRole("navigation", {
+    name: isMobile ? "Mobile" : "Primary",
+  });
+
+  if (isMobile) await mobileMenu.click();
+  await nav.getByRole("link", { name: "Sign up" }).click();
+  await expect(page).toHaveURL(/\/register$/);
+
+  await page.goto("/");
+  if (isMobile) await mobileMenu.click();
+  await nav.getByRole("link", { name: "Log in" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("signed-in users who reopen the site go straight to the dashboard", async ({
+  page,
+  context,
+}, testInfo) => {
+  await registerUser(
+    page,
+    "Return Visitor",
+    uniqueEmail(testInfo.project.name),
+  );
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
+
+  // A new tab with the same cookies is like closing the browser and opening the site again.
+  const reopened = await context.newPage();
+  await reopened.goto("/");
+  await expect(reopened).toHaveURL(/\/dashboard$/);
+  await expect(
+    reopened.getByRole("heading", { name: "Dental Schools Dashboard" }),
+  ).toBeVisible();
+
+  // After logging out, the landing page is shown again.
+  await logOut(reopened);
+  await afterSubmit(reopened).toHaveURL(/\/login\?loggedOut=1/);
+  await reopened.goto("/");
+  await expect(reopened).toHaveURL(/\/$/);
+  await expect(reopened.getByRole("heading", { level: 1 })).toContainText(
+    "advanced-standing dental programs",
+  );
+});
+
+test("signed-in users opening login or sign-up go to the dashboard", async ({
+  page,
+}, testInfo) => {
+  await registerUser(page, "Guest Pages", uniqueEmail(testInfo.project.name));
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
+
+  for (const path of ["/login", "/register"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(
+      page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+    ).toBeVisible();
+  }
+});
+
+test("a stale session cookie does not cause a redirect loop", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  // A cookie for a session that no longer exists (e.g. deleted or expired).
+  await context.addCookies([
+    { name: "dentivara_session", value: "stale-token", url: baseURL! },
+  ]);
+
+  // The stale cookie is detected and cleared, so the landing page shows normally.
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "advanced-standing dental programs",
+  );
+  const cookies = await context.cookies();
+  expect(cookies.some((c) => c.name === "dentivara_session")).toBe(false);
+
+  // Login still works normally afterwards.
+  await page.goto("/login");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+});
+
+test("login and sign-up pages render without console errors", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  for (const path of ["/login", "/register"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
