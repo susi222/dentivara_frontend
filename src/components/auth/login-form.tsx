@@ -1,6 +1,7 @@
 "use client";
 
 import { LockKeyhole, Mail } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, type ReactNode } from "react";
 import { submitAuthForm } from "@/lib/auth/client";
@@ -60,6 +61,14 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
         icon={LockKeyhole}
         errors={form.errorsFor("password")}
       />
+      <p className="-mt-2 text-right text-sm">
+        <Link
+          href="/forgot-password"
+          className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
+        >
+          Forgot password?
+        </Link>
+      </p>
       <SubmitButton
         pending={pending}
         label="Log in"

@@ -20,6 +20,11 @@ type Props = {
   describedById?: string;
   /** Decorative icon shown inside the input, on the left. */
   icon?: LucideIcon;
+  /** Called with the value on every change (e.g. for a live password checklist). */
+  onValueChange?: (value: string) => void;
+  /** e.g. "numeric" for a code, so phones show the number pad. */
+  inputMode?: "text" | "numeric" | "email";
+  maxLength?: number;
 };
 
 /**
@@ -38,6 +43,9 @@ export function FormField({
   children,
   describedById,
   icon: Icon,
+  onValueChange,
+  inputMode,
+  maxLength,
 }: Props) {
   const [revealed, setRevealed] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -79,10 +87,17 @@ export function FormField({
           name={id}
           type={isPassword && revealed ? "text" : type}
           autoComplete={autoComplete}
+          inputMode={inputMode}
+          maxLength={maxLength}
           defaultValue={defaultValue}
           required
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
+          onChange={
+            onValueChange
+              ? (event) => onValueChange(event.target.value)
+              : undefined
+          }
           onKeyDown={isPassword ? updateCapsLock : undefined}
           onKeyUp={isPassword ? updateCapsLock : undefined}
           onBlur={isPassword ? () => setCapsLock(false) : undefined}

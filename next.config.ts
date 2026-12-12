@@ -29,6 +29,12 @@ const nextConfig: NextConfig = {
     return [
       // The separate admin login is gone: admins sign in on the normal login page.
       { source: "/admin/login", destination: "/login", permanent: false },
+      // Password resets use an emailed code now, entered on /forgot-password.
+      {
+        source: "/reset-password",
+        destination: "/forgot-password",
+        permanent: false,
+      },
       {
         source: "/interview-prep/:path+",
         destination: "/interview-prep",

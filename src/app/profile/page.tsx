@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ChangePasswordForm } from "@/components/admin/change-password-form";
 import { AuthGate } from "@/components/auth/auth-gate";
 import { AppHeader } from "@/components/layout/app-header";
 import { ProfileEditor } from "@/components/profile/profile-editor";
@@ -20,6 +21,9 @@ export default function ProfilePage() {
       <main id="main" className="bg-enamel bg-page-wash flex-1">
         <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
           <ProfileEditor />
+          <div className="mt-8">
+            <ChangePasswordForm />
+          </div>
         </div>
       </main>
     </>

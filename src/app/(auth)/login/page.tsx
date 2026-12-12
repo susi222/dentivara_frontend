@@ -27,6 +27,30 @@ export default function LoginPage({
           </Suspense>
         }
       />
+      <details className="group text-ink-600 text-sm">
+        <summary className="text-ink-700 hover:text-aqua-700 cursor-pointer text-center font-semibold">
+          Forgot which email you used?
+        </summary>
+        <p className="border-ink-100 bg-aqua-50/50 mt-3 rounded-xl border p-3 leading-relaxed">
+          Your username is the email address you signed up with. Try the
+          addresses you use most with{" "}
+          <Link
+            href="/forgot-password"
+            className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
+          >
+            Forgot password
+          </Link>
+          : a code arrives only at the one that has an account. Still stuck?
+          Email{" "}
+          <a
+            href={`mailto:${legal.supportEmail}`}
+            className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
+          >
+            {legal.supportEmail}
+          </a>{" "}
+          with your name and we&apos;ll help.
+        </p>
+      </details>
       <p className="text-ink-600 text-center text-sm">
         New to DentiVara?{" "}
         <Link
@@ -59,6 +83,13 @@ async function StatusNotice({ searchParams }: { searchParams: SearchParams }) {
         Your account is closed. It and all its data will be deleted for good{" "}
         {date ? `on ${date}` : `in ${legal.deletionGraceDays} days`}. Changed
         your mind? Log in before then to keep it.
+      </Notice>
+    );
+  }
+  if (params.reset) {
+    return (
+      <Notice tone="success">
+        Your password has been changed. Log in with your new password.
       </Notice>
     );
   }
