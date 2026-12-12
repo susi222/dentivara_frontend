@@ -1,21 +1,36 @@
 "use client";
 
-import { Ban, KeyRound, LockKeyhole, RotateCcw, Trash2 } from "lucide-react";
+import {
+  Ban,
+  KeyRound,
+  LockKeyhole,
+  LockKeyholeOpen,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Notice } from "@/components/auth/notice";
 
-type Account = { id: string; name: string; email: string; suspended: boolean };
+type Account = {
+  id: string;
+  name: string;
+  email: string;
+  suspended: boolean;
+  /** Sign-in locked after too many failed attempts. */
+  locked?: boolean;
+};
 
 type Message = { tone: "success" | "error"; text: string };
 
 /**
- * Super admins: suspend or reactivate an account, set a temporary password, and (optionally)
- * delete it. Every action asks first and is recorded in the activity log.
+ * Super admins: suspend or reactivate an account, unlock sign-in after too many failed
+ * attempts, set a temporary password, and (optionally) delete it. Every action asks first and is recorded in the activity log.
  */
 export function AccountActions({
   account,
   onChange,
   onDeleted,
+  onUnlocked,
   allowDelete = true,
   compact = false,
 }: {
@@ -23,6 +38,8 @@ export function AccountActions({
   /** After a suspend or reactivate: the new state. */
   onChange: (suspended: boolean) => void;
   onDeleted?: () => void;
+  /** After an unlock, or a new password (which also unlocks). */
+  onUnlocked?: () => void;
   allowDelete?: boolean;
   /** Smaller buttons, for a row in a list. */
   compact?: boolean;
@@ -82,6 +99,13 @@ export function AccountActions({
     }, `${who} can sign in again.`);
   }
 
+  function unlock() {
+    void run(async () => {
+      await call("/unlock", "POST");
+      onUnlocked?.();
+    }, `${who} can sign in with their password again.`);
+  }
+
   function remove() {
     if (
       !window.confirm(
@@ -103,6 +127,7 @@ export function AccountActions({
       await call("/password", "POST", { password });
       form.reset();
       setResetting(false);
+      onUnlocked?.();
     }, `New password set for ${who}. Share it with them; they've been signed out everywhere.`);
   }
 
@@ -113,6 +138,17 @@ export function AccountActions({
   return (
     <div className={compact ? "space-y-2" : "space-y-3"}>
       <div className="flex flex-wrap gap-2">
+        {account.locked && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={unlock}
+            className={`${button} bg-aqua-700 hover:bg-ink-900 text-white`}
+          >
+            <LockKeyholeOpen aria-hidden="true" className="size-4" />
+            Unlock sign-in
+          </button>
+        )}
         {account.suspended ? (
           <button
             type="button"

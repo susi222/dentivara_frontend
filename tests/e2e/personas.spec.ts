@@ -50,6 +50,8 @@ type Profile = {
   caapidToefl: boolean;
   caapidCredential: boolean;
   caapidDocuments: boolean;
+  dentpinObtained: boolean;
+  caapidAccountCreated: boolean;
 };
 
 type Steps = {
@@ -153,7 +155,11 @@ function makePersona(i: number): Persona {
   const caapid = i % 5; // how many of the 4 CAAPID sections are checked
   const profile: Profile = {
     firstName: i === 9 ? "Bartholomew-Alexander" : first,
-    lastName: i === 9 ? "Featherstonehaugh-Montgomery" : `${last} ${i}`,
+    // Letters ("AA", "AB", …), not a number, keep names unique: names may only contain letters.
+    lastName:
+      i === 9
+        ? "Featherstonehaugh-Montgomery"
+        : `${last} ${String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26))}`,
     phone: i % 3 === 0 ? null : `+1 (555) 01${String(i).padStart(2, "0")}-2000`,
     state,
     timeZone: state && i % 2 === 0 ? ZONE[state] : null,
@@ -179,6 +185,8 @@ function makePersona(i: number): Persona {
     caapidToefl: caapid >= 2,
     caapidCredential: caapid >= 3,
     caapidDocuments: caapid >= 4,
+    dentpinObtained: i % 3 !== 2,
+    caapidAccountCreated: i % 3 === 0,
   };
   const applications =
     i % 3 === 0
@@ -231,11 +239,14 @@ function stored(p: Profile): Profile {
 }
 
 /**
- * Preparation readiness, worked out here from the published rules (not by the app): board 20,
- * TOEFL 10, credential evaluation 10, documents 15 (resume 5, statement 5, letters 5 for 3),
- * CAAPID checks 5 (shared by 4 sections); the percentage of 60.
+ * Preparation readiness, worked out here from the published rules (not by the app): DENTPIN and
+ * CAAPID account 5 (half each), board 20, TOEFL 10, credential evaluation 10, documents 15
+ * (resume 5, statement 5, letters 5 for 3), CAAPID checks 5 (shared by 4 sections); the
+ * percentage of 65.
  */
 function expectedReadiness(p: Profile) {
+  const accounts =
+    (p.dentpinObtained ? 2.5 : 0) + (p.caapidAccountCreated ? 2.5 : 0);
   const board = p.inbdeStatus === "done" || p.nbdePassed ? 20 : 0;
   // A taken TOEFL counts once a score is entered.
   const toeflPoints =
@@ -257,7 +268,8 @@ function expectedReadiness(p: Profile) {
   ];
   const caapid = (5 * checks.filter(Boolean).length) / 4;
   return Math.round(
-    ((board + toeflPoints + credential + documents + caapid) / 60) * 100,
+    ((accounts + board + toeflPoints + credential + documents + caapid) / 65) *
+      100,
   );
 }
 

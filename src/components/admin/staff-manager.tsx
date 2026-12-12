@@ -24,6 +24,7 @@ type StaffMember = {
   role: Role;
   createdAt: string;
   suspendedAt: string | null;
+  signInLockedAt?: string | null;
 };
 
 type Errors = Partial<
@@ -155,7 +156,17 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
                             name,
                             email: member.email,
                             suspended: Boolean(member.suspendedAt),
+                            locked: Boolean(member.signInLockedAt),
                           }}
+                          onUnlocked={() =>
+                            setStaff((list) =>
+                              (list ?? []).map((m) =>
+                                m.id === member.id
+                                  ? { ...m, signInLockedAt: null }
+                                  : m,
+                              ),
+                            )
+                          }
                           onChange={(suspended) =>
                             setStaff((list) =>
                               (list ?? []).map((m) =>

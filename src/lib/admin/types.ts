@@ -23,6 +23,8 @@ export type AdminUser = {
   lastLoginAt: string | null;
   /** When a super admin suspended the account; null: active. */
   suspendedAt: string | null;
+  /** When sign-in was locked after too many failed attempts; null: not locked. */
+  signInLockedAt: string | null;
   /** The applicant deleted their account: it is closed, and deleted for good on this date. */
   deleteOn: string | null;
   /** When they last agreed to the terms, and which version; null: not yet. */

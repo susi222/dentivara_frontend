@@ -10,6 +10,7 @@ import {
   CloudCheck,
   FileText,
   GraduationCap,
+  IdCard,
   Languages,
   LoaderCircle,
   type LucideIcon,
@@ -27,6 +28,7 @@ import { initials } from "@/components/layout/profile-menu";
 import { announceReadiness } from "@/components/readiness/readiness-badge";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { ReadinessSteps } from "@/components/readiness/readiness-steps";
+import { ExternalLinkText } from "@/components/schools/field-value";
 import { api, ApiError, type FieldErrors } from "@/lib/profile/api";
 import {
   DOCUMENT_STATUS_LABELS,
@@ -105,6 +107,12 @@ function changes(draft: Draft, saved: Draft): ProfileUpdate {
 /** Sections of the page, in order, with the readiness step each one feeds. */
 const SECTIONS = [
   { id: "personal", title: "Personal details", icon: UserRound, step: null },
+  {
+    id: "accounts",
+    title: "DENTPIN and CAAPID",
+    icon: IdCard,
+    step: "accounts",
+  },
   { id: "exams", title: "Board exams", icon: GraduationCap, step: "board" },
   { id: "toefl", title: "TOEFL", icon: Languages, step: "toefl" },
   {
@@ -137,6 +145,8 @@ function sectionFilled(id: SectionId, d: Draft): boolean {
         "timeZone",
         "gender",
       ].every((k) => String(d[k as Editable]).trim() !== "");
+    case "accounts":
+      return d.dentpinObtained === true && d.caapidAccountCreated === true;
     case "exams":
       return d.inbdeStatus === "done" || d.nbdePassed === true;
     case "toefl":
@@ -582,6 +592,40 @@ export function ProfileEditor({
 
           {preparation && (
             <>
+              <Section
+                id="accounts"
+                draft={draft}
+                description="Do these first: you need a DENTPIN to book the iNBDE and to start your CAAPID application. We only ask whether you have them, never for the numbers."
+              >
+                <div className="divide-ink-100 divide-y">
+                  <Switch
+                    {...field("dentpinObtained")}
+                    label="I have my DENTPIN"
+                    description="Your ID from the American Dental Association. If you have ever registered for a U.S. dental exam, you already have one: don't register again."
+                    checked={checked("dentpinObtained")}
+                    onChange={(v) => set("dentpinObtained", v)}
+                  />
+                  <Switch
+                    {...field("caapidAccountCreated")}
+                    label="I've created my CAAPID account"
+                    description="The ADEA application service most advanced standing programs use. You'll need your DENTPIN to start."
+                    checked={checked("caapidAccountCreated")}
+                    onChange={(v) => set("caapidAccountCreated", v)}
+                  />
+                </div>
+                <p className="border-ink-100 text-ink-600 mt-2 flex flex-wrap gap-x-5 gap-y-1 border-t pt-4 text-sm">
+                  <span>Official sites:</span>
+                  <ExternalLinkText
+                    href="https://www.ada.org/dentpin"
+                    label="Get your DENTPIN (ADA)"
+                  />
+                  <ExternalLinkText
+                    href="https://www.adea.org/CAAPIDapp"
+                    label="Open ADEA CAAPID"
+                  />
+                </p>
+              </Section>
+
               <Section
                 id="exams"
                 draft={draft}

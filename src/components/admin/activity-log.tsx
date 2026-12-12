@@ -7,6 +7,7 @@ import {
   FileCheck2,
   KeyRound,
   Lock,
+  LockKeyholeOpen,
   LogIn,
   LogOut,
   RefreshCw,
@@ -34,6 +35,8 @@ type Action =
   | "password_changed"
   | "account_suspended"
   | "account_reactivated"
+  | "account_locked"
+  | "account_unlocked"
   | "account_deleted"
   | "password_reset"
   | "users_exported"
@@ -82,7 +85,12 @@ const FILTERS: { label: string; actions: Action[] }[] = [
   { label: "Sign-outs", actions: ["logout"] },
   {
     label: "Failed sign-ins",
-    actions: ["admin_login_failed", "admin_login_locked", "user_login_failed"],
+    actions: [
+      "admin_login_failed",
+      "admin_login_locked",
+      "user_login_failed",
+      "account_locked",
+    ],
   },
   { label: "Profile views", actions: ["user_viewed"] },
   { label: "Admin changes", actions: ["admin_added", "admin_removed"] },
@@ -91,6 +99,8 @@ const FILTERS: { label: string; actions: Action[] }[] = [
     actions: [
       "account_suspended",
       "account_reactivated",
+      "account_locked",
+      "account_unlocked",
       "account_deleted",
       "account_closed",
       "account_restored",
@@ -119,6 +129,11 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   account_suspended: { icon: Ban, tone: "bg-amber-50 text-amber-700" },
   account_reactivated: {
     icon: RotateCcw,
+    tone: "bg-emerald-50 text-emerald-700",
+  },
+  account_locked: { icon: Lock, tone: "bg-coral-100 text-coral-700" },
+  account_unlocked: {
+    icon: LockKeyholeOpen,
     tone: "bg-emerald-50 text-emerald-700",
   },
   account_deleted: { icon: Trash2, tone: "bg-coral-100 text-coral-700" },
@@ -212,6 +227,19 @@ function describe(entry: Entry): ReactNode {
       return (
         <>
           {actor} reactivated {target}&apos;s account
+        </>
+      );
+    case "account_locked":
+      return (
+        <>
+          {target}&apos;s sign-in was locked after too many failed attempts
+          (until they reset their password or are unlocked)
+        </>
+      );
+    case "account_unlocked":
+      return (
+        <>
+          {actor} unlocked sign-in for {target}
         </>
       );
     case "account_deleted":

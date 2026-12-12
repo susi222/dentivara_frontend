@@ -29,7 +29,7 @@ test("register, log out, log in again and log out", async ({
   const email = uniqueEmail(testInfo.project.name);
 
   // 1. A new user can register and lands on the dashboard with a success message
-  await registerUser(page, "E2E Tester", email);
+  await registerUser(page, "Eve Tester", email);
   await afterSubmit(page).toHaveURL(/\/dashboard/);
   await afterSubmit(
     page.getByText("Your account has been created"),
@@ -38,7 +38,7 @@ test("register, log out, log in again and log out", async ({
     page.getByRole("heading", { name: "Dental Schools Dashboard" }),
   ).toBeVisible();
 
-  await expect(page.getByText("Welcome, E2E Tester")).toBeVisible();
+  await expect(page.getByText("Welcome, Eve Tester")).toBeVisible();
 
   // The welcome message is shown once: the URL is cleaned up, so a refresh drops it
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -50,14 +50,14 @@ test("register, log out, log in again and log out", async ({
 
   // The header shows a profile menu with the user's name and email
   const account = page.getByRole("button", {
-    name: "Account menu for E2E Tester",
+    name: "Account menu for Eve Tester",
   });
   await expect(account).toHaveText(/ET/);
   await expect(page.getByRole("menu")).toHaveCount(0);
   await account.click();
   await expect(account).toHaveAttribute("aria-expanded", "true");
   const menu = page.getByRole("menu", { name: "Account" });
-  await expect(menu).toContainText("E2E Tester");
+  await expect(menu).toContainText("Eve Tester");
   await expect(menu).toContainText(email);
   // Focus moves to the first item in the menu.
   await expect(
@@ -144,9 +144,13 @@ test("sign-up validates fields in real time and on submit", async ({
 
   // Errors appear while typing, before submitting
   await page.getByLabel("Email").fill("not-an-email");
-  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await expect(
+    page.getByText("Enter a valid email address, like name@example.com."),
+  ).toBeVisible();
   await page.getByLabel("Email").fill("valid@example.com");
-  await expect(page.getByText("Enter a valid email address.")).toBeHidden();
+  await expect(
+    page.getByText("Enter a valid email address, like name@example.com."),
+  ).toBeHidden();
 
   await passwordInput(page).fill(password);
   await confirmInput(page).fill("dental2027");

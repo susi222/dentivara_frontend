@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { submitAuthForm } from "@/lib/auth/client";
 import {
+  EMAIL_MAX,
+  NAME_MAX,
   PASSWORD_RULES,
   registerSchema,
   type AuthFormState,
@@ -77,13 +79,15 @@ export function RegisterForm() {
       onChange={form.onChange}
       onBlur={form.onBlur}
       noValidate
-      className="space-y-5"
+      className="space-y-3"
     >
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           id="firstName"
           label="First name"
           autoComplete="given-name"
+          autoCapitalize="words"
+          maxLength={NAME_MAX}
           icon={UserRound}
           defaultValue={state.values?.firstName}
           errors={form.errorsFor("firstName")}
@@ -92,6 +96,8 @@ export function RegisterForm() {
           id="lastName"
           label="Last name"
           autoComplete="family-name"
+          autoCapitalize="words"
+          maxLength={NAME_MAX}
           defaultValue={state.values?.lastName}
           errors={form.errorsFor("lastName")}
         />
@@ -101,35 +107,46 @@ export function RegisterForm() {
         label="Email"
         type="email"
         autoComplete="email"
+        inputMode="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        maxLength={EMAIL_MAX}
         icon={Mail}
         defaultValue={state.values?.email}
         errors={form.errorsFor("email")}
       />
-      <FormField
-        id="password"
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        icon={LockKeyhole}
-        // The checklist shows the rule messages, so only other errors (e.g. too long) go below.
-        errors={passwordErrors?.filter((error) => !RULE_MESSAGES.has(error))}
-        invalid={Boolean(passwordErrors?.length)}
-        describedById="password-rules"
-      >
+      <div className="space-y-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            icon={LockKeyhole}
+            // The checklist shows the rule messages, so only other errors (e.g. too common)
+            // go below.
+            errors={passwordErrors?.filter(
+              (error) => !RULE_MESSAGES.has(error),
+            )}
+            invalid={Boolean(passwordErrors?.length)}
+            describedById="password-rules"
+          />
+          <FormField
+            id="confirmPassword"
+            label="Confirm password"
+            type="password"
+            autoComplete="new-password"
+            icon={LockKeyhole}
+            errors={form.errorsFor("confirmPassword")}
+          />
+        </div>
         <PasswordChecklist
           id="password-rules"
+          inline
           value={form.valueOf("password")}
           showUnmet={form.isActive("password")}
         />
-      </FormField>
-      <FormField
-        id="confirmPassword"
-        label="Confirm password"
-        type="password"
-        autoComplete="new-password"
-        icon={LockKeyhole}
-        errors={form.errorsFor("confirmPassword")}
-      />
+      </div>
       <div>
         <label className="text-ink-700 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
           <input
@@ -163,7 +180,10 @@ export function RegisterForm() {
           </span>
         </label>
         {termsError && (
-          <p id="acceptTerms-error" className="text-coral-700 mt-1.5 text-sm">
+          <p
+            id="acceptTerms-error"
+            className="text-coral-700 mt-1 text-[13px] leading-4"
+          >
             {termsError}
           </p>
         )}

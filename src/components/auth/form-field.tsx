@@ -25,6 +25,9 @@ type Props = {
   /** e.g. "numeric" for a code, so phones show the number pad. */
   inputMode?: "text" | "numeric" | "email";
   maxLength?: number;
+  /** Phone keyboards: "words" capitalises names, "none" suits emails and codes. */
+  autoCapitalize?: "none" | "words";
+  spellCheck?: boolean;
 };
 
 /**
@@ -46,6 +49,8 @@ export function FormField({
   onValueChange,
   inputMode,
   maxLength,
+  autoCapitalize,
+  spellCheck,
 }: Props) {
   const [revealed, setRevealed] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -71,7 +76,7 @@ export function FormField({
       <label htmlFor={id} className="text-ink-900 block text-sm font-semibold">
         {label}
       </label>
-      <div className="group/field relative mt-2">
+      <div className="group/field relative mt-1.5">
         {Icon && (
           <Icon
             aria-hidden="true"
@@ -89,6 +94,8 @@ export function FormField({
           autoComplete={autoComplete}
           inputMode={inputMode}
           maxLength={maxLength}
+          autoCapitalize={autoCapitalize}
+          spellCheck={spellCheck}
           defaultValue={defaultValue}
           required
           aria-invalid={invalid || undefined}
@@ -101,7 +108,7 @@ export function FormField({
           onKeyDown={isPassword ? updateCapsLock : undefined}
           onKeyUp={isPassword ? updateCapsLock : undefined}
           onBlur={isPassword ? () => setCapsLock(false) : undefined}
-          className={`text-ink-900 placeholder:text-ink-300 block min-h-12 w-full rounded-xl border bg-white px-4 py-3 text-base shadow-[inset_0_1px_2px_rgb(10_31_51/0.04)] transition-[border-color,box-shadow] outline-none focus:ring-4 ${
+          className={`text-ink-900 placeholder:text-ink-300 block min-h-11 w-full rounded-xl border bg-white px-4 py-2.5 text-base shadow-[inset_0_1px_2px_rgb(10_31_51/0.04)] transition-[border-color,box-shadow] outline-none focus:ring-4 ${
             isPassword ? "pr-14" : ""
           } ${Icon ? "pl-12" : ""} ${
             invalid
@@ -141,7 +148,10 @@ export function FormField({
       )}
       {children}
       {error && (
-        <p id={`${id}-error`} className="text-coral-700 mt-1.5 text-sm">
+        <p
+          id={`${id}-error`}
+          className="text-coral-700 mt-1 text-[13px] leading-4"
+        >
           {error}
         </p>
       )}

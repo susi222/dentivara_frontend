@@ -9,13 +9,23 @@ export function PasswordChecklist({
   id,
   value,
   showUnmet,
+  inline = false,
 }: {
   id: string;
   value: string;
   showUnmet: boolean;
+  /** The rules side by side on one line (wrapping on narrow screens). */
+  inline?: boolean;
 }) {
   return (
-    <ul id={id} className="mt-2.5 space-y-1 text-sm">
+    <ul
+      id={id}
+      className={
+        inline
+          ? "flex flex-wrap gap-x-5 gap-y-1 text-sm"
+          : "mt-2.5 space-y-1 text-sm"
+      }
+    >
       {PASSWORD_RULES.map((rule) => {
         const met = rule.test(value);
         const failed = !met && showUnmet;

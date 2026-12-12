@@ -8,19 +8,22 @@ export const metadata: Metadata = { title: "Create an account" };
 export default function RegisterPage() {
   return (
     <AuthCard
+      compact
       title="Create your account"
-      subtitle="Sign up to explore dental schools, international dentist programs and side-by-side comparisons."
+      // Short, so it stays on one line and the form fits without scrolling.
+      subtitle={
+        <>
+          Explore and compare dental programs. Already have an account?{" "}
+          <Link
+            href="/login"
+            className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
+          >
+            Log in
+          </Link>
+        </>
+      }
     >
       <RegisterForm />
-      <p className="text-ink-600 text-center text-sm">
-        Already have an account?{" "}
-        <Link
-          href="/login"
-          className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
-        >
-          Log in
-        </Link>
-      </p>
     </AuthCard>
   );
 }

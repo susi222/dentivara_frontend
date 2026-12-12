@@ -4,8 +4,13 @@ import { LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, type ReactNode } from "react";
+import { legal } from "@/content/legal";
 import { submitAuthForm } from "@/lib/auth/client";
-import { loginSchema, type AuthFormState } from "@/lib/auth/validation";
+import {
+  EMAIL_MAX,
+  loginSchema,
+  type AuthFormState,
+} from "@/lib/auth/validation";
 import { FormField } from "./form-field";
 import { Notice } from "./notice";
 import { SubmitButton } from "./submit-button";
@@ -39,6 +44,8 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
     >
       {state.code === "account_closing" ? (
         <KeepAccountChoice message={state.message} deleteOn={state.deleteOn} />
+      ) : state.code === "account_locked" ? (
+        <AccountLocked />
       ) : state.message ? (
         <Notice tone="error">{state.message}</Notice>
       ) : (
@@ -49,6 +56,10 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
         label="Email"
         type="email"
         autoComplete="email"
+        inputMode="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        maxLength={EMAIL_MAX}
         icon={Mail}
         defaultValue={state.values?.email}
         errors={form.errorsFor("email")}
@@ -75,6 +86,37 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
         pendingLabel="Logging in…"
       />
     </form>
+  );
+}
+
+/** Too many failed sign-ins: the account stays locked until they reset the password. */
+function AccountLocked() {
+  return (
+    <div
+      role="alert"
+      className="border-coral-500/30 bg-coral-100/40 space-y-3 rounded-xl border p-4 text-sm"
+    >
+      <p className="text-ink-950 font-semibold">
+        Your account has been locked after too many failed sign-in attempts.
+      </p>
+      <p className="text-ink-700">
+        Reset your password to unlock it. We&apos;ll email you a 6-digit code.
+        Need help? Contact{" "}
+        <a
+          href={`mailto:${legal.supportEmail}`}
+          className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
+        >
+          {legal.supportEmail}
+        </a>
+        .
+      </p>
+      <Link
+        href="/forgot-password"
+        className="bg-aqua-700 inline-flex min-h-10 items-center rounded-full px-4 font-semibold text-white hover:opacity-90"
+      >
+        Reset my password
+      </Link>
+    </div>
   );
 }
 

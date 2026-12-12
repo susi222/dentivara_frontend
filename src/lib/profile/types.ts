@@ -34,6 +34,9 @@ export type Profile = {
   resumeStatus: DocumentStatus;
   sopStatus: DocumentStatus;
   lettersCount: number;
+  /** Yes/no only: the DENTPIN and CAAPID numbers themselves are never stored. */
+  dentpinObtained: boolean;
+  caapidAccountCreated: boolean;
   caapidBoard: boolean;
   caapidToefl: boolean;
   caapidCredential: boolean;

@@ -118,6 +118,15 @@ export function AdminUserDetailView({
               },
             })
           }
+          onUnlocked={() =>
+            setState({
+              status: "ready",
+              detail: {
+                ...state.detail,
+                user: { ...state.detail.user, signInLockedAt: null },
+              },
+            })
+          }
           onDeleted={() => setState({ status: "deleted" })}
         />
       )}
@@ -129,11 +138,13 @@ function Detail({
   detail,
   superAdmin,
   onSuspendedChange,
+  onUnlocked,
   onDeleted,
 }: {
   detail: AdminUserDetail;
   superAdmin: boolean;
   onSuspendedChange: (suspended: boolean) => void;
+  onUnlocked: () => void;
   onDeleted: () => void;
 }) {
   const { user, applications } = detail;
@@ -180,6 +191,15 @@ function Detail({
         </Notice>
       )}
 
+      {user.signInLockedAt && (
+        <Notice tone="error">
+          Sign-in is locked (since {formatDate(user.signInLockedAt)}) after too
+          many failed attempts. They can unlock it by resetting their password
+          with &ldquo;Forgot password?&rdquo;
+          {superAdmin ? ", or you can unlock it below." : "."}
+        </Notice>
+      )}
+
       {user.deleteOn && (
         <Notice tone="error">
           {name || "This applicant"} deleted their account. It is closed and
@@ -200,8 +220,10 @@ function Detail({
               name,
               email: p.email,
               suspended: Boolean(user.suspendedAt),
+              locked: Boolean(user.signInLockedAt),
             }}
             onChange={onSuspendedChange}
+            onUnlocked={onUnlocked}
             onDeleted={onDeleted}
           />
         </section>
@@ -221,6 +243,11 @@ function Detail({
           <Field
             label="Gender"
             value={p.gender ? GENDER_LABELS[p.gender] : null}
+          />
+          <YesNo label="Has a DENTPIN" value={p.dentpinObtained} />
+          <YesNo
+            label="Created a CAAPID account"
+            value={p.caapidAccountCreated}
           />
         </Card>
 

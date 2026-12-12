@@ -122,6 +122,11 @@ export default function PrivacyPage() {
               "INBDE, NBDE or DAT status; TOEFL status and scores",
               "No",
             ],
+            [
+              "Application accounts",
+              "Whether you have an ADA DENTPIN and an ADEA CAAPID account (yes or no only; we never ask for the numbers)",
+              "No",
+            ],
             ["Credential evaluation", "ECE or WES status and GPA", "No"],
             [
               "Document progress",
@@ -361,7 +366,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             After several failed sign-in attempts, we temporarily stop further
-            attempts on that account and from that IP address.
+            attempts on that account and from that IP address. After repeated
+            failures, we lock the account until you reset your password, and
+            email you to let you know.
           </li>
           <li>
             If you forget your password, we email you a 6-digit code. We store
@@ -446,7 +453,8 @@ export default function PrivacyPage() {
       <LegalSection {...s.emails}>
         <p>
           We do not send marketing emails. We email you only about your account:
-          a password reset code when you ask for one, a security issue, or an
+          a password reset code when you ask for one, a warning if your account
+          is locked after failed sign-in attempts, a security issue, or an
           important change to this policy or our terms. If we ever offer
           newsletters or updates, we will ask first, and every such email will
           have an unsubscribe link.
