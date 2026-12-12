@@ -26,7 +26,7 @@ export function InterviewChecklist() {
           That change wasn&apos;t saved. Please try again.
         </p>
       )}
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Checklist
           id="interview-readiness"
           title="Interview Prep"
@@ -76,7 +76,7 @@ function Checklist({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="border-ink-100 shadow-soft overflow-hidden rounded-2xl border bg-white"
+      className="border-ink-100 shadow-soft flex flex-col overflow-hidden rounded-2xl border bg-white"
     >
       <div className="flex items-center gap-4 px-5 py-4 sm:px-6">
         {state ? (
@@ -101,11 +101,13 @@ function Checklist({
       </div>
 
       <fieldset
-        className="border-ink-100 border-t px-5 py-4 sm:px-6"
+        className="border-ink-100 flex-1 border-t px-5 py-4 sm:px-6"
         disabled={!state}
       >
         <legend className="sr-only">{legend}</legend>
-        <p className="text-ink-600 mb-2 text-sm">{note}</p>
+        <p className="text-ink-600 mb-2 text-sm leading-5 lg:min-h-10">
+          {note}
+        </p>
         <ul className="grid gap-y-1">
           {items.map((item) => {
             const ready = state?.ready.includes(item.id) ?? false;
@@ -145,21 +147,21 @@ function OtherTests() {
         Each school&apos;s page shows which of these it uses, under Interview
         and assessments.
       </p>
-      <ul className="mt-3 grid gap-3 md:grid-cols-3">
+      <ul className="mt-4 grid gap-6 md:grid-cols-3">
         {OTHER_TESTS.map((test) => {
           const Icon = GUIDE_ICONS[test.id];
           return (
             <li
               key={test.id}
-              className="border-ink-100 rounded-2xl border bg-white p-4 sm:p-5"
+              className="border-ink-100 shadow-soft flex flex-col rounded-2xl border bg-white p-5 sm:p-6"
             >
-              <h3 className="text-ink-950 flex items-center gap-2 font-semibold">
-                <span className="bg-aqua-50 text-aqua-700 grid size-8 place-items-center rounded-lg">
+              <h3 className="text-ink-950 flex items-center gap-3 text-base font-semibold">
+                <span className="bg-aqua-50 text-aqua-700 grid size-9 shrink-0 place-items-center rounded-xl">
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
                 {test.name}
               </h3>
-              <p className="text-ink-700 mt-2 text-sm leading-relaxed">
+              <p className="text-ink-700 mt-3 text-sm leading-relaxed">
                 {test.about}
               </p>
             </li>

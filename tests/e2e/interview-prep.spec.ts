@@ -73,12 +73,10 @@ test("interview readiness is a checklist of question types", async ({
   const other = page.getByRole("region", {
     name: "Other tests some schools use",
   });
-  for (const name of [
-    "If your school uses Kira",
-    "If your school uses Casper",
-    "If your school asks for a written test",
-  ]) {
-    await expect(other.getByRole("heading", { name })).toBeVisible();
+  for (const name of ["Kira", "Casper", "Written test"]) {
+    await expect(
+      other.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
   }
   await expect(other.getByRole("link")).toHaveCount(0);
 

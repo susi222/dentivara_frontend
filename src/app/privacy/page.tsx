@@ -69,7 +69,8 @@ export default function PrivacyPage() {
         </>,
         <>
           We use one cookie, only to keep you signed in. No tracking or
-          advertising cookies.
+          advertising cookies. We count page visits anonymously, without
+          cookies.
         </>,
         <>
           Questions? Email <Email address={legal.privacyEmail} />.
@@ -156,13 +157,23 @@ export default function PrivacyPage() {
             ["Sign-ins", "When you signed in and when each session ends"],
             [
               "Activity log",
-              "Important account events with the date, time and IP address: sign-up, sign-in, failed sign-in attempts, sign-out, data downloads and account deletion, plus staff actions on your account (viewing it, resetting its password, suspending or deleting it)",
+              "Important account events with the date, time and IP address: sign-up, sign-in, failed sign-in attempts, sign-out, password changes and resets, data downloads and account deletion, plus staff actions on your account (viewing it, resetting its password, suspending or deleting it)",
+            ],
+            [
+              "Password reset codes",
+              "When you ask to reset your password: a one-way hash of the 6-digit code we email you, when it expires, how many times it was tried, and the IP address that asked for it",
+            ],
+            [
+              "Page visit counts",
+              "Which page was visited (without search text or account IDs), the website you came from, and your country, device type, operating system and browser",
             ],
           ]}
         />
         <p>
-          We do not use analytics or advertising tools, so we do not record
-          which pages you visit or build a profile of your browsing.
+          We count page visits with Vercel Web Analytics to see which parts of
+          DentiVara are used. It does not use cookies or store your IP address,
+          and the counts are not linked to your account or name. We do not use
+          advertising tools or build a profile of your browsing.
         </p>
 
         <h3>Information from others</h3>
@@ -206,8 +217,8 @@ export default function PrivacyPage() {
               "Legal obligation and legitimate interests",
             ],
             [
-              "Understand how DentiVara is used overall (for example, how many users added a school), using totals that do not identify you",
-              "Totals and averages",
+              "Understand how DentiVara is used overall (for example, how many users added a school or which pages are visited most), using totals that do not identify you",
+              "Totals and averages, page visit counts",
               "Legitimate interests: improving the service",
             ],
           ]}
@@ -239,10 +250,25 @@ export default function PrivacyPage() {
             action on an account is logged.
           </li>
           <li>
-            <strong>Service providers.</strong> {legal.hostingProvider} hosts
-            the app and its database in {legal.dataLocation}. Providers may use
-            your information only to provide their service to us, under a
-            contract.
+            <strong>Service providers.</strong> These companies process
+            information for us, only to provide their service to us and under a
+            contract:
+            <ul>
+              <li>
+                <strong>Vercel</strong> hosts the website and app, and counts
+                page visits anonymously.
+              </li>
+              <li>
+                <strong>Supabase</strong> hosts the database where your account
+                and progress are stored, in {legal.dataLocation}.
+              </li>
+              <li>
+                <strong>Google (Gmail)</strong>, and later{" "}
+                <strong>Resend</strong>, deliver the emails we send you, such as
+                password reset codes. They receive your name, email address and
+                the email itself.
+              </li>
+            </ul>
           </li>
           <li>
             <strong>When the law requires it.</strong> We may share information
@@ -269,6 +295,12 @@ export default function PrivacyPage() {
           follow a link, that website&apos;s own privacy policy applies. We do
           not control those websites and are not responsible for how they handle
           your information.
+        </p>
+        <p>
+          School pages show a map from <strong>OpenStreetMap</strong>. To show
+          it, your browser loads the map from openstreetmap.org, which receives
+          your IP address and browser details under its own privacy policy. We
+          do not send it any of your account information.
         </p>
       </LegalSection>
 
@@ -300,6 +332,14 @@ export default function PrivacyPage() {
             expire.
           </li>
           <li>
+            <strong>Password reset codes</strong> stop working after 10 minutes
+            or once used, and are deleted automatically soon after.
+          </li>
+          <li>
+            <strong>Page visit counts</strong> are kept by Vercel as totals that
+            do not identify you.
+          </li>
+          <li>
             <strong>Emails to us</strong> are kept only as long as needed to
             answer you and keep a record of the request.
           </li>
@@ -318,6 +358,21 @@ export default function PrivacyPage() {
           <li>
             Only authorised staff can see user information, and their actions
             are logged.
+          </li>
+          <li>
+            After several failed sign-in attempts, we temporarily stop further
+            attempts on that account and from that IP address.
+          </li>
+          <li>
+            If you forget your password, we email you a 6-digit code. We store
+            only a hash of it. It expires after 10 minutes and can be tried at
+            most 5 times. Choosing a new password signs you out on every device.
+          </li>
+          <li>
+            If you forget which email address you signed up with, our support
+            team may ask you a few questions to confirm it is really you before
+            helping. We never tell anyone whether an email address has an
+            account.
           </li>
         </ul>
         <p>
@@ -390,17 +445,19 @@ export default function PrivacyPage() {
 
       <LegalSection {...s.emails}>
         <p>
-          We do not send marketing emails. We may email you about your account,
-          for example about a security issue or an important change to this
-          policy or our terms. If we ever offer newsletters or updates, we will
-          ask first, and every such email will have an unsubscribe link.
+          We do not send marketing emails. We email you only about your account:
+          a password reset code when you ask for one, a security issue, or an
+          important change to this policy or our terms. If we ever offer
+          newsletters or updates, we will ask first, and every such email will
+          have an unsubscribe link.
         </p>
       </LegalSection>
 
       <LegalSection {...s.cookies}>
         <p>
           We use only what the app needs to work. We do not use advertising or
-          tracking cookies, or third-party analytics.
+          tracking cookies. Our page visit counts (section{" "}
+          {s["what-we-collect"].n}) do not use cookies or browser storage.
         </p>
         <LegalTable
           caption="Cookies and browser storage DentiVara uses"
@@ -428,9 +485,9 @@ export default function PrivacyPage() {
         />
         <p>
           Because these are strictly necessary for the service, we do not show a
-          cookie banner. If we ever add optional cookies, such as analytics, we
-          will ask for your consent first. Blocking the session cookie in your
-          browser will stop you from signing in.
+          cookie banner. If we ever add optional cookies, we will ask for your
+          consent first. Blocking the session cookie in your browser will stop
+          you from signing in.
         </p>
       </LegalSection>
 

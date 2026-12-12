@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { siteConfig } from "@/content/site";
 import { env } from "@/lib/env";
@@ -55,8 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         {children}
-        {/* Vercel Web Analytics: cookieless page-view counts, only active on Vercel deployments. */}
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

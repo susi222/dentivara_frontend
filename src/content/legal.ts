@@ -9,7 +9,7 @@
 export const legal = {
   /** While true, both pages show a "draft under review" notice at the top. */
   draft: true,
-  lastUpdated: "8 December 2026",
+  lastUpdated: "12 December 2026",
   /**
    * What changed in the current version, shown to applicants who agreed to an older one
    * ("We've updated our terms"). When you make an important change: update this list and
@@ -25,7 +25,7 @@ export const legal = {
   address: "[registered address]",
   privacyEmail: "privacy@example.com",
   supportEmail: "support@example.com",
-  hostingProvider: "[hosting provider]",
+  /** Where Supabase keeps the database (the project's region, e.g. "the United States"). */
   dataLocation: "[country or region]",
   /**
    * How long the activity log keeps entries before they are deleted automatically. Must match

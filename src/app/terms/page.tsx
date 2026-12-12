@@ -136,6 +136,12 @@ export default function TermsPage() {
             If you think someone else has used your account, tell us straight
             away at <Email address={legal.supportEmail} />.
           </li>
+          <li>
+            Keep access to the email address on your account. It is your
+            username, and it is how you reset your password. If you lose access
+            to it, contact us at <Email address={legal.supportEmail} /> while
+            you can still sign in.
+          </li>
         </ul>
       </LegalSection>
 

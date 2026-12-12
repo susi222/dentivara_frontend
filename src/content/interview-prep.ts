@@ -576,19 +576,19 @@ export type BenchItemId = (typeof BENCH_ITEMS)[number]["id"];
 export const OTHER_TESTS: { id: GuideId; name: string; about: string }[] = [
   {
     id: "kira",
-    name: "If your school uses Kira",
+    name: "Kira",
     about:
       "You answer questions online on video (sometimes typed), with no live interviewer. Each question has a short countdown to think and one attempt to answer.",
   },
   {
     id: "casper",
-    name: "If your school uses Casper",
+    name: "Casper",
     about:
       "You respond online to short real-life scenarios, typed and on video. There is no right answer: it's about how you reason, communicate and show empathy.",
   },
   {
     id: "written-test",
-    name: "If your school asks for a written test",
+    name: "Written test",
     about:
       "It's usually the ADAT, a 200-question computer test of biomedical and clinical science and research (scored 200-800). A few schools ask for the DAT instead.",
   },
