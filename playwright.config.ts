@@ -18,7 +18,7 @@ function testDatabaseUrl(): string {
   if (!main) {
     try {
       main = parse(
-        readFileSync(path.join(__dirname, "../backend/.env.local")),
+        readFileSync(path.join(__dirname, "../dentivara_backend/.env.local")),
       ).DATABASE_URL;
     } catch {
       // No .env.local: fall through to the error below.
@@ -75,7 +75,7 @@ export default defineConfig({
   webServer: [
     {
       command: "npm run db:test:prepare && npm run start",
-      cwd: "../backend",
+      cwd: "../dentivara_backend",
       env: { PORT: String(BACKEND_PORT), DATABASE_URL: TEST_DATABASE_URL },
       url: `http://localhost:${BACKEND_PORT}/api/health`,
       // Always a fresh backend, so it can't be one left running on the real database.

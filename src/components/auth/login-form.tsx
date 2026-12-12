@@ -1,7 +1,6 @@
 "use client";
 
 import { LockKeyhole, Mail } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, type ReactNode } from "react";
 import { submitAuthForm } from "@/lib/auth/client";
@@ -18,6 +17,7 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
     async (_previous, formData) => {
       const error = await submitAuthForm("/api/auth/login", formData);
       if (error) return error;
+      // Every account signs in here; the proxy sends admins on to /admin.
       router.push("/dashboard");
       return {};
     },
@@ -38,16 +38,6 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
     >
       {state.code === "account_closing" ? (
         <KeepAccountChoice message={state.message} deleteOn={state.deleteOn} />
-      ) : state.code === "use_admin_login" ? (
-        <Notice tone="error">
-          {state.message}{" "}
-          <Link
-            href="/admin/login"
-            className="font-semibold underline underline-offset-2"
-          >
-            Go to the admin login
-          </Link>
-        </Notice>
       ) : state.message ? (
         <Notice tone="error">{state.message}</Notice>
       ) : (

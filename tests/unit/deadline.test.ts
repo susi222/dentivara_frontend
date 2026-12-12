@@ -67,6 +67,7 @@ describe("withinDeadline (dashboard deadline filter)", () => {
     programName: "",
     acceptsInternational: "Yes",
     deadlineDate,
+    abbreviations: "",
   });
   const schools = [
     school("Alpha", "2027-01-29"), // 69 days

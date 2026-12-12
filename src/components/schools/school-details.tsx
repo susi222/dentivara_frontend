@@ -218,6 +218,7 @@ function Hero({ school }: { school: SchoolDetail }) {
                 <SchoolBadge
                   slug={school.slug}
                   university={school.university || school.name}
+                  abbreviations={school.abbreviations}
                   size="lg"
                 />
               </span>

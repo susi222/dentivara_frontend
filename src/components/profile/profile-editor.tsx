@@ -24,6 +24,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Notice } from "@/components/auth/notice";
 import { initials } from "@/components/layout/profile-menu";
+import { announceReadiness } from "@/components/readiness/readiness-badge";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { ReadinessSteps } from "@/components/readiness/readiness-steps";
 import { api, ApiError, type FieldErrors } from "@/lib/profile/api";
@@ -220,6 +221,7 @@ export function ProfileEditor({
         });
         failedKey.current = null;
         setLoaded(data);
+        announceReadiness(data.readiness.percent);
         setErrors({});
         setSaveState("saved");
       } catch (error) {

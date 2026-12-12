@@ -15,32 +15,42 @@ function badgeColor(slug: string): string {
   return BADGE_COLORS[hash % BADGE_COLORS.length];
 }
 
+// Text sizes for badges of up to 3 letters, 4 letters and 5 letters.
 const sizes = {
-  md: { box: "size-11 rounded-lg p-1", text: ["text-sm", "text-[11px]"] },
-  lg: { box: "size-16 rounded-xl p-1.5", text: ["text-xl", "text-base"] },
+  md: {
+    box: "size-11 rounded-lg p-1",
+    text: ["text-sm", "text-[11px]", "text-[9px]"],
+  },
+  lg: {
+    box: "size-16 rounded-xl p-1.5",
+    text: ["text-xl", "text-base", "text-sm"],
+  },
 } as const;
 
 /**
- * The university's initials on a coloured tile. School logos are not shown: they are the
+ * The school's abbreviation on a coloured tile: the first of its known abbreviations ("UCSF",
+ * "NYU", "Penn"), or the university's initials when it has none. School logos are not shown: they are the
  * universities' trademarks and we have no permission to use them (see the legal guide).
  * Decorative: the school's name is always shown next to it.
  */
 export function SchoolBadge({
   slug,
   university,
+  abbreviations = "",
   size = "md",
 }: {
   slug: string;
   university: string;
+  abbreviations?: string;
   size?: keyof typeof sizes;
 }) {
   const s = sizes[size];
-  const text = initials(university);
+  const text = abbreviations.split(";")[0].trim() || initials(university);
   return (
     <span
       aria-hidden="true"
       className={`flex shrink-0 items-center justify-center font-bold tracking-tight text-white ${s.box} ${badgeColor(slug)} ${
-        text.length > 3 ? s.text[1] : s.text[0]
+        s.text[Math.min(Math.max(text.length - 3, 0), 2)]
       }`}
     >
       {text}

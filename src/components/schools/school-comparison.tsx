@@ -309,6 +309,7 @@ function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
                     <SchoolBadge
                       slug={school.slug}
                       university={school.university || school.name}
+                      abbreviations={school.abbreviations}
                     />
                   </span>
                   <div className="min-w-0">

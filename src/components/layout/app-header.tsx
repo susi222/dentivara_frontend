@@ -9,6 +9,10 @@ import {
   TabBarLinks,
 } from "./app-nav";
 import { SidebarToothArt } from "@/components/illustrations/images";
+import {
+  HeaderReadiness,
+  SidebarReadiness,
+} from "@/components/readiness/readiness-badge";
 import { TermsUpdateNotice } from "@/components/legal/terms-update-notice";
 import { Logo } from "./logo";
 import { ProfileMenu } from "./profile-menu";
@@ -27,8 +31,11 @@ export function AppHeader() {
       >
         <SidebarDecoration />
         <SidebarToothArt className="pointer-events-none absolute bottom-24 left-1/2 w-32 -translate-x-1/2 opacity-90" />
-        <div className="relative px-6 pt-7 pb-8">
+        <div className="relative px-6 pt-7 pb-6">
           <Logo onDark />
+        </div>
+        <div className="relative">
+          <SidebarReadiness />
         </div>
         <div className="relative flex-1 overflow-y-auto">
           {/* The current URL isn't known while pages with dynamic params are prerendered. */}
@@ -56,11 +63,14 @@ export function AppHeader() {
             </Suspense>
             <Logo />
           </div>
-          <Suspense
-            fallback={<span className="bg-ink-100 size-9 rounded-full" />}
-          >
-            <UserMenu placement="header" />
-          </Suspense>
+          <div className="flex shrink-0 items-center gap-x-3">
+            <HeaderReadiness />
+            <Suspense
+              fallback={<span className="bg-ink-100 size-9 rounded-full" />}
+            >
+              <UserMenu placement="header" />
+            </Suspense>
+          </div>
         </div>
       </header>
 

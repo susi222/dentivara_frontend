@@ -3,7 +3,7 @@ import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { BACKEND_URL } from "@/lib/backend";
 
 /** Pages for signed-out visitors; signed-in users are sent to their dashboard instead. */
-const GUEST_PAGES = new Set(["/", "/login", "/register", "/admin/login"]);
+const GUEST_PAGES = new Set(["/", "/login", "/register"]);
 
 /** Admin and super admin accounts work in the admin area, not the applicant pages. */
 function isAdminRole(role: string | undefined) {
@@ -37,10 +37,8 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  if (!token) {
-    const login = adminArea ? "/admin/login" : "/login";
-    return NextResponse.redirect(new URL(login, request.url));
-  }
+  // Every account, admins included, signs in on the one login page.
+  if (!token) return NextResponse.redirect(new URL("/login", request.url));
 
   // Admins opening an applicant page go to the admin area instead.
   if (!adminArea) {

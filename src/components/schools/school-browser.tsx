@@ -356,7 +356,7 @@ export function SchoolBrowser() {
               setQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Search school, university or city…"
+            placeholder="Search name, abbreviation or city…"
             className="border-ink-100 text-ink-900 placeholder:text-ink-600 focus:border-aqua-500 focus:ring-aqua-100 min-h-13 w-full rounded-2xl border bg-white pr-4 pl-12 text-[15px] shadow-[0_10px_28px_-18px_rgb(11_61_53/0.45)] focus:ring-4 focus:outline-none"
           />
         </div>

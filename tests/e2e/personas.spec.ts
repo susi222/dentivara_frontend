@@ -6,7 +6,7 @@ import {
   type APIRequestContext,
   type Page,
 } from "@playwright/test";
-import { afterSubmit, password, registerUser } from "./helpers";
+import { afterSubmit, logIn, password, registerUser } from "./helpers";
 
 /*
  * 32 applicants with different combinations of inputs, used end to end: each signs up through
@@ -505,7 +505,7 @@ const SUPER = { email: `${RUN}-super@example.com`, password: "SuperPass2026" };
 async function setUpAdmin(page: Page) {
   try {
     execSync(`npm run admin:create -- ${SUPER.email} E2E Superadmin`, {
-      cwd: path.join(__dirname, "../../../backend"),
+      cwd: path.join(__dirname, "../../../dentivara_backend"),
       env: {
         ...process.env,
         DATABASE_URL: process.env.E2E_TEST_DATABASE_URL,
@@ -527,14 +527,10 @@ async function setUpAdmin(page: Page) {
   }
 }
 
+/** Admins sign in on the normal login page and land in the admin area. */
 async function adminLogin(page: Page, email: string, pass: string) {
-  await page.goto("/admin/login");
-  const form = page
-    .locator("form")
-    .filter({ has: page.getByLabel("Admin email") });
-  await form.getByLabel("Admin email").fill(email);
-  await form.locator("#password").fill(pass);
-  await form.getByRole("button", { name: "Sign in to admin" }).click();
+  await page.goto("/login");
+  await logIn(page, email, pass);
   await afterSubmit(page).toHaveURL(/\/admin$/);
 }
 

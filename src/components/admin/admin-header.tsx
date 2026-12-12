@@ -10,7 +10,7 @@ import {
 } from "./admin-nav";
 
 const ACCOUNT = { href: "/admin/account", label: "My account" };
-const LOGOUT_TO = "/admin/login?loggedOut=1";
+const LOGOUT_TO = "/login?loggedOut=1";
 
 function AdminBrand() {
   return (

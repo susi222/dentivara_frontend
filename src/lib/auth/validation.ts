@@ -94,7 +94,7 @@ export type AuthField =
 export type AuthFormState = {
   errors?: Partial<Record<AuthField, string[]>>;
   message?: string;
-  /** e.g. "use_admin_login": an admin tried the applicant login. */
+  /** e.g. "suspended", "locked" or "account_closing" (see deleteOn). */
   code?: string;
   /** "account_closing": the day the closed account is deleted for good (ISO). */
   deleteOn?: string;

@@ -60,7 +60,7 @@ describe("schoolAssessments", () => {
 
   it("finds the schools in the dataset that publish these", () => {
     const rows: Record<string, string>[] = parse(
-      readFileSync("../backend/prisma/data/dental_schools.csv"),
+      readFileSync("../dentivara_backend/prisma/data/dental_schools.csv"),
       { columns: true },
     );
     const withKira = rows
@@ -80,7 +80,10 @@ describe("interview question types", () => {
   it("use the same ids as the backend's readiness score", async () => {
     const { QUESTION_TYPES } = await import("@/content/interview-prep");
     // The backend accepts and scores only the ids in QUESTION_TYPE_IDS.
-    const source = readFileSync("../backend/src/interview/types.ts", "utf8");
+    const source = readFileSync(
+      "../dentivara_backend/src/interview/types.ts",
+      "utf8",
+    );
     const list = source.slice(
       source.indexOf("QUESTION_TYPE_IDS = ["),
       source.indexOf("] as const"),
@@ -126,7 +129,7 @@ describe("writtenTests", () => {
 
   it("finds the schools in the dataset that mention one", () => {
     const rows: Record<string, string>[] = parse(
-      readFileSync("../backend/prisma/data/dental_schools.csv"),
+      readFileSync("../dentivara_backend/prisma/data/dental_schools.csv"),
       { columns: true },
     );
     const found = rows

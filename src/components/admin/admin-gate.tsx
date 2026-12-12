@@ -15,7 +15,7 @@ export async function AdminGate({
   children: (viewer: { id: string; role: Role }) => ReactNode;
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect("/login");
   if (!isAdminRole(user.role)) {
     return (
       <div className="border-ink-100 mx-auto max-w-lg rounded-3xl border bg-white p-8 text-center shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)]">

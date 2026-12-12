@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
@@ -35,16 +34,6 @@ export default function LoginPage({
           className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
         >
           Create an account
-        </Link>
-      </p>
-      <p className="border-ink-100 border-t pt-5 text-center text-sm">
-        <Link
-          href="/admin/login"
-          className="text-ink-700 hover:text-aqua-700 inline-flex items-center gap-1.5 font-semibold"
-        >
-          <ShieldCheck aria-hidden="true" className="size-4" />
-          Admin? Sign in here
-          <span aria-hidden="true">→</span>
         </Link>
       </p>
     </AuthCard>

@@ -76,7 +76,7 @@ export function setTermsVersion(email: string, version: string | null) {
   const sql = (v: string | null) =>
     v === null ? "NULL" : `'${v.replaceAll("'", "''")}'`;
   execSync("npx prisma db execute --stdin", {
-    cwd: path.join(__dirname, "../../../backend"),
+    cwd: path.join(__dirname, "../../../dentivara_backend"),
     env: { ...process.env, DATABASE_URL: process.env.E2E_TEST_DATABASE_URL },
     input: `UPDATE "User" SET "termsVersion" = ${sql(version)} WHERE email = ${sql(email.toLowerCase())};`,
     stdio: "pipe",

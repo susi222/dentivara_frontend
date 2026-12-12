@@ -1,7 +1,6 @@
 import type { AuthField, AuthFormState } from "./validation";
 
-type AuthEndpoint =
-  "/api/auth/login" | "/api/auth/admin/login" | "/api/auth/register";
+type AuthEndpoint = "/api/auth/login" | "/api/auth/register";
 
 /**
  * Sends a login or sign-up form to the backend. On success the backend sets the session cookie

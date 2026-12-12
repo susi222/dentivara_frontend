@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
   // addresses open the interview readiness checklist.
   async redirects() {
     return [
+      // The separate admin login is gone: admins sign in on the normal login page.
+      { source: "/admin/login", destination: "/login", permanent: false },
       {
         source: "/interview-prep/:path+",
         destination: "/interview-prep",

@@ -225,7 +225,7 @@ async function ok(
 function createSuperAdmin(s: (typeof SUPERS)[number]) {
   try {
     execSync(`npm run admin:create -- ${s.email} ${s.first} ${s.last}`, {
-      cwd: path.join(__dirname, "../../../backend"),
+      cwd: path.join(__dirname, "../../../dentivara_backend"),
       env: {
         ...process.env,
         DATABASE_URL: process.env.E2E_TEST_DATABASE_URL,
@@ -238,20 +238,18 @@ function createSuperAdmin(s: (typeof SUPERS)[number]) {
   }
 }
 
-/** Signs in on the admin login page; `expectAdmin` false leaves checking the result to the caller. */
+/**
+ * Signs in on the login page (the same one for every account); `expectAdmin` false leaves
+ * checking the result to the caller.
+ */
 async function adminLogin(
   page: Page,
   mail: string,
   pass: string,
   expectAdmin = true,
 ) {
-  await page.goto("/admin/login");
-  const form = page
-    .locator("form")
-    .filter({ has: page.getByLabel("Admin email") });
-  await form.getByLabel("Admin email").fill(mail);
-  await form.locator("#password").fill(pass);
-  await form.getByRole("button", { name: "Sign in to admin" }).click();
+  await page.goto("/login");
+  await logIn(page, mail, pass);
   if (expectAdmin) await afterSubmit(page).toHaveURL(/\/admin$/);
 }
 
@@ -261,19 +259,11 @@ async function asSuper(page: Page, k = 0) {
 }
 
 /** The status code of a sign-in attempt, in a fresh browser (signed out). */
-async function signInStatus(
-  browser: Browser,
-  mail: string,
-  pass: string,
-  admin = false,
-) {
+async function signInStatus(browser: Browser, mail: string, pass: string) {
   const ctx = await browser.newContext();
-  const res = await ctx.request.post(
-    admin ? "/api/auth/admin/login" : "/api/auth/login",
-    {
-      data: { email: mail, password: pass },
-    },
-  );
+  const res = await ctx.request.post("/api/auth/login", {
+    data: { email: mail, password: pass },
+  });
   const status = res.status();
   await ctx.close();
   return status;
@@ -375,12 +365,11 @@ test.describe("25 users, mixed roles and statuses", () => {
       for (const link of ["Users", "Admins", "Activity"]) {
         await expect(nav.getByRole("link", { name: link })).toBeVisible();
       }
-      // A super admin isn't an applicant: the applicant login turns them away.
-      const res = await page.request.post("/api/auth/login", {
+      // There is no separate admin login any more.
+      const res = await page.request.post("/api/auth/admin/login", {
         data: { email: s.email, password: s.pass },
       });
-      expect(res.status()).toBe(403);
-      expect((await res.json()).code).toBe("use_admin_login");
+      expect(res.status()).toBe(404);
     }
   });
 
@@ -490,11 +479,6 @@ test.describe("25 users, mixed roles and statuses", () => {
         timeout: 15_000,
       });
       expect((await api.get("/api/admin/users")).status()).toBe(403);
-      const asAdmin = await api.post("/api/auth/admin/login", {
-        data: { email: a.email, password },
-      });
-      expect(asAdmin.status()).toBe(403);
-      expect((await asAdmin.json()).code).toBe("not_admin");
 
       // Every third applicant signs out and back in through the pages.
       if (a.j % 3 === 0) {
@@ -584,16 +568,12 @@ test.describe("25 users, mixed roles and statuses", () => {
       }
     }
 
-    // An admin on the applicant login page is sent to the admin login.
+    // An admin signs in on the normal login page and lands in the admin area.
     const ctx = await browser.newContext();
     const p = await ctx.newPage();
     await p.goto("/login");
     await logIn(p, ADMINS[0].email, ADMIN_PASS);
-    await expect(
-      p.getByText("Admin accounts sign in on the admin login page."),
-    ).toBeVisible({
-      timeout: 15_000,
-    });
+    await afterSubmit(p).toHaveURL(/\/admin$/);
     await ctx.close();
   });
 
@@ -683,7 +663,7 @@ test.describe("25 users, mixed roles and statuses", () => {
     const by = (status: AdminStatus) =>
       ADMINS.find((a) => a.status === status)!;
 
-    // Suspended admin: the admin login says why.
+    // Suspended admin: the login page says why.
     const suspended = by("suspended");
     await ok(
       await api.post(`/api/admin/accounts/${idOf(suspended.email)}/suspend`),
@@ -705,10 +685,8 @@ test.describe("25 users, mixed roles and statuses", () => {
       }),
       "reset",
     );
-    expect(await signInStatus(browser, reset.email, ADMIN_PASS, true)).toBe(
-      401,
-    );
-    expect(await signInStatus(browser, reset.email, TEMP_PASS, true)).toBe(200);
+    expect(await signInStatus(browser, reset.email, ADMIN_PASS)).toBe(401);
+    expect(await signInStatus(browser, reset.email, TEMP_PASS)).toBe(200);
 
     // Removed on the Admins page.
     const removed = by("removed");
@@ -720,9 +698,7 @@ test.describe("25 users, mixed roles and statuses", () => {
     await expect(page.getByText(removed.email)).toHaveCount(0, {
       timeout: 15_000,
     });
-    expect(await signInStatus(browser, removed.email, ADMIN_PASS, true)).toBe(
-      401,
-    );
+    expect(await signInStatus(browser, removed.email, ADMIN_PASS)).toBe(401);
 
     // Super admins can't be suspended, reset or deleted here - not each other, not yourself.
     for (const s of SUPERS) {
@@ -734,9 +710,9 @@ test.describe("25 users, mixed roles and statuses", () => {
         403,
       );
     }
-    expect(
-      await signInStatus(browser, SUPERS[1].email, SUPERS[1].pass, true),
-    ).toBe(200);
+    expect(await signInStatus(browser, SUPERS[1].email, SUPERS[1].pass)).toBe(
+      200,
+    );
 
     const mine = (await staffList(api)).filter((s) =>
       s.email.startsWith(`${ID}-`),

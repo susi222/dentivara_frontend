@@ -15,7 +15,7 @@ import {
 
 const datasetRows = (): Record<string, string>[] =>
   // The dataset lives with the backend; these checks make sure the UI understands it.
-  parse(readFileSync("../backend/prisma/data/dental_schools.csv"), {
+  parse(readFileSync("../dentivara_backend/prisma/data/dental_schools.csv"), {
     columns: true,
   });
 
@@ -170,7 +170,9 @@ describe("tuitionHeadline", () => {
       ),
     ).toEqual({ amount: "$48,634", note: "for the non-degree semester" });
     expect(
-      tuitionHeadline("2026-27 IDS tuition; $135,700 per year (2 years); Plus fees"),
+      tuitionHeadline(
+        "2026-27 IDS tuition; $135,700 per year (2 years); Plus fees",
+      ),
     ).toEqual({ amount: "$135,700", note: "per year" });
   });
 
@@ -187,7 +189,10 @@ describe("tuitionHeadline", () => {
   it("finds an amount for every school that publishes tuition", () => {
     for (const row of datasetRows()) {
       if (isUnavailable(row["Tuition Fees"])) continue;
-      expect(tuitionHeadline(row["Tuition Fees"]), row["School Name"]).not.toBeNull();
+      expect(
+        tuitionHeadline(row["Tuition Fees"]),
+        row["School Name"],
+      ).not.toBeNull();
     }
   });
 });

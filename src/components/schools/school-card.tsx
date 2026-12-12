@@ -62,6 +62,7 @@ export function SchoolCard({
         <SchoolBadge
           slug={school.slug}
           university={school.university || school.name}
+          abbreviations={school.abbreviations}
         />
         <div className="min-w-0 flex-1">
           <div className="space-y-2.5">

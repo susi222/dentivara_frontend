@@ -22,6 +22,11 @@ export type SchoolSummary = {
   acceptsInternational: string;
   /** "2027-01-29", "--07-31" (yearly) or "": see lib/schools/deadline.ts. */
   deadlineDate: string;
+  /**
+   * "; "-separated abbreviations the school is known by, e.g. "UB; UBSDM; SUNY Buffalo".
+   * The first is shown on its badge; search matches all of them.
+   */
+  abbreviations: string;
 };
 
 /** Every dataset field, used by the details page and the comparison. */

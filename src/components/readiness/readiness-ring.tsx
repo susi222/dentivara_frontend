@@ -12,7 +12,11 @@ export function ReadinessRing({
   /** "dark" for use on the dark banner. */
   tone?: "light" | "dark";
 }) {
-  const stroke = Math.max(8, Math.round(size / 12));
+  // Small rings get a thinner stroke so "100%" still fits inside.
+  const stroke =
+    size < 56
+      ? Math.max(4, Math.round(size / 10))
+      : Math.max(8, Math.round(size / 12));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const value = Math.min(Math.max(percent, 0), 100);
@@ -20,7 +24,7 @@ export function ReadinessRing({
   return (
     <div
       role="img"
-      aria-label={`${value}% ${label}`}
+      aria-label={label ? `${value}% ${label}` : `${value}%`}
       className="relative shrink-0"
       style={{ width: size, height: size }}
     >
@@ -69,13 +73,15 @@ export function ReadinessRing({
         >
           {value}%
         </span>
-        <span
-          className={`mt-1 text-[11px] font-semibold tracking-[0.12em] uppercase ${
-            tone === "dark" ? "text-aqua-300" : "text-ink-600"
-          }`}
-        >
-          {label}
-        </span>
+        {label && (
+          <span
+            className={`mt-1 text-[11px] font-semibold tracking-[0.12em] uppercase ${
+              tone === "dark" ? "text-aqua-300" : "text-ink-600"
+            }`}
+          >
+            {label}
+          </span>
+        )}
       </div>
     </div>
   );
