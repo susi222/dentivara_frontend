@@ -79,7 +79,7 @@ export function SavedList() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search saved schools…"
+              placeholder="Search name, abbreviation or city…"
               className="border-ink-100 text-ink-900 placeholder:text-ink-600 focus:border-aqua-500 focus:ring-aqua-100 min-h-12 w-full rounded-2xl border bg-white pr-4 pl-12 text-[15px] shadow-[0_10px_28px_-18px_rgb(11_61_53/0.45)] focus:ring-4 focus:outline-none"
             />
           </div>
@@ -114,15 +114,28 @@ export function SavedList() {
   );
 }
 
-/** Saved schools whose name, university, city or state contains the search. */
-function matching<
-  T extends { name: string; university: string; city: string; state: string },
+/**
+ * Saved schools whose name, university, city, state or abbreviation (UCLA, UCSF, NYU…)
+ * contains the search. Matches the server-side search on the Schools page.
+ */
+export function matching<
+  T extends {
+    name: string;
+    university: string;
+    city: string;
+    state: string;
+    abbreviations: string;
+  },
 >(schools: T[], query: string): T[] {
   const q = query.trim().toLowerCase();
   if (!q) return schools;
   return schools.filter((school) =>
-    [school.name, school.university, school.city, school.state].some((field) =>
-      field.toLowerCase().includes(q),
-    ),
+    [
+      school.name,
+      school.university,
+      school.city,
+      school.state,
+      school.abbreviations,
+    ].some((field) => field.toLowerCase().includes(q)),
   );
 }
