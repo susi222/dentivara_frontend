@@ -15,8 +15,9 @@ import {
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ToothMirrorArt } from "@/components/illustrations/images";
-import { Notice } from "@/components/auth/notice";
+import { LoadError } from "@/components/status/load-error";
 import { redirectToLogin } from "@/lib/auth/client";
+import { load } from "@/lib/load";
 import { deadline } from "@/lib/schools/deadline";
 import type { SchoolSummary } from "@/lib/schools/types";
 import { rememberListUrl } from "./back-to-list";
@@ -27,7 +28,7 @@ import { SchoolCard } from "./school-card";
 
 type Result =
   | { key: string; ok: true; schools: SchoolSummary[]; states: string[] }
-  | { key: string; ok: false; error: string };
+  | { key: string; ok: false };
 
 const SEARCH_DELAY_MS = 250;
 // "intl" (every school in the data has a program) and "sort" (now part of the deadline filter)
@@ -154,7 +155,7 @@ export function SchoolBrowser() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/schools${key ? `?${key}` : ""}`, { signal: controller.signal })
+    load(`/api/schools${key ? `?${key}` : ""}`, { signal: controller.signal })
       .then(async (res) => {
         if (res.status === 401) {
           redirectToLogin(); // session expired
@@ -169,11 +170,7 @@ export function SchoolBrowser() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         console.error(error);
-        setResult({
-          key,
-          ok: false,
-          error: "We couldn't load dental schools. Please try again.",
-        });
+        setResult({ key, ok: false });
       });
     return () => controller.abort();
   }, [key]);
@@ -385,7 +382,7 @@ export function SchoolBrowser() {
         {!result ? (
           <SchoolGridSkeleton />
         ) : !result.ok ? (
-          <Notice tone="error">{result.error}</Notice>
+          <LoadError what="dental schools" />
         ) : visible.length === 0 ? (
           <p className="border-ink-200 text-ink-700 rounded-xl border border-dashed bg-white p-8 text-center">
             No schools match these filters.

@@ -3,7 +3,7 @@
 import { Search, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Notice } from "@/components/auth/notice";
+import { LoadError } from "@/components/status/load-error";
 import { CompareBar } from "./compare-bar";
 import { useCompareSelection } from "./compare-selection";
 import { SchoolCard } from "./school-card";
@@ -18,20 +18,7 @@ export function SavedList() {
 
   if (status === "idle" || status === "loading") return <SchoolGridSkeleton />;
   if (status === "error") {
-    return (
-      <div className="space-y-3">
-        <Notice tone="error">
-          We couldn&apos;t load your saved schools. Please try again.
-        </Notice>
-        <button
-          type="button"
-          onClick={retry}
-          className="text-aqua-700 hover:text-ink-900 text-sm font-semibold"
-        >
-          Try again
-        </button>
-      </div>
-    );
+    return <LoadError what="your saved schools" onRetry={retry} />;
   }
 
   return (

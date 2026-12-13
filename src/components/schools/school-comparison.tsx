@@ -28,8 +28,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Notice } from "@/components/auth/notice";
+import { LoadError } from "@/components/status/load-error";
 import { buttonClass } from "@/components/ui/button";
 import { redirectToLogin } from "@/lib/auth/client";
+import { load } from "@/lib/load";
 import { comparisonFields, type FieldKey } from "@/lib/schools/fields";
 import type { SchoolSummary } from "@/lib/schools/types";
 import { SchoolBadge } from "./school-badge";
@@ -38,8 +40,7 @@ import { useSchool, type SchoolState } from "./use-school";
 
 type Pair = { a: string; b: string };
 
-type ListResult =
-  { ok: true; schools: SchoolSummary[] } | { ok: false; error: string };
+type ListResult = { ok: true; schools: SchoolSummary[] } | { ok: false };
 
 /** Two different schools to compare, or null. */
 function pairOrNull(a: string, b: string): Pair | null {
@@ -78,7 +79,7 @@ export function SchoolComparison() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/schools", { signal: controller.signal })
+    load("/api/schools", { signal: controller.signal })
       .then(async (res) => {
         if (res.status === 401) {
           redirectToLogin(); // session expired
@@ -91,7 +92,7 @@ export function SchoolComparison() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         console.error(error);
-        setList({ ok: false, error: "We couldn't load the school list." });
+        setList({ ok: false });
       });
     return () => controller.abort();
   }, []);
@@ -165,7 +166,7 @@ export function SchoolComparison() {
         </button>
       </form>
 
-      {list && !list.ok && <Notice tone="error">{list.error}</Notice>}
+      {list && !list.ok && <LoadError what="the school list" />}
       {changedSinceCompare && canCompare && (
         <p className="text-ink-700 text-sm" role="status">
           Selection changed. Press <strong>Compare</strong> to update the table.
@@ -260,11 +261,7 @@ function groupByState(schools: SchoolSummary[]): [string, SchoolSummary[]][] {
 
 function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
   if (a.status === "error" || b.status === "error") {
-    return (
-      <Notice tone="error">
-        We couldn&apos;t load these schools. Please try again.
-      </Notice>
-    );
+    return <LoadError what="these schools" />;
   }
   if (a.status === "notFound" || b.status === "notFound") {
     return (

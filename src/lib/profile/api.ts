@@ -1,4 +1,5 @@
 import { redirectToLogin } from "@/lib/auth/client";
+import { load } from "@/lib/load";
 
 /** Field errors from a 400 response: { field: [message, ...] }. */
 export type FieldErrors = Record<string, string[] | undefined>;
@@ -14,22 +15,27 @@ export class ApiError extends Error {
 
 /**
  * Calls a JSON API route. A 401 (session ended) sends the user to the login page; other
- * failures throw an ApiError, carrying field errors for 400 responses.
+ * failures throw an ApiError, carrying field errors for 400 responses. Reads are tried again
+ * while the server is busy (see lib/load.ts); changes are sent once.
  */
 export async function api<T = void>(
   path: string,
   init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
-  const res = await fetch(path, {
-    method: init.method ?? "GET",
-    signal: init.signal,
-    cache: "no-store",
-    headers:
-      init.body === undefined
-        ? undefined
-        : { "Content-Type": "application/json" },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
-  });
+  const method = init.method ?? "GET";
+  const res =
+    method === "GET"
+      ? await load(path, { signal: init.signal, cache: "no-store" })
+      : await fetch(path, {
+          method,
+          signal: init.signal,
+          cache: "no-store",
+          headers:
+            init.body === undefined
+              ? undefined
+              : { "Content-Type": "application/json" },
+          body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        });
   if (res.status === 401) {
     redirectToLogin();
     // Never resolves: the page is navigating away.

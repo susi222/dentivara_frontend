@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/notice";
+import { LoadError } from "@/components/status/load-error";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { SchoolBadge } from "@/components/schools/school-badge";
 import { StatTiles } from "@/components/ui/stat-tiles";
@@ -112,11 +113,7 @@ export function ApplicationList() {
     );
   }
   if (state.status === "error") {
-    return (
-      <Notice tone="error">
-        We couldn&apos;t load your applications. Please refresh the page.
-      </Notice>
-    );
+    return <LoadError what="your applications" />;
   }
   if (state.applications.length === 0) {
     return (

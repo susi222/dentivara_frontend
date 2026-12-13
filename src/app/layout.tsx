@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { ServerBusyStatus } from "@/components/status/server-busy-status";
 import { siteConfig } from "@/content/site";
 import { env } from "@/lib/env";
 import "./globals.css";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         {children}
+        <ServerBusyStatus />
         <SiteAnalytics />
       </body>
     </html>

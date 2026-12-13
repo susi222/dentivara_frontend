@@ -15,9 +15,8 @@ function isAdminRole(role: string | undefined) {
  * - Landing, login and sign-up: a signed-in user goes straight to /dashboard. The session is
  *   verified with the backend first, so a stale cookie can't cause a redirect loop; it is
  *   cleared and the page is shown normally.
- * - Protected pages: visitors without a session cookie are sent to /login?next=<the page>, so
- *   logging in brings them back to it. This is a fast, optimistic check; the pages themselves
- *   verify the session with the backend.
+ * - Protected pages: visitors without a valid session are sent to /login?next=<the page>, so
+ *   logging in brings them back to it. If the backend can't answer, the page itself checks.
  */
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -39,20 +38,24 @@ export async function proxy(request: NextRequest) {
   }
 
   // Every account, admins included, signs in on the one login page.
-  if (!token) {
-    const login = new URL("/login", request.url);
-    // The old admin login page is gone: send it to plain /login, not back to itself.
-    if (path !== "/admin/login") {
-      login.searchParams.set("next", `${path}${request.nextUrl.search}`);
-    }
-    return NextResponse.redirect(login);
+  const login = new URL("/login", request.url);
+  // The old admin login page is gone: send it to plain /login, not back to itself.
+  if (path !== "/admin/login") {
+    login.searchParams.set("next", `${path}${request.nextUrl.search}`);
   }
+  if (!token) return NextResponse.redirect(login);
 
   // Admins opening an applicant page go to the admin area instead.
   if (!adminArea) {
     const session = await checkSession(token);
     if (session.status === "valid" && isAdminRole(session.role)) {
       return NextResponse.redirect(new URL("/admin", request.url));
+    }
+    // An old session (e.g. opening a shared link weeks later): log in, then back to this page.
+    if (session.status === "invalid") {
+      const response = NextResponse.redirect(login);
+      response.cookies.delete(SESSION_COOKIE);
+      return response;
     }
   }
   return NextResponse.next();

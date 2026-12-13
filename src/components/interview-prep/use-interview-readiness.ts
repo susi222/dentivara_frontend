@@ -69,6 +69,7 @@ function withItem(
  */
 export function useInterviewReadiness() {
   const [readiness, setReadiness] = useState<InterviewReadiness | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
@@ -78,7 +79,9 @@ export function useInterviewReadiness() {
     })
       .then(setReadiness)
       .catch((error: unknown) => {
-        if (!controller.signal.aborted) console.error(error);
+        if (controller.signal.aborted) return;
+        console.error(error);
+        setLoadFailed(true);
       });
     return () => controller.abort();
   }, []);
@@ -107,5 +110,5 @@ export function useInterviewReadiness() {
     }
   }
 
-  return { readiness, saveFailed, setReady };
+  return { readiness, loadFailed, saveFailed, setReady };
 }

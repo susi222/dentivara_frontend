@@ -17,6 +17,7 @@ import { ReadinessJourney } from "@/components/readiness/readiness-journey";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { ReadinessSteps } from "@/components/readiness/readiness-steps";
 import { CAAPID_URL } from "@/content/caapid";
+import { LoadError } from "@/components/status/load-error";
 import { api } from "@/lib/profile/api";
 import {
   DECISION_LABELS,
@@ -90,10 +91,7 @@ export function SchoolReadiness({ school }: { school: SchoolInfo }) {
   if (error) {
     return (
       <section className="border-ink-100 rounded-2xl border bg-white p-5">
-        <p className="text-ink-700 text-sm">
-          We couldn&apos;t load your status for this school. Please refresh the
-          page.
-        </p>
+        <LoadError what="your status for this school" />
       </section>
     );
   }

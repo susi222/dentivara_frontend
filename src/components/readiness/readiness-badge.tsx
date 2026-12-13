@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { load } from "@/lib/load";
 import type { Readiness } from "@/lib/profile/types";
 import { ReadinessRing } from "./readiness-ring";
 
@@ -31,8 +32,8 @@ function useReadiness(): number | null {
 
   useEffect(() => {
     const controller = new AbortController();
-    // A plain fetch: a failure only hides the ring (the page itself handles sign-in).
-    fetch("/api/profile", { cache: "no-store", signal: controller.signal })
+    // Not api(): a failure only hides the ring (the page itself handles sign-in).
+    load("/api/profile", { cache: "no-store", signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { readiness?: Readiness } | null) => {
         if (data?.readiness) setPercent(data.readiness.percent);

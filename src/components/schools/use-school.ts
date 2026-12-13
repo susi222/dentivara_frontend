@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { redirectToLogin } from "@/lib/auth/client";
+import { load } from "@/lib/load";
 import type { SchoolDetail } from "@/lib/schools/types";
 
 type Loaded =
@@ -19,7 +20,7 @@ export function useSchool(slug: string | null): SchoolState {
   useEffect(() => {
     if (!slug) return;
     const controller = new AbortController();
-    fetch(`/api/schools/${encodeURIComponent(slug)}`, {
+    load(`/api/schools/${encodeURIComponent(slug)}`, {
       signal: controller.signal,
     })
       .then(async (res) => {

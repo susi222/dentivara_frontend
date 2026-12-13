@@ -21,7 +21,7 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { Notice } from "@/components/auth/notice";
+import { LoadError } from "@/components/status/load-error";
 import { Tooth3D } from "./tooth-3d";
 import { hasIdpDetails, type FieldKey } from "@/lib/schools/fields";
 import {
@@ -91,9 +91,7 @@ export function SchoolDetails() {
       <Column>
         <div className="space-y-4">
           <BackToList />
-          <Notice tone="error">
-            We couldn&apos;t load this school. Please try again.
-          </Notice>
+          <LoadError what="this school" />
         </div>
       </Column>
     );

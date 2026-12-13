@@ -55,10 +55,14 @@ export async function submitAuthForm(
  * Sends the user to the login page with a full page load, used when the API reports that the
  * session has ended (401). A full load (not a client-side navigation) discards pages Next.js
  * kept in memory, which may show the signed-out user's data, and leaves clean browser history.
+ * The current page goes along as ?next=, so logging in returns to it.
  */
 export function redirectToLogin(): void {
+  const { pathname, search } = window.location;
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/login");
+  window.location.assign(
+    `/login?next=${encodeURIComponent(pathname + search)}`,
+  );
 }
 
 /** Ends the session on the backend. */

@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { redirectToLogin } from "@/lib/auth/client";
+import { load as loadData } from "@/lib/load";
 import type { SchoolSummary } from "@/lib/schools/types";
 
 /**
@@ -34,7 +35,7 @@ async function load() {
   if (state.status === "loading" || state.status === "ready") return;
   set({ status: "loading", schools: [] });
   try {
-    const res = await fetch("/api/saved", { cache: "no-store" });
+    const res = await loadData("/api/saved", { cache: "no-store" });
     if (res.status === 401) {
       redirectToLogin(); // session expired
       return;

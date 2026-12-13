@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { load } from "@/lib/load";
 
 /** The number of schools in the list (GET /api/schools), for the dashboard's stat tile. */
 export function SchoolCount() {
@@ -8,7 +9,7 @@ export function SchoolCount() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/schools", { signal: controller.signal })
+    load("/api/schools", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then((data: { schools: unknown[] }) => setCount(data.schools.length))
       .catch((error: unknown) => {

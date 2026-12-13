@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Notice } from "@/components/auth/notice";
+import { LoadError } from "@/components/status/load-error";
 import { initials } from "@/components/layout/profile-menu";
 import { announceReadiness } from "@/components/readiness/readiness-badge";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
@@ -56,11 +56,7 @@ const NUMBER_FIELDS = new Set<Editable>([
   "wesGpa",
   "lettersCount",
 ]);
-const NULLABLE_TEXT = new Set<Editable>([
-  "state",
-  "gender",
-  "timeZone",
-]);
+const NULLABLE_TEXT = new Set<Editable>(["state", "gender", "timeZone"]);
 /** Required: it can be changed but not cleared. */
 const PHONE_REQUIRED = "Enter your phone number.";
 
@@ -108,6 +104,13 @@ function changes(draft: Draft, saved: Draft): ProfileUpdate {
     else out[key] = value;
   }
   return out as ProfileUpdate;
+}
+
+/** A copy of `values` without the given keys. */
+function withoutKeys<T extends object>(values: T, keys: string[]): T {
+  return Object.fromEntries(
+    Object.entries(values).filter(([key]) => !keys.includes(key)),
+  ) as T;
 }
 
 /** Sections of the page, in order, with the readiness step each one feeds. */
@@ -199,6 +202,11 @@ export function ProfileEditor({
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [showSteps, setShowSteps] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState(false);
+  /**
+   * Values the server refused (e.g. an invalid phone number). They are left out of the next
+   * save, so the user's other changes still save, until the user edits that field again.
+   */
+  const [refused, setRefused] = useState<Partial<ProfileUpdate>>({});
   /** The change set that last failed, so it isn't retried until the user edits again. */
   const failedKey = useRef<string | null>(null);
 
@@ -221,8 +229,14 @@ export function ProfileEditor({
     () => (loaded ? toDraft(loaded.profile) : null),
     [loaded],
   );
-  const pending = draft && saved ? changes(draft, saved) : {};
+  const changed = draft && saved ? changes(draft, saved) : {};
+  const pending = Object.fromEntries(
+    Object.entries(changed).filter(
+      ([key, value]) => refused[key as Editable] !== value,
+    ),
+  );
   const dirty = Object.keys(pending).length > 0;
+  const hasRefused = Object.keys(changed).length > Object.keys(pending).length;
   const pendingKey = JSON.stringify(pending);
 
   // Autosave. Only one save runs at a time; edits made meanwhile are saved right after.
@@ -231,20 +245,28 @@ export function ProfileEditor({
       return;
     const timer = setTimeout(async () => {
       setSaveState("saving");
+      const sent = JSON.parse(pendingKey) as ProfileUpdate;
       try {
         const data = await api<Loaded>("/api/profile", {
           method: "PATCH",
-          body: JSON.parse(pendingKey),
+          body: sent,
         });
         failedKey.current = null;
         setLoaded(data);
         announceReadiness(data.readiness.percent);
-        setErrors({});
+        setErrors((e) => withoutKeys(e, Object.keys(sent)));
         setSaveState("saved");
       } catch (error) {
         failedKey.current = pendingKey;
         if (error instanceof ApiError && error.fieldErrors) {
-          setErrors(error.fieldErrors);
+          const invalid = error.fieldErrors;
+          setErrors((e) => ({ ...e, ...invalid }));
+          setRefused((r) => ({
+            ...r,
+            ...Object.fromEntries(
+              Object.entries(sent).filter(([key]) => invalid[key]),
+            ),
+          }));
           setSaveState("invalid");
         } else {
           console.error(error);
@@ -276,18 +298,14 @@ export function ProfileEditor({
     [],
   );
   useEffect(() => {
-    if (!dirty && saveState !== "saving") return;
+    if (!dirty && !hasRefused && saveState !== "saving") return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty, saveState]);
+  }, [dirty, hasRefused, saveState]);
 
   if (loadError) {
-    return (
-      <Notice tone="error">
-        We couldn&apos;t load your profile. Please refresh the page.
-      </Notice>
-    );
+    return <LoadError what="your profile" />;
   }
   if (!loaded || !draft) return <ProfileSkeleton />;
 
@@ -306,6 +324,7 @@ export function ProfileEditor({
       return next;
     });
     setErrors((e) => ({ ...e, [key]: undefined }));
+    setRefused((r) => withoutKeys(r, [key]));
     failedKey.current = null;
   }
 
@@ -345,15 +364,19 @@ export function ProfileEditor({
           return check && draft[check] !== true;
         })
       : SECTIONS.find((s) => s.step === nextKey);
+  const phoneCleared = Boolean(profile.phone) && text("phone").trim() === "";
   // What the header shows. Unsaved edits count as "saving" (autosave is on its way) unless the
-  // last attempt failed; with nothing left to save, earlier problems no longer apply.
+  // last attempt failed; with nothing left to save, only a refused
+  // value or a cleared phone number still needs the user.
   const status: SaveState = dirty
     ? saveState === "invalid" || saveState === "error"
       ? saveState
       : "saving"
     : saveState === "saving"
       ? "saving"
-      : "saved";
+      : hasRefused || phoneCleared
+        ? "invalid"
+        : "saved";
 
   return (
     <div className="space-y-6">
@@ -888,7 +911,7 @@ function SaveStatus({
       ) : status === "invalid" ? (
         <span className="text-coral-700 inline-flex items-center gap-1.5 font-semibold">
           <CircleAlert aria-hidden="true" className="size-4" />
-          Fix the highlighted field to save
+          Fix the highlighted field to save it
         </span>
       ) : status === "error" ? (
         <span className="text-coral-700 inline-flex items-center gap-1.5 font-semibold">
@@ -1021,7 +1044,7 @@ function TextInput({
       >
         {label}
         {required && (
-          <span className="text-coral-600" aria-hidden="true">
+          <span className="text-coral-700" aria-hidden="true">
             {" "}
             *
           </span>
