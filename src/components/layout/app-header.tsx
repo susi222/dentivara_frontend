@@ -30,7 +30,8 @@ export function AppHeader() {
         className="bg-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-hidden lg:flex"
       >
         <SidebarDecoration />
-        <SidebarToothArt className="pointer-events-none absolute bottom-24 left-1/2 w-32 -translate-x-1/2 opacity-90" />
+        {/* Only on tall screens: on shorter ones it would sit behind the links. */}
+        <SidebarToothArt className="pointer-events-none absolute bottom-24 left-1/2 hidden w-32 -translate-x-1/2 opacity-90 [@media(min-height:840px)]:block" />
         <div className="relative px-6 pt-7 pb-6">
           <Logo onDark />
         </div>

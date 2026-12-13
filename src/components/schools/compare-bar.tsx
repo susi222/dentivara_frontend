@@ -2,10 +2,11 @@
 
 import { GitCompareArrows, X } from "lucide-react";
 import Link from "next/link";
+import { shortSchoolName } from "@/lib/schools/short-name";
 import { MAX_COMPARE, type CompareItem } from "./compare-selection";
 
 const compareButton =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors";
+  "inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 text-sm whitespace-nowrap font-semibold transition-colors";
 
 /** Floats at the bottom of the dashboard while schools are selected for comparison. */
 export function CompareBar({
@@ -23,28 +24,30 @@ export function CompareBar({
   return (
     <div
       data-above-tabbar
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-3 sm:pb-5"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-2 sm:pb-4"
     >
       <div
         role="region"
         aria-label="Schools to compare"
-        className="bg-deep pointer-events-auto mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl px-4 py-3 text-white shadow-[0_20px_50px_-12px_rgb(11_36_32/0.55)] sm:px-5"
+        className="bg-deep pointer-events-auto mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-3 gap-y-2 rounded-xl p-2 text-white shadow-[0_20px_50px_-12px_rgb(11_36_32/0.55)] sm:flex-nowrap sm:pl-4"
       >
         <p
           aria-live="polite"
-          className="w-full text-sm leading-tight font-semibold sm:w-auto sm:max-w-36"
+          className="min-w-0 flex-1 pl-1 text-[0.8125rem] leading-tight font-semibold sm:max-w-32 sm:flex-none sm:pl-0"
         >
           {ready
             ? "Ready to compare"
-            : `Select ${MAX_COMPARE - items.length} more school to compare`}
+            : `Select ${MAX_COMPARE - items.length} more school`}
         </p>
-        <ul className="flex w-full flex-wrap gap-2 sm:w-auto sm:min-w-0 sm:flex-1">
+        <ul className="order-first flex w-full min-w-0 gap-2 sm:order-none sm:w-auto sm:flex-1">
           {items.map((item) => (
             <li
               key={item.slug}
-              className="inline-flex max-w-full items-center gap-2 rounded-lg bg-white/10 py-1 pr-1 pl-2 text-sm font-medium"
+              className="flex min-w-0 flex-1 items-center gap-1 rounded-lg bg-white/10 py-1 pr-1 pl-2.5 text-[0.8125rem] font-medium"
             >
-              <span className="truncate">{item.name}</span>
+              <span title={item.name} className="min-w-0 flex-1 truncate">
+                {shortSchoolName(item.name)}
+              </span>
               <button
                 type="button"
                 onClick={() => onRemove(item.slug)}
@@ -56,11 +59,11 @@ export function CompareBar({
             </li>
           ))}
         </ul>
-        <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={onClear}
-            className="text-ink-300 px-2 text-sm font-semibold hover:text-white"
+            className="text-ink-300 min-h-9 px-2 text-sm font-semibold hover:text-white"
           >
             Clear
           </button>
@@ -69,7 +72,10 @@ export function CompareBar({
               href={`/compare?a=${items[0].slug}&b=${items[1].slug}`}
               className={`${compareButton} bg-aqua-400 text-ink-950 hover:bg-white`}
             >
-              <GitCompareArrows aria-hidden="true" className="size-4" />
+              <GitCompareArrows
+                aria-hidden="true"
+                className="hidden size-4 sm:block"
+              />
               Compare schools
             </Link>
           ) : (
@@ -78,7 +84,10 @@ export function CompareBar({
               disabled
               className={`${compareButton} bg-aqua-400/40 text-ink-950/70 cursor-not-allowed`}
             >
-              <GitCompareArrows aria-hidden="true" className="size-4" />
+              <GitCompareArrows
+                aria-hidden="true"
+                className="hidden size-4 sm:block"
+              />
               Compare schools
             </button>
           )}

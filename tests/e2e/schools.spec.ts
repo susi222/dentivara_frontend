@@ -347,7 +347,7 @@ test("a user can pick two schools on the dashboard and compare them", async ({
   // Select one: the bar asks for another school
   await compareToggle(first).click();
   await expect(compareToggle(first)).toHaveAttribute("aria-pressed", "true");
-  await expect(bar).toContainText("Select 1 more school to compare");
+  await expect(bar).toContainText("Select 1 more school");
   await expect(
     bar.getByRole("button", { name: "Compare schools" }),
   ).toBeDisabled();

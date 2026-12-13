@@ -416,7 +416,7 @@ export function ProfileEditor({
         className={
           preparation
             ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start"
-            : "mx-auto grid w-full max-w-3xl gap-6"
+            : "grid gap-6"
         }
       >
         {/* Readiness: right column on wide screens, right under the header on phones */}

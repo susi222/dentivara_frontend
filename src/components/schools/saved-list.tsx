@@ -24,7 +24,7 @@ export function SavedList() {
   return (
     <section
       aria-labelledby="saved-heading"
-      className={`space-y-5 ${comparison.items.length ? "pb-48 sm:pb-24" : ""}`}
+      className={`space-y-5 ${comparison.items.length ? "pb-32 sm:pb-24" : ""}`}
     >
       <h2
         id="saved-heading"

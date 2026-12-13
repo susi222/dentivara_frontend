@@ -7,7 +7,10 @@ import { LoginForm } from "@/components/auth/login-form";
 import { Notice } from "@/components/auth/notice";
 import { legal } from "@/content/legal";
 
-export const metadata: Metadata = { title: "Log in" };
+export const metadata: Metadata = {
+  title: "Log in",
+  alternates: { canonical: "/login" },
+};
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

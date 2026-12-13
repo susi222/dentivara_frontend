@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { BACKEND_URL } from "@/lib/backend";
+import { isCrossSiteChange } from "@/lib/same-origin";
 
 /** Pages for signed-out visitors; signed-in users are sent to their dashboard instead. */
 const GUEST_PAGES = new Set(["/", "/login", "/register"]);
@@ -12,6 +13,7 @@ function isAdminRole(role: string | undefined) {
 
 /**
  * Runs before the matched pages render.
+ * - API calls: changes sent from another website are refused; the rest go to the backend.
  * - Landing, login and sign-up: a signed-in user goes straight to /dashboard. The session is
  *   verified with the backend first, so a stale cookie can't cause a redirect loop; it is
  *   cleared and the page is shown normally.
@@ -19,9 +21,18 @@ function isAdminRole(role: string | undefined) {
  *   logging in brings them back to it. If the backend can't answer, the page itself checks.
  */
 export async function proxy(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-
   const path = request.nextUrl.pathname;
+  if (path === "/api" || path.startsWith("/api/")) {
+    if (!isCrossSiteChange(request.method, request.headers)) {
+      return NextResponse.next();
+    }
+    return NextResponse.json(
+      { error: "This request came from another website, so it was refused." },
+      { status: 403 },
+    );
+  }
+
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
   const adminArea = path === "/admin" || path.startsWith("/admin/");
 
   if (GUEST_PAGES.has(path)) {
@@ -101,5 +112,7 @@ export const config = {
     "/applications/:path*",
     "/interview-prep/:path*",
     "/admin/:path*",
+    // Browsers send Origin with every change, so plain reads skip this step.
+    { source: "/api/:path*", has: [{ type: "header", key: "origin" }] },
   ],
 };

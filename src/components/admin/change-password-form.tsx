@@ -9,7 +9,10 @@ type Errors = Partial<
   Record<"currentPassword" | "newPassword" | "confirmPassword", string[]>
 >;
 
-/** Changes the signed-in user's password (POST /api/auth/password). */
+/**
+ * Changes the signed-in user's password (POST /api/auth/password). A card as wide as its
+ * container, in the same style as the Profile page's other cards.
+ */
 export function ChangePasswordForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">(
@@ -43,15 +46,24 @@ export function ChangePasswordForm() {
   return (
     <section
       aria-labelledby="password-heading"
-      className="border-ink-100 max-w-lg rounded-3xl border bg-white p-5 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6"
+      className="border-ink-100 shadow-soft rounded-2xl border bg-white p-5 sm:p-6"
     >
-      <h2
-        id="password-heading"
-        className="font-display text-ink-950 flex items-center gap-2 text-2xl font-semibold tracking-tight"
-      >
-        <KeyRound aria-hidden="true" className="text-aqua-700 size-6" />
-        Change password
-      </h2>
+      <div className="flex items-start gap-3">
+        <span className="bg-aqua-50 text-aqua-700 flex size-10 shrink-0 items-center justify-center rounded-xl">
+          <KeyRound aria-hidden="true" className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2
+            id="password-heading"
+            className="text-ink-950 text-lg font-semibold tracking-tight"
+          >
+            Change password
+          </h2>
+          <p className="text-ink-600 mt-0.5 text-sm leading-relaxed">
+            Enter your current password, then choose a new one.
+          </p>
+        </div>
+      </div>
       {status === "saved" && (
         <div className="mt-4">
           <Notice tone="success">Your password has been changed.</Notice>
@@ -71,23 +83,25 @@ export function ChangePasswordForm() {
           errors={errors.currentPassword}
           autoComplete="current-password"
         />
-        <Input
-          name="newPassword"
-          label="New password"
-          type="password"
-          icon={LockKeyhole}
-          errors={errors.newPassword}
-          hint="At least 8 characters, with a letter and a number."
-          autoComplete="new-password"
-        />
-        <Input
-          name="confirmPassword"
-          label="Confirm new password"
-          type="password"
-          icon={LockKeyhole}
-          errors={errors.confirmPassword}
-          autoComplete="new-password"
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            name="newPassword"
+            label="New password"
+            type="password"
+            icon={LockKeyhole}
+            errors={errors.newPassword}
+            hint="At least 8 characters, with a letter and a number."
+            autoComplete="new-password"
+          />
+          <Input
+            name="confirmPassword"
+            label="Confirm new password"
+            type="password"
+            icon={LockKeyhole}
+            errors={errors.confirmPassword}
+            autoComplete="new-password"
+          />
+        </div>
         <button
           type="submit"
           disabled={status === "saving"}

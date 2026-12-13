@@ -20,8 +20,9 @@ export default function ProfilePage() {
       </Suspense>
       <main id="main" className="bg-enamel bg-page-wash flex-1">
         <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-          <ProfileEditor />
-          <div className="mt-8">
+          {/* One column: the header and every card share the same width. */}
+          <div className="mx-auto max-w-4xl space-y-6">
+            <ProfileEditor />
             <ChangePasswordForm />
           </div>
         </div>

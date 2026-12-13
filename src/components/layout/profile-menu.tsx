@@ -97,9 +97,14 @@ export function ProfileMenu({
         }
       >
         <Avatar name={name} light={onDark} />
+        {inSidebar && (
+          <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">
+            {name}
+          </span>
+        )}
         <ChevronDown
           aria-hidden="true"
-          className={`size-4 transition-transform ${onDark ? "text-white/80" : "text-ink-600"} ${
+          className={`size-4 shrink-0 transition-transform ${onDark ? "text-white/80" : "text-ink-600"} ${
             open !== inSidebar ? "rotate-180" : ""
           }`}
         />

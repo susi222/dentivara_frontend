@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "Terms of Service",
   description:
     "The agreement for using DentiVara: what it is and is not, your account, fair use, ownership, and our responsibilities.",
+  alternates: { canonical: "/terms" },
 };
 
 /*

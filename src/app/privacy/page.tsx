@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "What DentiVara collects, why, who can see it, how long we keep it, and how to download or delete your data.",
+  alternates: { canonical: "/privacy" },
 };
 
 /*

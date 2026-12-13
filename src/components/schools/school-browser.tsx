@@ -210,7 +210,7 @@ export function SchoolBrowser() {
       aria-labelledby="schools-heading"
       // Room for the compare bar so it never covers the last row of cards.
       className={`grid gap-6 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start ${
-        comparison.items.length ? "pb-48 sm:pb-24" : ""
+        comparison.items.length ? "pb-32 sm:pb-24" : ""
       }`}
     >
       <form

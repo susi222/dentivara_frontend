@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, LockKeyhole, Trash2 } from "lucide-react";
+import { Database, Download, LockKeyhole, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { legal } from "@/content/legal";
@@ -84,23 +84,30 @@ export function YourData() {
       aria-labelledby="your-data-title"
       className="border-ink-100 shadow-soft rounded-2xl border bg-white p-5 sm:p-6"
     >
-      <h2
-        id="your-data-title"
-        className="font-display text-ink-950 text-xl font-semibold tracking-tight"
-      >
-        Your data
-      </h2>
-      <p className="text-ink-700 mt-1 text-sm">
-        Download a copy of everything DentiVara stores about you, or delete your
-        account. Our{" "}
-        <Link
-          href="/privacy"
-          className="text-aqua-700 font-semibold underline underline-offset-2"
-        >
-          Privacy Policy
-        </Link>{" "}
-        explains what we keep and why.
-      </p>
+      <div className="flex items-start gap-3">
+        <span className="bg-aqua-50 text-aqua-700 flex size-10 shrink-0 items-center justify-center rounded-xl">
+          <Database aria-hidden="true" className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2
+            id="your-data-title"
+            className="text-ink-950 text-lg font-semibold tracking-tight"
+          >
+            Your data
+          </h2>
+          <p className="text-ink-600 mt-0.5 text-sm leading-relaxed">
+            Download a copy of everything DentiVara stores about you, or delete
+            your account. Our{" "}
+            <Link
+              href="/privacy"
+              className="text-aqua-700 font-semibold underline underline-offset-2"
+            >
+              Privacy Policy
+            </Link>{" "}
+            explains what we keep and why.
+          </p>
+        </div>
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <a

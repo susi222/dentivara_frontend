@@ -3,7 +3,7 @@ import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { ServerBusyStatus } from "@/components/status/server-busy-status";
 import { siteConfig } from "@/content/site";
-import { env } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,7 +24,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${siteConfig.name} | ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,

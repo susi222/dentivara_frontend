@@ -19,7 +19,7 @@ export default function AdminAccountPage() {
           </h1>
           <Suspense
             fallback={
-              <div className="border-ink-100 h-72 max-w-lg animate-pulse rounded-3xl border bg-white" />
+              <div className="border-ink-100 h-72 max-w-2xl animate-pulse rounded-2xl border bg-white" />
             }
           >
             <AdminGate>
@@ -32,7 +32,9 @@ export default function AdminAccountPage() {
                     </span>
                     . Admin sessions last 8 hours.
                   </p>
-                  <ChangePasswordForm />
+                  <div className="max-w-2xl">
+                    <ChangePasswordForm />
+                  </div>
                 </>
               )}
             </AdminGate>
