@@ -324,7 +324,12 @@ for (const persona of personas) {
     }
 
     // The profile: the server's readiness must match the rules.
-    const saved = await api.patch("/api/profile", { data: persona.profile });
+    // A phone number can't be cleared, so personas without one leave it out (like accounts
+    // from before it was required).
+    const { phone, ...rest } = persona.profile;
+    const saved = await api.patch("/api/profile", {
+      data: phone === null ? rest : persona.profile,
+    });
     await ok(saved, "save profile");
     const body = await saved.json();
     expect(body.profile.email).toBe(persona.email.toLowerCase());
@@ -477,6 +482,7 @@ test("invalid profile inputs are refused", async ({ page }) => {
     [{ wesGpa: -1 }, "wesGpa"],
     [{ lettersCount: 11 }, "lettersCount"],
     [{ phone: "call me" }, "phone"],
+    [{ phone: "" }, "phone"],
     [{ state: "Mars" }, "state"],
     [{ firstName: "" }, "firstName"],
     [{ email: "someone@else.com" }, ""],

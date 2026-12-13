@@ -14,7 +14,8 @@ test("unauthenticated users are redirected from protected pages to login", async
   page,
 }) => {
   await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/login$/);
+  // The page asked for rides along, so logging in returns there.
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
@@ -91,7 +92,7 @@ test("register, log out, log in again and log out", async ({
   await logOut(page);
   await afterSubmit(page).toHaveURL(/\/login/);
   await page.goto("/dashboard");
-  await afterSubmit(page).toHaveURL(/\/login$/);
+  await afterSubmit(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
 
   // From the login page the user can go back to the home page
   await page.getByRole("link", { name: "Back to home" }).click();

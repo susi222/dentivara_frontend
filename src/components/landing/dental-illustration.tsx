@@ -484,7 +484,7 @@ export function ChecklistIllustration() {
       <Ground x1={30} x2={290} y={200} shadowX={190} shadowWidth={100} />
 
       <Clipboard x={104} y={44} done={2} />
-      <CrystalTooth x={226} y={96} size={68} float />
+      <CrystalTooth x={236} y={96} size={66} float />
       <Bubble
         x={12}
         y={66}
@@ -494,71 +494,80 @@ export function ChecklistIllustration() {
         tail={{ side: "right", at: 26 }}
       />
 
-      <Sparkle x={236} y={62} size={8} />
+      <Sparkle x={244} y={60} size={8} />
       <Sparkle x={60} y={166} size={6} />
       <Sparkle x={292} y={86} size={5} />
     </Scene>
   );
 }
 
-/** Step 3: shortlisting a dental school, checked against official sources. */
+/**
+ * Step 3: shortlisting a dental school, checked against official sources. Laid out so nothing
+ * overlaps: the school on the left with a "verified" badge on its corner, the magnifier on its
+ * own to the right, and the bubble pointing down at the magnifier.
+ */
 export function ShortlistIllustration() {
   return (
     <Scene viewBox="0 0 320 220">
-      <Backdrop cx={160} cy={112} r={100} />
-      <Ground x1={30} x2={290} y={200} shadowX={160} shadowWidth={100} />
+      <Backdrop cx={150} cy={112} r={100} />
+      <Ground x1={20} x2={300} y={200} shadowX={140} shadowWidth={100} />
 
-      <SchoolBuilding x={82} y={78} scale={1.05} />
+      {/* School: x 58-205, roof corner at (205, 126) */}
+      <SchoolBuilding x={58} y={78} scale={1.05} />
 
-      {/* Magnifying glass */}
+      {/* Verified badge on the roof's right corner */}
+      <g transform="translate(200 112)" strokeWidth="2">
+        <circle cx="0" cy="0" r="14" className="fill-aqua-600 stroke-ink-900" />
+        <path
+          d="M-5,0 l3.5,3.5 l7,-8"
+          className="stroke-white"
+          strokeWidth="2.6"
+        />
+      </g>
+
+      {/* Magnifying glass, clear of the school */}
       <g strokeWidth="3">
         <line
-          x1="258"
-          y1="150"
-          x2="282"
-          y2="176"
+          x1="268"
+          y1="160"
+          x2="290"
+          y2="184"
           className="stroke-ink-900"
           strokeWidth="7"
         />
         <line
-          x1="258"
-          y1="150"
-          x2="282"
-          y2="176"
+          x1="268"
+          y1="160"
+          x2="290"
+          y2="184"
           className="stroke-aqua-600"
           strokeWidth="4"
         />
         <circle
-          cx="240"
-          cy="130"
-          r="26"
-          className="stroke-ink-900 fill-white/60"
+          cx="252"
+          cy="142"
+          r="24"
+          className="stroke-ink-900 fill-white"
         />
         <path
-          d="M226,120 q6,-8 16,-8"
+          d="M239,133 q6,-8 15,-8"
           className="stroke-aqua-400"
           strokeWidth="3"
         />
       </g>
 
-      {/* Checked badge */}
-      <g transform="translate(70 92)" strokeWidth="2">
-        <circle cx="0" cy="0" r="16" className="fill-aqua-600 stroke-ink-900" />
-        <path d="M-6,0 l4,4 l8,-9" className="stroke-white" strokeWidth="2.6" />
-      </g>
-
-      <CrystalTooth x={28} y={138} size={36} float />
+      <CrystalTooth x={14} y={142} size={36} float />
       <Bubble
-        x={190}
-        y={20}
-        w={118}
+        x={186}
+        y={30}
+        w={128}
         title="Official source"
-        note="last checked on date"
-        tail={{ side: "bottom", at: 30 }}
+        note="date last checked"
+        tail={{ side: "bottom", at: 66 }}
       />
 
-      <Sparkle x={64} y={50} size={7} />
-      <Sparkle x={300} y={112} size={5} />
+      <Sparkle x={40} y={74} size={7} />
+      <Sparkle x={304} y={118} size={5} />
     </Scene>
   );
 }
@@ -570,21 +579,22 @@ export function TrackerIllustration() {
       <Backdrop cx={160} cy={112} r={100} />
       <Ground x1={30} x2={290} y={200} shadowX={140} shadowWidth={90} />
 
-      <Calendar x={74} y={58} />
-      <Bell x={236} y={74} />
-      <CrystalTooth x={22} y={126} size={42} float />
+      {/* Calendar x 60-190; the bell and bubble sit clear of it on the right. */}
+      <Calendar x={60} y={58} />
+      <Bell x={244} y={70} />
+      <CrystalTooth x={10} y={128} size={40} float />
       <Bubble
-        x={204}
+        x={208}
         y={122}
-        w={104}
+        w={102}
         title="Deadline"
         note="in 30 days"
         tail={{ side: "left", at: 18 }}
       />
 
-      <Sparkle x={60} y={60} size={7} />
-      <Sparkle x={280} y={40} size={5} />
-      <Sparkle x={220} y={190} size={5} />
+      <Sparkle x={42} y={64} size={7} />
+      <Sparkle x={296} y={34} size={5} />
+      <Sparkle x={226} y={194} size={5} />
     </Scene>
   );
 }

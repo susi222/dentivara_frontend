@@ -125,6 +125,6 @@ test("saved schools are private to each user and kept across logins", async ({
 
 test("the Saved page requires signing in", async ({ page }) => {
   await page.goto("/saved");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fsaved$/);
   expect((await page.request.get("/api/saved")).status()).toBe(401);
 });

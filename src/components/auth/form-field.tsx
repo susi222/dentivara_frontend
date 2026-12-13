@@ -108,7 +108,7 @@ export function FormField({
           onKeyDown={isPassword ? updateCapsLock : undefined}
           onKeyUp={isPassword ? updateCapsLock : undefined}
           onBlur={isPassword ? () => setCapsLock(false) : undefined}
-          className={`text-ink-900 placeholder:text-ink-300 block min-h-11 w-full rounded-xl border bg-white px-4 py-2.5 text-base shadow-[inset_0_1px_2px_rgb(10_31_51/0.04)] transition-[border-color,box-shadow] outline-none focus:ring-4 ${
+          className={`text-ink-900 placeholder:text-ink-300 block min-h-[42px] w-full rounded-xl border bg-white px-4 py-2 text-base shadow-[inset_0_1px_2px_rgb(10_31_51/0.04)] autofill:shadow-[inset_0_0_0_1000px_#fff] autofill:[-webkit-text-fill-color:var(--color-ink-900)] transition-[border-color,box-shadow] outline-none focus:ring-4 ${
             isPassword ? "pr-14" : ""
           } ${Icon ? "pl-12" : ""} ${
             invalid

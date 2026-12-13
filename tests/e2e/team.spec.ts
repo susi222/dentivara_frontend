@@ -842,7 +842,7 @@ test.describe("25 users, mixed roles and statuses", () => {
     {
       const { ctx, page } = await fresh();
       await page.goto("/profile");
-      await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
+      await expect(page).toHaveURL(/\/login(\?next=[^&]+)?$/, { timeout: 15_000 });
       await page.goto("/admin");
       await expect(page).toHaveURL(/\/admin\/login$/, { timeout: 15_000 });
       await ctx.close();

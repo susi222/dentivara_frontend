@@ -36,7 +36,7 @@ test("the admin pages need a signed-in admin, who signs in on the normal login",
   page,
 }) => {
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fadmin$/);
   expect((await page.request.get("/api/admin/users")).status()).toBe(401);
 });
 

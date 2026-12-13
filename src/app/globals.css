@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Short windows (e.g. a 1366x768 laptop): the sign-in pages tighten so nothing scrolls. */
+@custom-variant short (@media (max-height: 760px));
+
+/* Edge adds its own show-password eye and clear button; our fields have their own toggle. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 :root {
   --background: #f3f8f6;
   --foreground: #12302b;

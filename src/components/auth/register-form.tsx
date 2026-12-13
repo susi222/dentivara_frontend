@@ -1,6 +1,5 @@
 "use client";
 
-import { LockKeyhole, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
@@ -40,6 +39,10 @@ export function RegisterForm() {
   const { catchUp, ...form } = useLiveValidation(registerSchema, state, action);
   const passwordErrors = form.errorsFor("password");
   const termsError = form.errorsFor("acceptTerms")?.[0];
+  // The password rules appear once they start on the password (or try to submit).
+  const showRules = Boolean(
+    form.valueOf("password") || form.isActive("password"),
+  );
 
   // If the dashboard hasn't opened a few seconds after sign-up (the in-app navigation
   // occasionally stalls), load it directly. Leaving this page cancels the timer.
@@ -79,7 +82,7 @@ export function RegisterForm() {
       onChange={form.onChange}
       onBlur={form.onBlur}
       noValidate
-      className="space-y-3"
+      className="space-y-4 short:space-y-3"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
@@ -88,7 +91,6 @@ export function RegisterForm() {
           autoComplete="given-name"
           autoCapitalize="words"
           maxLength={NAME_MAX}
-          icon={UserRound}
           defaultValue={state.values?.firstName}
           errors={form.errorsFor("firstName")}
         />
@@ -111,7 +113,6 @@ export function RegisterForm() {
         autoCapitalize="none"
         spellCheck={false}
         maxLength={EMAIL_MAX}
-        icon={Mail}
         defaultValue={state.values?.email}
         errors={form.errorsFor("email")}
       />
@@ -122,30 +123,30 @@ export function RegisterForm() {
             label="Password"
             type="password"
             autoComplete="new-password"
-            icon={LockKeyhole}
             // The checklist shows the rule messages, so only other errors (e.g. too common)
             // go below.
             errors={passwordErrors?.filter(
               (error) => !RULE_MESSAGES.has(error),
             )}
             invalid={Boolean(passwordErrors?.length)}
-            describedById="password-rules"
+            describedById={showRules ? "password-rules" : undefined}
           />
           <FormField
             id="confirmPassword"
             label="Confirm password"
             type="password"
             autoComplete="new-password"
-            icon={LockKeyhole}
             errors={form.errorsFor("confirmPassword")}
           />
         </div>
-        <PasswordChecklist
-          id="password-rules"
-          inline
-          value={form.valueOf("password")}
-          showUnmet={form.isActive("password")}
-        />
+        {showRules && (
+          <PasswordChecklist
+            id="password-rules"
+            inline
+            value={form.valueOf("password")}
+            showUnmet={form.isActive("password")}
+          />
+        )}
       </div>
       <div>
         <label className="text-ink-700 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">

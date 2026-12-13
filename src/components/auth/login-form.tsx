@@ -1,11 +1,11 @@
 "use client";
 
-import { LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, type ReactNode } from "react";
 import { legal } from "@/content/legal";
 import { submitAuthForm } from "@/lib/auth/client";
+import { safeNextPath } from "@/lib/auth/next-path";
 import {
   EMAIL_MAX,
   loginSchema,
@@ -23,8 +23,13 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
     async (_previous, formData) => {
       const error = await submitAuthForm("/api/auth/login", formData);
       if (error) return error;
-      // Every account signs in here; the proxy sends admins on to /admin.
-      router.push("/dashboard");
+      // Back to the page they were sent here from (?next=), if it's a page on this site;
+      // otherwise the dashboard. Every account signs in here; the proxy sends admins on to
+      // /admin.
+      const next = safeNextPath(
+        new URLSearchParams(window.location.search).get("next"),
+      );
+      router.push(next ?? "/dashboard");
       return {};
     },
     {},
@@ -40,7 +45,7 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
       onChange={form.onChange}
       onBlur={form.onBlur}
       noValidate
-      className="space-y-5"
+      className="space-y-3"
     >
       {state.code === "account_closing" ? (
         <KeepAccountChoice message={state.message} deleteOn={state.deleteOn} />
@@ -60,7 +65,6 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
         autoCapitalize="none"
         spellCheck={false}
         maxLength={EMAIL_MAX}
-        icon={Mail}
         defaultValue={state.values?.email}
         errors={form.errorsFor("email")}
       />
@@ -69,10 +73,9 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
         label="Password"
         type="password"
         autoComplete="current-password"
-        icon={LockKeyhole}
         errors={form.errorsFor("password")}
       />
-      <p className="-mt-2 text-right text-sm">
+      <p className="-mt-1 text-right text-sm">
         <Link
           href="/forgot-password"
           className="text-aqua-700 font-semibold underline-offset-4 hover:underline"

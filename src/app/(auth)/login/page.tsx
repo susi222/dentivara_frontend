@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
@@ -19,6 +20,11 @@ export default function LoginPage({
     <AuthCard
       title="Welcome back"
       subtitle="Log in to browse and compare U.S. dental schools."
+      switchTo={{
+        prompt: "New to DentiVara?",
+        label: "Create an account",
+        href: "/register",
+      }}
     >
       <LoginForm
         notice={
@@ -28,8 +34,12 @@ export default function LoginPage({
         }
       />
       <details className="group text-ink-600 text-sm">
-        <summary className="text-ink-700 hover:text-aqua-700 cursor-pointer text-center font-semibold">
+        <summary className="text-ink-700 hover:text-aqua-700 flex cursor-pointer list-none items-center justify-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
           Forgot which email you used?
+          <ChevronDown
+            aria-hidden="true"
+            className="size-4 transition-transform group-open:rotate-180"
+          />
         </summary>
         <p className="border-ink-100 bg-aqua-50/50 mt-3 rounded-xl border p-3 leading-relaxed">
           Your username is the email address you signed up with. Try the
@@ -51,15 +61,6 @@ export default function LoginPage({
           with your name and we&apos;ll help.
         </p>
       </details>
-      <p className="text-ink-600 text-center text-sm">
-        New to DentiVara?{" "}
-        <Link
-          href="/register"
-          className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
-        >
-          Create an account
-        </Link>
-      </p>
     </AuthCard>
   );
 }

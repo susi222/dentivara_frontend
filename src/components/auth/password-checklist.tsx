@@ -22,7 +22,7 @@ export function PasswordChecklist({
       id={id}
       className={
         inline
-          ? "flex flex-wrap gap-x-5 gap-y-1 text-sm"
+          ? "flex flex-wrap gap-x-4 gap-y-1 text-[13px]"
           : "mt-2.5 space-y-1 text-sm"
       }
     >

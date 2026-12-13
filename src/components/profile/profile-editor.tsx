@@ -57,11 +57,13 @@ const NUMBER_FIELDS = new Set<Editable>([
   "lettersCount",
 ]);
 const NULLABLE_TEXT = new Set<Editable>([
-  "phone",
   "state",
   "gender",
   "timeZone",
 ]);
+/** Required: it can be changed but not cleared. */
+const PHONE_REQUIRED = "Enter your phone number.";
+
 /** Autosave waits this long after the last change (typing a score, a name…). */
 const SAVE_DELAY_MS = 700;
 
@@ -89,12 +91,16 @@ function same(key: Editable, a: string | boolean, b: string | boolean) {
   return a.trim() === b.trim();
 }
 
-/** The fields that changed, converted to the API's types. */
+/**
+ * The fields that changed, converted to the API's types. A cleared phone number is left out
+ * (the page shows it's required), so the user's other changes still save.
+ */
 function changes(draft: Draft, saved: Draft): ProfileUpdate {
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(draft) as Editable[]) {
     const value = draft[key];
     if (same(key, value, saved[key])) continue;
+    if (key === "phone" && String(value).trim() === "") continue;
     if (typeof value === "boolean") out[key] = value;
     else if (NUMBER_FIELDS.has(key))
       out[key] = asNumber(value) ?? (key === "lettersCount" ? 0 : null);
@@ -192,6 +198,7 @@ export function ProfileEditor({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [showSteps, setShowSteps] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
   /** The change set that last failed, so it isn't retried until the user edits again. */
   const failedKey = useRef<string | null>(null);
 
@@ -547,6 +554,16 @@ export function ProfileEditor({
                   />
                   <TextInput
                     {...field("phone")}
+                    errors={
+                      errors.phone ??
+                      (text("phone").trim() === "" &&
+                      (phoneTouched || profile.phone)
+                        ? [PHONE_REQUIRED]
+                        : undefined)
+                    }
+                    hint="Required, so schools and mentors can reach you."
+                    onBlur={() => setPhoneTouched(true)}
+                    required
                     label="Phone"
                     type="tel"
                     autoComplete="tel"
@@ -979,6 +996,7 @@ function TextInput({
   value,
   onChange,
   readOnly,
+  required,
   ...rest
 }: {
   id: string;
@@ -989,6 +1007,7 @@ function TextInput({
   value: string;
   onChange?: (value: string) => void;
   readOnly?: boolean;
+  required?: boolean;
 } & Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "onChange" | "value" | "id" | "name"
@@ -1001,12 +1020,19 @@ function TextInput({
         className="text-ink-900 mb-1.5 block text-sm font-semibold"
       >
         {label}
+        {required && (
+          <span className="text-coral-600" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
       </label>
       <input
         id={id}
         name={name}
         value={value}
         readOnly={readOnly}
+        required={required}
         onChange={(e) => onChange?.(e.target.value)}
         aria-invalid={invalid || undefined}
         aria-describedby={

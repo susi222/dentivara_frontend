@@ -207,7 +207,7 @@ test("a user can edit their profile and track readiness for a school", async ({
 test("profile and applications require signing in", async ({ page }) => {
   for (const path of ["/profile", "/preparation", "/applications"]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/login(\?next=[^&]+)?$/);
   }
   expect((await page.request.get("/api/profile")).status()).toBe(401);
 });

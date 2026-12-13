@@ -56,7 +56,7 @@ test("school pages and APIs are protected for signed-out visitors", async ({
     "/compare",
   ]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/login(\?next=[^&]+)?$/);
   }
   const res = await page.request.get(
     "/api/schools/university-of-california-los-angeles-school-of-dentistry",
@@ -225,7 +225,7 @@ test("an expired session sends the user to the login page", async ({
     .fill("ucla", { timeout: 5_000 })
     .catch(() => {});
 
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login(\?next=[^&]+)?$/);
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();

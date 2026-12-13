@@ -1,10 +1,10 @@
 "use client";
 
-import { KeyRound, LockKeyhole, Mail, MailCheck } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { PASSWORD_RULES } from "@/lib/auth/validation";
+import { EMAIL_MAX, PASSWORD_RULES } from "@/lib/auth/validation";
 import { FormField } from "./form-field";
 import { Notice } from "./notice";
 import { PasswordChecklist } from "./password-checklist";
@@ -140,14 +140,17 @@ export function ForgotPasswordForm() {
 
   if (step === "email") {
     return (
-      <form onSubmit={submitEmail} noValidate className="space-y-5">
+      <form onSubmit={submitEmail} noValidate className="space-y-4">
         {message && <Notice tone="error">{message}</Notice>}
         <FormField
           id="email"
           label="Email"
           type="email"
           autoComplete="email"
-          icon={Mail}
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={EMAIL_MAX}
           defaultValue={email}
           hint="The email address you use to log in."
           errors={errors.email}
@@ -161,9 +164,13 @@ export function ForgotPasswordForm() {
           Remembered it?{" "}
           <Link
             href="/login"
-            className="text-aqua-700 font-semibold underline-offset-4 hover:underline"
+            className="group text-aqua-700 hover:text-ink-900 inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
           >
             Back to log in
+            <ArrowRight
+              aria-hidden="true"
+              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+            />
           </Link>
         </p>
       </form>
@@ -172,20 +179,20 @@ export function ForgotPasswordForm() {
 
   const passwordErrors = errors.password;
   return (
-    <form onSubmit={submitCode} noValidate className="space-y-5">
-      <div className="border-aqua-100 bg-aqua-50/60 flex gap-3 rounded-2xl border p-4">
+    <form onSubmit={submitCode} noValidate className="space-y-3">
+      <div className="border-aqua-100 bg-aqua-50/60 flex gap-3 rounded-xl border px-4 py-3">
         <MailCheck
           aria-hidden="true"
           className="text-aqua-700 mt-0.5 size-5 shrink-0"
         />
-        <div className="text-ink-800 space-y-1 text-sm leading-relaxed">
+        <div className="text-ink-700 text-sm leading-relaxed">
           <p role="status" className="text-ink-950 font-semibold">
             Check your email
           </p>
-          <p>{sentMessage}</p>
-          <p className="text-ink-600">
-            Sent to <span className="text-ink-900 font-medium">{email}</span>.
-            Not there? Check your spam folder.
+          <p>
+            <span>{sentMessage}</span> Sent to{" "}
+            <span className="text-ink-900 font-medium">{email}</span>. Not
+            there? Check your spam folder.
           </p>
         </div>
       </div>
@@ -197,34 +204,38 @@ export function ForgotPasswordForm() {
         autoComplete="one-time-code"
         inputMode="numeric"
         maxLength={7}
-        icon={KeyRound}
         errors={errors.code}
       />
-      <FormField
-        id="password"
-        label="New password"
-        type="password"
-        autoComplete="new-password"
-        icon={LockKeyhole}
-        errors={passwordErrors?.filter((error) => !RULE_MESSAGES.has(error))}
-        invalid={Boolean(passwordErrors?.length)}
-        describedById="password-rules"
-        onValueChange={setPassword}
-      >
+      {/* Laid out like sign-up: the two passwords side by side, the rules on one line. */}
+      <div className="space-y-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            id="password"
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            errors={passwordErrors?.filter(
+              (error) => !RULE_MESSAGES.has(error),
+            )}
+            invalid={Boolean(passwordErrors?.length)}
+            describedById="password-rules"
+            onValueChange={setPassword}
+          />
+          <FormField
+            id="confirmPassword"
+            label="Confirm new password"
+            type="password"
+            autoComplete="new-password"
+            errors={errors.confirmPassword}
+          />
+        </div>
         <PasswordChecklist
           id="password-rules"
+          inline
           value={password}
           showUnmet={tried}
         />
-      </FormField>
-      <FormField
-        id="confirmPassword"
-        label="Confirm new password"
-        type="password"
-        autoComplete="new-password"
-        icon={LockKeyhole}
-        errors={errors.confirmPassword}
-      />
+      </div>
       <SubmitButton
         pending={pending}
         label="Reset password"
