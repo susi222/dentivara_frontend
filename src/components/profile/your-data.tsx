@@ -1,10 +1,17 @@
 "use client";
 
-import { Database, Download, LockKeyhole, Trash2 } from "lucide-react";
+import {
+  Database,
+  Download,
+  LoaderCircle,
+  LockKeyhole,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { legal } from "@/content/legal";
 import { redirectToLogin } from "@/lib/auth/client";
+import { load } from "@/lib/load";
 
 /** Removes everything DentiVara keeps in this browser (keys start with "dentivara:"). */
 function clearDeviceStorage() {
@@ -19,6 +26,20 @@ function clearDeviceStorage() {
   }
 }
 
+/** Saves a downloaded response as a file, under the name the backend gave it. */
+async function saveAsFile(res: Response) {
+  const name = /filename="?([^";]+)"?/.exec(
+    res.headers.get("content-disposition") ?? "",
+  )?.[1];
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name ?? "dentivara-my-data.json";
+  link.click();
+  // Some browsers start reading the file a moment after the click.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /**
  * On the Profile page: download everything DentiVara stores about you, or delete your account
  * (after confirming your password). Deleting closes the account and signs you out at once; the
@@ -29,6 +50,32 @@ export function YourData() {
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  /** Fetched here instead of by the browser, so a busy server is tried again (lib/load.ts). */
+  async function download(event: MouseEvent) {
+    event.preventDefault();
+    if (downloading) return;
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      const res = await load("/api/account/export", { cache: "no-store" });
+      if (res.status === 401) {
+        redirectToLogin();
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      await saveAsFile(res);
+    } catch {
+      setDownloadError(
+        navigator.onLine
+          ? "We couldn't prepare your download. The server is busy right now. Please wait a few seconds and try again."
+          : "You seem to be offline. Check your internet connection and try again.",
+      );
+    }
+    setDownloading(false);
+  }
 
   async function remove(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -113,9 +160,15 @@ export function YourData() {
         <a
           href="/api/account/export"
           download
+          onClick={download}
+          aria-busy={downloading}
           className="border-ink-200 text-ink-900 hover:border-aqua-600 inline-flex min-h-10 items-center gap-1.5 rounded-full border bg-white px-4 text-sm font-semibold"
         >
-          <Download aria-hidden="true" className="size-4" />
+          {downloading ? (
+            <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          ) : (
+            <Download aria-hidden="true" className="size-4" />
+          )}
           Download my data
         </a>
         {!deleting && (
@@ -129,6 +182,12 @@ export function YourData() {
           </button>
         )}
       </div>
+
+      {downloadError && (
+        <p role="alert" className="text-coral-700 mt-3 text-sm font-medium">
+          {downloadError}
+        </p>
+      )}
 
       {deleting && (
         <form

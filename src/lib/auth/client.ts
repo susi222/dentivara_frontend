@@ -51,13 +51,20 @@ export async function submitAuthForm(
   };
 }
 
+/** True from pressing Log out until the next page opens: see redirectToLogin. */
+let loggingOut = false;
+
 /**
  * Sends the user to the login page with a full page load, used when the API reports that the
  * session has ended (401). A full load (not a client-side navigation) discards pages Next.js
  * kept in memory, which may show the signed-out user's data, and leaves clean browser history.
  * The current page goes along as ?next=, so logging in returns to it.
+ *
+ * Does nothing while logging out: data still loading then gets a 401 too, and would replace the
+ * "you're logged out" page that is about to open.
  */
 export function redirectToLogin(): void {
+  if (loggingOut) return;
   const { pathname, search } = window.location;
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(
@@ -67,5 +74,15 @@ export function redirectToLogin(): void {
 
 /** Ends the session on the backend. */
 export async function logOut(): Promise<void> {
-  await fetch("/api/auth/logout", { method: "POST" });
+  loggingOut = true;
+  // The Back button can bring this page back exactly as it was left.
+  window.addEventListener("pageshow", () => (loggingOut = false), {
+    once: true,
+  });
+  try {
+    await fetch("/api/auth/logout", { method: "POST" });
+  } catch (error) {
+    loggingOut = false;
+    throw error;
+  }
 }

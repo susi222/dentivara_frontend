@@ -186,9 +186,10 @@ test("sign-up shows every missing-field error on submit", async ({ page }) => {
 test("password checklist updates as the user types", async ({ page }) => {
   await page.goto("/register");
   const rules = page.locator("#password-rules li");
-  await expect(rules).toHaveCount(3);
 
+  // The checklist opens once the password box is used.
   await passwordInput(page).fill("dental");
+  await expect(rules).toHaveCount(3);
   await expect(rules.filter({ hasText: "Contains a letter" })).toHaveAttribute(
     "data-state",
     "met",
@@ -279,6 +280,31 @@ test("signed-in users opening login or sign-up go to the dashboard", async ({
   }
 });
 
+test("logging out while the page is still loading shows the logged-out page", async ({
+  page,
+}, testInfo) => {
+  await registerUser(page, "Quick Leaver", uniqueEmail(testInfo.project.name));
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
+
+  // The schools arrive only after the session has ended, so that request gets a 401.
+  let loggedOut = () => {};
+  const ended = new Promise<void>((resolve) => (loggedOut = resolve));
+  await page.route("**/api/schools*", async (route) => {
+    await ended;
+    await route.continue();
+  });
+  // The logged-out page is slow to open, so the 401 is handled first.
+  await page.route("**/api/auth/logout", async (route) => {
+    const response = await route.fetch();
+    loggedOut();
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.fulfill({ response });
+  });
+  await page.reload();
+  await logOut(page);
+  await afterSubmit(page).toHaveURL(/\/login\?loggedOut=1/);
+});
+
 test("a stale session cookie does not cause a redirect loop", async ({
   page,
   context,
@@ -310,7 +336,13 @@ test("login and sign-up pages render without console errors", async ({
 }) => {
   const errors: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    // Vercel Analytics' script exists only on Vercel, not in this local build.
+    if (
+      message.type() === "error" &&
+      !/\/_vercel\//.test(message.location().url + message.text())
+    ) {
+      errors.push(message.text());
+    }
   });
   page.on("pageerror", (error) => errors.push(error.message));
 

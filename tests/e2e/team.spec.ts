@@ -65,7 +65,7 @@ const LEVELS = [
   { label: "just signed up", expected: 0, profile: {} },
   {
     label: "getting started",
-    // Letters 1 of 3: 5 × 1/3 = 1.67 of 60 → 3%.
+    // Letters 1 of 3: 5 × 1/3 = 1.67 of 65 → 3%.
     expected: 3,
     profile: {
       inbdeStatus: "preparing",
@@ -76,8 +76,8 @@ const LEVELS = [
   },
   {
     label: "halfway",
-    // Board 20 + résumé 5 + letters 3.33 + 1 CAAPID check 1.25 = 29.58 of 60 → 49%.
-    expected: 49,
+    // Board 20 + résumé 5 + letters 3.33 + 1 CAAPID check 1.25 = 29.58 of 65 → 46%.
+    expected: 46,
     profile: {
       inbdeStatus: "done",
       toeflStatus: "scheduled",
@@ -90,8 +90,8 @@ const LEVELS = [
   },
   {
     label: "nearly ready",
-    // 20 + TOEFL 10 + ECE 10 + 5 + 5 + 3.33 + 3 checks 3.75 = 57.08 of 60 → 95%.
-    expected: 95,
+    // 20 + TOEFL 10 + ECE 10 + 5 + 5 + 3.33 + 3 checks 3.75 = 57.08 of 65 → 88%.
+    expected: 88,
     profile: {
       inbdeStatus: "done",
       toeflStatus: "done",
@@ -110,6 +110,8 @@ const LEVELS = [
     label: "ready",
     expected: 100,
     profile: {
+      dentpinObtained: true,
+      caapidAccountCreated: true,
       inbdeStatus: "done",
       toeflStatus: "done",
       toeflBandScore: 5,
@@ -811,10 +813,11 @@ test.describe("25 users, mixed roles and statuses", () => {
       "failed applicant sign-ins",
     ).toBeGreaterThanOrEqual(2);
     expect(count("admin_login"), "admin sign-ins").toBeGreaterThanOrEqual(5);
+    // The old password after a reset. A removed admin is no longer staff: not counted here.
     expect(
       count("admin_login_failed"),
       "failed admin sign-ins",
-    ).toBeGreaterThanOrEqual(2);
+    ).toBeGreaterThanOrEqual(1);
     expect(count("user_viewed"), "profile views").toBeGreaterThanOrEqual(2);
 
     // The page: applicants only, sign-ups.
@@ -842,9 +845,13 @@ test.describe("25 users, mixed roles and statuses", () => {
     {
       const { ctx, page } = await fresh();
       await page.goto("/profile");
-      await expect(page).toHaveURL(/\/login(\?next=[^&]+)?$/, { timeout: 15_000 });
+      await expect(page).toHaveURL(/\/login(\?next=[^&]+)?$/, {
+        timeout: 15_000,
+      });
       await page.goto("/admin");
-      await expect(page).toHaveURL(/\/admin\/login$/, { timeout: 15_000 });
+      await expect(page).toHaveURL(/\/login\?next=%2Fadmin$/, {
+        timeout: 15_000,
+      });
       await ctx.close();
     }
     // Applicant: their pages, not admin.

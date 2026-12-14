@@ -159,8 +159,8 @@ test("a user can edit their profile and track readiness for a school", async ({
   await expect(
     readiness.getByText("Your iBT 92 meets this school's 90 minimum."),
   ).toBeVisible();
-  // 5 + 20 + 10 + 0 + (5 + 5/3) + 1.25 of 105 = 42%.
-  await expect(readiness.getByRole("img", { name: "42% ready" })).toBeVisible();
+  // 5 + 20 + 10 + 0 + (5 + 5/3) + 1.25 of 105 = 41%.
+  await expect(readiness.getByRole("img", { name: "41% ready" })).toBeVisible();
 
   // "How to apply": applying happens on CAAPID; add the school, then mark it as applied.
   const apply = page.getByRole("region", {
@@ -172,8 +172,8 @@ test("a user can edit their profile and track readiness for a school", async ({
   await apply.getByRole("button", { name: "Add to Apply & Track" }).click();
   await apply.getByRole("button", { name: "I've applied on CAAPID" }).click();
   await expect(apply.getByText("You applied through CAAPID.")).toBeVisible();
-  // Applying adds 10%: 38 + 10.
-  await expect(readiness.getByRole("img", { name: "48% ready" })).toBeVisible();
+  // Applying adds 10: 52.92 of 105 = 50%.
+  await expect(readiness.getByRole("img", { name: "50% ready" })).toBeVisible();
 
   // The guide on the dashboard has caught up: profile, school chosen, applied.
   await page.goto("/dashboard");
@@ -191,7 +191,7 @@ test("a user can edit their profile and track readiness for a school", async ({
   await card
     .getByRole("checkbox", { name: "Interview invite received" })
     .check();
-  await expect(card.getByRole("img", { name: "53% ready" })).toBeVisible();
+  await expect(card.getByRole("img", { name: "55% ready" })).toBeVisible();
   await card.getByLabel("Decision").selectOption({ label: "Waitlisted" });
   await page.reload();
   await expect(

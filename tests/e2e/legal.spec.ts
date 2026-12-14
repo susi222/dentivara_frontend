@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { registerUser, setTermsVersion, uniqueEmail } from "./helpers";
+import {
+  afterSubmit,
+  registerUser,
+  setTermsVersion,
+  uniqueEmail,
+} from "./helpers";
 
 // Privacy Policy and Terms of Service: open to everyone, linked from sign-up, the login
 // pages, the home footer and the Profile page.
@@ -92,7 +97,7 @@ test("signed-in users can read the policy and reach it from Profile", async ({
   page,
 }, testInfo) => {
   await registerUser(page, "Legal Reader", uniqueEmail(testInfo.project.name));
-  await expect(page).toHaveURL(/\/dashboard/);
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
 
   await page.goto("/profile");
   await page
@@ -114,7 +119,7 @@ test("a new sign-up is on the current terms and is not asked again", async ({
   page,
 }, testInfo) => {
   await registerUser(page, "Current Terms", uniqueEmail(testInfo.project.name));
-  await expect(page).toHaveURL(/\/dashboard/);
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await expect(updatedTerms(page)).toBeHidden();
 });
@@ -124,7 +129,7 @@ test("a student on an older version must agree to the updated terms", async ({
 }, testInfo) => {
   const email = uniqueEmail(testInfo.project.name);
   await registerUser(page, "Older Terms", email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
   setTermsVersion(email, "2020-01-01");
   await page.reload();
 
@@ -162,7 +167,7 @@ test("on Profile the notice lets a student who hasn't agreed download or delete"
 }, testInfo) => {
   const email = uniqueEmail(testInfo.project.name);
   await registerUser(page, "No Terms", email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
   setTermsVersion(email, null);
 
   await page.goto("/profile");
