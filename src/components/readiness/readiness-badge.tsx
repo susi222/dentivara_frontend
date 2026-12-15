@@ -63,7 +63,7 @@ export function SidebarReadiness() {
     return (
       <div
         aria-hidden="true"
-        className="mx-4 mb-6 h-[88px] rounded-2xl bg-white/5"
+        className="mx-4 mb-6 h-[88px] rounded-2xl bg-white/60"
       />
     );
   }
@@ -72,17 +72,17 @@ export function SidebarReadiness() {
     <Link
       href="/preparation"
       aria-label={`Your readiness: ${percent}%, ${readinessStatus(percent)}. Open My Requirements.`}
-      className="group mx-4 mb-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] p-3 transition-colors hover:bg-white/[0.12]"
+      className="group border-aqua-100 mx-4 mb-6 flex items-center gap-3 rounded-2xl border bg-white/80 p-3 transition-colors hover:bg-white"
     >
-      <ReadinessRing percent={percent} size={64} tone="dark" label="" />
+      <ReadinessRing percent={percent} size={64} label="" />
       <span className="min-w-0 flex-1">
-        <span className="text-aqua-300 block text-[11px] font-semibold tracking-[0.12em] uppercase">
+        <span className="text-ink-600 block text-[11px] font-semibold tracking-[0.12em] uppercase">
           Your readiness
         </span>
-        <span className="mt-0.5 block text-[15px] leading-snug font-semibold text-white">
+        <span className="text-ink-950 mt-0.5 block text-[15px] leading-snug font-semibold">
           {readinessStatus(percent)}
         </span>
-        <span className="mt-0.5 flex items-center text-xs text-white/70 group-hover:text-white">
+        <span className="text-ink-600 group-hover:text-ink-950 mt-0.5 flex items-center text-xs">
           {percent < 100 ? "Keep preparing" : "View requirements"}
           <ChevronRight aria-hidden="true" className="size-3.5" />
         </span>

@@ -74,33 +74,33 @@ export function Tooth3D({ className = "" }: { className?: string }) {
       <defs>
         <radialGradient id="t3d-body" cx="0.36" cy="0.22" r="0.85">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.45" stopColor="#f3faf7" />
-          <stop offset="0.78" stopColor="#d6ebe3" />
-          <stop offset="1" stopColor="#afd2c6" />
+          <stop offset="0.45" stopColor="#f3f7fa" />
+          <stop offset="0.78" stopColor="#d6e3eb" />
+          <stop offset="1" stopColor="#afc5d2" />
         </radialGradient>
         <linearGradient id="t3d-side" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0.5" stopColor="#0e5a50" stopOpacity="0" />
-          <stop offset="1" stopColor="#0e5a50" stopOpacity="0.3" />
+          <stop offset="0.5" stopColor="#0369a1" stopOpacity="0" />
+          <stop offset="1" stopColor="#0369a1" stopOpacity="0.3" />
         </linearGradient>
         <linearGradient id="t3d-base" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.55" stopColor="#0e5a50" stopOpacity="0" />
-          <stop offset="1" stopColor="#0e5a50" stopOpacity="0.28" />
+          <stop offset="0.55" stopColor="#0369a1" stopOpacity="0" />
+          <stop offset="1" stopColor="#0369a1" stopOpacity="0.28" />
         </linearGradient>
         <radialGradient id="t3d-floor" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#000" stopOpacity="0.5" />
           <stop offset="1" stopColor="#000" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="t3d-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#4db39e" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#4db39e" stopOpacity="0" />
+          <stop offset="0" stopColor="#38bdf8" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#38bdf8" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="t3d-cap-top" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3b6b61" />
-          <stop offset="1" stopColor="#12302b" />
+          <stop offset="0" stopColor="#3b596b" />
+          <stop offset="1" stopColor="#12304a" />
         </linearGradient>
         <linearGradient id="t3d-cap-side" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1b3f38" />
-          <stop offset="1" stopColor="#0b2420" />
+          <stop offset="0" stopColor="#1b3e5c" />
+          <stop offset="1" stopColor="#0b1f33" />
         </linearGradient>
         <linearGradient id="t3d-gold" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffe08a" />
@@ -113,8 +113,8 @@ export function Tooth3D({ className = "" }: { className?: string }) {
         </linearGradient>
         <radialGradient id="t3d-bubble" cx="0.35" cy="0.3" r="0.75">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="0.35" stopColor="#a3dccd" />
-          <stop offset="1" stopColor="#1d8a77" />
+          <stop offset="0.35" stopColor="#9fd8f7" />
+          <stop offset="1" stopColor="#0ea5e9" />
         </radialGradient>
         <filter id="t3d-soft" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="2" />
@@ -134,7 +134,7 @@ export function Tooth3D({ className = "" }: { className?: string }) {
           <path d={TOOTH} fill="url(#t3d-body)" />
           <path d={TOOTH} fill="url(#t3d-side)" />
           <path d={TOOTH} fill="url(#t3d-base)" />
-          <path d={TOOTH} stroke="#9cc7ba" strokeWidth="1.5" />
+          <path d={TOOTH} stroke="#9cb7c7" strokeWidth="1.5" />
           {/* Shine */}
           <g filter="url(#t3d-soft)">
             <ellipse
@@ -169,7 +169,7 @@ export function Tooth3D({ className = "" }: { className?: string }) {
             d="M-40,2 L-40,22 C-20,36 20,36 40,22 L40,2 Z"
             fill="url(#t3d-cap-side)"
           />
-          <polygon points="-74,0 0,27 74,0 74,6 0,33 -74,6" fill="#0b2420" />
+          <polygon points="-74,0 0,27 74,0 74,6 0,33 -74,6" fill="#0b1f33" />
           <polygon points="0,-27 74,0 0,27 -74,0" fill="url(#t3d-cap-top)" />
           <polygon
             points="0,-27 74,0 0,27 -74,0"

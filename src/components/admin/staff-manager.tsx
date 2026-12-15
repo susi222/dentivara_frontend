@@ -36,6 +36,8 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
   const [staff, setStaff] = useState<StaffMember[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
+  // Who was just made a regular user (they leave this list, so the note is shown here).
+  const [demoted, setDemoted] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -64,7 +66,7 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
   async function remove(member: StaffMember) {
     if (
       !window.confirm(
-        `Remove ${displayName(member) || member.email} as an admin? Their admin account will be deleted.`,
+        `Remove ${displayName(member) || member.email} as an admin? Their whole account will be deleted, with any profile and applications. To keep their account, use "Make regular user" instead.`,
       )
     )
       return;
@@ -82,7 +84,7 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
       <section
         aria-labelledby="staff-heading"
-        className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6"
+        className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-6"
       >
         <h2
           id="staff-heading"
@@ -92,7 +94,8 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
         </h2>
         <p className="text-ink-600 mt-1 text-sm">
           Admins can see every applicant&apos;s profile. Only super admins can
-          add or remove admins.
+          add or remove admins. To make someone who already has an account an
+          admin, open them under Users and choose Make admin.
         </p>
         {failed && (
           <div className="mt-4">
@@ -106,6 +109,14 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
             <Notice tone="success">
               {added} can now sign in on the admin login with the password you
               set.
+            </Notice>
+          </div>
+        )}
+        {demoted && (
+          <div className="mt-4">
+            <Notice tone="success">
+              {demoted} is now a regular user. They&apos;ve been signed out;
+              their account and data are kept.
             </Notice>
           </div>
         )}
@@ -151,6 +162,15 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
                         <AccountActions
                           compact
                           allowDelete={false}
+                          makeRole="user"
+                          onRoleChanged={() => {
+                            setAdded(null);
+                            setDemoted(name || member.email);
+                            // They leave this list (they are a regular user now).
+                            setStaff((list) =>
+                              (list ?? []).filter((m) => m.id !== member.id),
+                            );
+                          }}
                           account={{
                             id: member.id,
                             name,
@@ -254,7 +274,7 @@ function AddAdminForm({ onAdded }: { onAdded: (name: string) => void }) {
   return (
     <section
       aria-labelledby="add-admin-heading"
-      className="border-ink-100 rounded-3xl border bg-white bg-[radial-gradient(ellipse_at_top_right,#e6f7f1,transparent_55%)] p-5 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6"
+      className="border-ink-100 rounded-3xl border bg-white bg-[radial-gradient(ellipse_at_top_right,#e6f4fd,transparent_55%)] p-5 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-6"
     >
       <h2
         id="add-admin-heading"

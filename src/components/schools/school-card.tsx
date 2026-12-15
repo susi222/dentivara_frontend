@@ -47,7 +47,7 @@ export function SchoolCard({
   return (
     <li
       data-testid="school-card"
-      className={`group shadow-soft relative overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_top_right,var(--color-aqua-50),transparent_45%)] p-4 transition-all duration-200 hover:shadow-[0_14px_34px_-16px_rgb(11_36_32/0.35)] sm:p-5 ${
+      className={`group shadow-soft relative overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_top_right,var(--color-aqua-50),transparent_45%)] p-4 transition-all duration-200 hover:shadow-[0_14px_34px_-16px_rgb(11_31_51/0.35)] sm:p-5 ${
         selected
           ? "border-aqua-600 ring-aqua-600 ring-1"
           : "border-ink-100 hover:border-aqua-300"

@@ -29,7 +29,7 @@ export function CompareBar({
       <div
         role="region"
         aria-label="Schools to compare"
-        className="bg-deep pointer-events-auto mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-3 gap-y-2 rounded-xl p-2 text-white shadow-[0_20px_50px_-12px_rgb(11_36_32/0.55)] sm:flex-nowrap sm:pl-4"
+        className="border-aqua-200 bg-aqua-50 text-ink-950 pointer-events-auto mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border p-2 shadow-[0_20px_50px_-12px_rgb(11_31_51/0.35)] sm:flex-nowrap sm:pl-4"
       >
         <p
           aria-live="polite"
@@ -43,7 +43,7 @@ export function CompareBar({
           {items.map((item) => (
             <li
               key={item.slug}
-              className="flex min-w-0 flex-1 items-center gap-1 rounded-lg bg-white/10 py-1 pr-1 pl-2.5 text-[0.8125rem] font-medium"
+              className="border-aqua-100 flex min-w-0 flex-1 items-center gap-1 rounded-lg border bg-white py-1 pr-1 pl-2.5 text-[0.8125rem] font-medium"
             >
               <span title={item.name} className="min-w-0 flex-1 truncate">
                 {shortSchoolName(item.name)}
@@ -52,7 +52,7 @@ export function CompareBar({
                 type="button"
                 onClick={() => onRemove(item.slug)}
                 aria-label={`Remove ${item.name}`}
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-white/15"
+                className="text-ink-600 hover:bg-ink-100 hover:text-ink-950 inline-flex size-6 shrink-0 items-center justify-center rounded-md"
               >
                 <X aria-hidden="true" className="size-3.5" />
               </button>
@@ -63,14 +63,14 @@ export function CompareBar({
           <button
             type="button"
             onClick={onClear}
-            className="text-ink-300 min-h-9 px-2 text-sm font-semibold hover:text-white"
+            className="text-ink-600 hover:text-ink-950 min-h-9 px-2 text-sm font-semibold"
           >
             Clear
           </button>
           {ready ? (
             <Link
               href={`/compare?a=${items[0].slug}&b=${items[1].slug}`}
-              className={`${compareButton} bg-aqua-400 text-ink-950 hover:bg-white`}
+              className={`${compareButton} bg-aqua-700 hover:bg-ink-900 text-white`}
             >
               <GitCompareArrows
                 aria-hidden="true"
@@ -82,7 +82,7 @@ export function CompareBar({
             <button
               type="button"
               disabled
-              className={`${compareButton} bg-aqua-400/40 text-ink-950/70 cursor-not-allowed`}
+              className={`${compareButton} bg-ink-100 text-ink-600 cursor-not-allowed`}
             >
               <GitCompareArrows
                 aria-hidden="true"

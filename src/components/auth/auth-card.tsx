@@ -21,7 +21,7 @@ export function AuthCard({
   switchTo?: { prompt: string; label: string; href: string };
 }) {
   return (
-    <div className="animate-fade-up relative w-full max-w-[34rem] overflow-hidden rounded-3xl border border-white/80 bg-white p-6 shadow-[0_1px_2px_rgb(11_61_53/0.06),0_24px_60px_-28px_rgb(11_61_53/0.35)] sm:px-9 sm:pt-8 sm:pb-6 short:sm:pt-6 short:sm:pb-4">
+    <div className="animate-fade-up relative w-full max-w-[34rem] overflow-hidden rounded-3xl border border-white/80 bg-white p-6 shadow-[0_1px_2px_rgb(11_53_80/0.06),0_24px_60px_-28px_rgb(11_53_80/0.35)] sm:px-9 sm:pt-8 sm:pb-6 short:sm:pt-6 short:sm:pb-4">
       <div
         aria-hidden="true"
         className="from-aqua-400 via-aqua-600 to-aqua-700 absolute inset-x-0 top-0 h-1 bg-gradient-to-r"

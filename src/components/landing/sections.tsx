@@ -41,7 +41,7 @@ export function Hero() {
         className="bg-aqua-100/60 absolute -bottom-40 -left-32 size-[28rem] rounded-full blur-3xl"
       />
 
-      <div className="relative mx-auto grid w-full max-w-6xl gap-16 px-5 pt-32 pb-24 sm:px-8 md:pt-36 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 lg:pt-40 lg:pb-32">
+      <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-5 pt-28 pb-16 sm:px-8 md:pt-32 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 lg:pt-32 lg:pb-20">
         <div>
           <p className="animate-fade-up border-aqua-300/60 text-aqua-700 inline-flex items-center gap-2 rounded-full border bg-white/80 py-1.5 pr-4 pl-2 text-sm font-semibold backdrop-blur">
             <span className="bg-aqua-700 flex size-6 items-center justify-center rounded-full text-white">
@@ -113,7 +113,7 @@ export function WhoWeHelp() {
       aria-labelledby="who-we-help-title"
       className="bg-enamel"
     >
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 sm:px-8 md:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Eyebrow>Who we help</Eyebrow>
           <h2
@@ -122,19 +122,19 @@ export function WhoWeHelp() {
           >
             {audience.heading}
           </h2>
-          <p className="reveal text-ink-600 mt-5 text-lg leading-relaxed">
+          <p className="reveal text-ink-600 mt-3 text-lg leading-relaxed">
             {audience.intro}
           </p>
-          <div className="reveal mt-10 max-w-md">
+          <div className="reveal mt-6 max-w-md">
             <JourneyIllustration />
           </div>
         </div>
 
-        <ul className="space-y-5">
+        <ul className="space-y-3">
           {audience.points.map(({ title, body, icon: Icon }, i) => (
             <li
               key={title}
-              className="reveal group border-ink-100 shadow-soft hover:shadow-lift flex gap-5 rounded-3xl border bg-white p-6 transition-all duration-300 hover:-translate-y-1 sm:p-8"
+              className="reveal group border-ink-100 shadow-soft hover:shadow-lift flex gap-4 rounded-3xl border bg-white p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6"
             >
               <span className="bg-aqua-100 text-aqua-700 group-hover:bg-aqua-700 flex size-14 shrink-0 items-center justify-center rounded-2xl transition-colors group-hover:text-white">
                 <Icon aria-hidden="true" className="size-7" />
@@ -172,23 +172,23 @@ export function HowItWorks() {
       intro="Four simple steps keep your preparation organized."
       tone="sand"
     >
-      <ol className="grid gap-6 md:grid-cols-2">
+      <ol className="grid gap-4 md:grid-cols-2">
         {howItWorks.map(({ title, body }, i) => {
           const Visual = stepVisuals[i];
           return (
             <li
               key={title}
-              className="reveal shadow-soft flex flex-col overflow-hidden rounded-[2rem] border border-white bg-white/70 p-3 backdrop-blur"
+              className="reveal shadow-soft flex flex-col overflow-hidden rounded-[2rem] border border-white bg-white/70 p-2.5 backdrop-blur"
             >
               <div
                 aria-hidden="true"
-                className="from-aqua-50 to-sand-200/60 relative flex min-h-72 items-center justify-center rounded-3xl bg-gradient-to-br p-6"
+                className="from-aqua-50 to-sand-200/60 relative flex min-h-48 items-center justify-center rounded-3xl bg-gradient-to-br p-4"
               >
                 <div className="w-full max-w-sm">
                   <Visual />
                 </div>
               </div>
-              <div className="flex gap-4 p-5 sm:p-6">
+              <div className="flex gap-4 p-4 sm:p-5">
                 <span className="font-display text-aqua-600/70 text-5xl leading-none font-medium italic">
                   {i + 1}
                 </span>
@@ -213,11 +213,11 @@ export function Plans() {
       title="Start free. Upgrade only if it helps."
       intro="Pilot pricing for early access. Third-party school and exam fees are not included."
     >
-      <ul className="grid items-stretch gap-6 lg:grid-cols-3">
+      <ul className="grid items-stretch gap-4 lg:grid-cols-3">
         {plans.map((p) => (
           <li
             key={p.name}
-            className={`reveal relative flex flex-col overflow-hidden rounded-[2rem] p-8 transition-transform duration-300 hover:-translate-y-1 ${
+            className={`reveal relative flex flex-col overflow-hidden rounded-[2rem] p-6 transition-transform duration-300 hover:-translate-y-1 ${
               p.highlighted
                 ? "bg-ink-900 shadow-lift text-white"
                 : "border-ink-100 shadow-soft border bg-white"
@@ -229,7 +229,7 @@ export function Plans() {
                   aria-hidden="true"
                   className="bg-aqua-500/30 absolute -top-24 -right-24 size-64 rounded-full blur-3xl"
                 />
-                <p className="bg-aqua-400 text-ink-950 absolute top-6 right-6 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase">
+                <p className="bg-aqua-400 text-ink-950 absolute top-5 right-5 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase">
                   Pilot
                 </p>
               </>
@@ -237,8 +237,8 @@ export function Plans() {
             <h3 className="font-display relative text-2xl font-medium">
               {p.name}
             </h3>
-            <p className="relative mt-5 flex items-baseline gap-2">
-              <span className="font-display text-6xl font-medium tracking-tight">
+            <p className="relative mt-3 flex items-baseline gap-2">
+              <span className="font-display text-5xl font-medium tracking-tight">
                 {p.price}
               </span>
               {p.cadence && (
@@ -255,9 +255,9 @@ export function Plans() {
               {p.status}
             </p>
             <hr
-              className={`relative my-6 ${p.highlighted ? "border-white/15" : "border-ink-100"}`}
+              className={`relative my-4 ${p.highlighted ? "border-white/15" : "border-ink-100"}`}
             />
-            <ul className="relative space-y-3.5">
+            <ul className="relative space-y-2.5">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-3">
                   <span
@@ -280,7 +280,7 @@ export function Plans() {
           </li>
         ))}
       </ul>
-      <p className="text-ink-600 mt-8 text-sm">
+      <p className="text-ink-600 mt-5 text-sm">
         Prices are pilot values and may change before launch.
       </p>
     </Section>
@@ -302,7 +302,7 @@ export function Principles() {
         aria-hidden="true"
         className="bg-aqua-500/20 absolute -top-40 -left-40 size-[36rem] rounded-full blur-3xl"
       />
-      <div className="relative mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 md:py-28">
+      <div className="relative mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 md:py-16">
         <div className="max-w-3xl">
           <Eyebrow dark>Our principles</Eyebrow>
           <h2
@@ -313,16 +313,16 @@ export function Principles() {
           </h2>
         </div>
 
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {principles.map(({ title, body, icon: Icon }) => (
             <li
               key={title}
-              className="reveal rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur transition-colors duration-300 hover:bg-white/[0.08]"
+              className="reveal rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur transition-colors duration-300 hover:bg-white/[0.08]"
             >
               <span className="bg-aqua-400/15 text-aqua-300 flex size-12 items-center justify-center rounded-2xl">
                 <Icon aria-hidden="true" className="size-6" />
               </span>
-              <h3 className="font-display mt-5 text-2xl font-medium">
+              <h3 className="font-display mt-3 text-2xl font-medium">
                 {title}
               </h3>
               <p className="text-ink-300 mt-2 leading-relaxed">{body}</p>
@@ -337,7 +337,7 @@ export function Principles() {
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="bg-enamel">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 sm:px-8 md:py-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Eyebrow>FAQ</Eyebrow>
           <h2
@@ -346,18 +346,18 @@ export function Faq() {
           >
             Frequently asked questions
           </h2>
-          <div className="reveal mt-10 hidden max-w-xs lg:block">
+          <div className="reveal mt-8 hidden max-w-xs lg:block">
             <QuestionsIllustration />
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {faqs.map((f) => (
             <details
               key={f.q}
               className="group border-ink-100 shadow-soft open:border-aqua-300 open:bg-aqua-50/50 rounded-3xl border bg-white px-6 py-1 transition-colors"
             >
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-base font-semibold sm:text-lg marker:hidden [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <span
                   aria-hidden="true"
@@ -366,7 +366,7 @@ export function Faq() {
                   +
                 </span>
               </summary>
-              <p className="text-ink-600 pb-5 leading-relaxed">{f.a}</p>
+              <p className="text-ink-600 pb-4 leading-relaxed">{f.a}</p>
             </details>
           ))}
         </div>
@@ -381,14 +381,14 @@ export function FinalCta() {
       aria-labelledby="cta-title"
       className="bg-enamel px-3 pb-3 sm:px-6 sm:pb-6"
     >
-      <div className="from-ink-900 via-ink-800 to-aqua-700 relative mx-auto w-full max-w-6xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br px-6 py-20 text-center text-white sm:px-12 md:py-28">
+      <div className="from-ink-900 via-ink-800 to-aqua-700 relative mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br px-6 py-9 text-center text-white sm:px-10 md:py-11">
         <div
           aria-hidden="true"
           className="bg-dots-light absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)]"
         />
         <div
           aria-hidden="true"
-          className="absolute -right-4 -bottom-16 w-44 rotate-[-12deg] opacity-20 sm:w-56"
+          className="absolute -right-4 -bottom-14 w-32 rotate-[-12deg] opacity-20 sm:w-40"
         >
           <CrystalToothDecoration />
         </div>
@@ -401,15 +401,15 @@ export function FinalCta() {
         <div className="relative">
           <h2
             id="cta-title"
-            className="font-display mx-auto max-w-3xl text-3xl leading-[1.1] font-medium tracking-tight text-balance sm:text-5xl"
+            className="font-display mx-auto max-w-3xl text-2xl leading-[1.15] font-medium tracking-tight text-balance sm:text-4xl"
           >
             Preparing for the next application cycle?
           </h2>
-          <p className="text-aqua-100 mx-auto mt-5 max-w-2xl text-lg">
+          <p className="text-aqua-100 mx-auto mt-3 max-w-2xl text-base sm:text-lg">
             Early access opens in February 2027. Review the plans and see how
             DentiVara can organize your path.
           </p>
-          <div className="mt-10 flex justify-center">
+          <div className="mt-6 flex justify-center">
             <ButtonLink href="#plans" variant="onDark" arrow>
               Review the plans
             </ButtonLink>

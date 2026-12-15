@@ -35,7 +35,7 @@ export function ProfileMenu({
   placement?: "header" | "sidebar" | "darkHeader";
 }) {
   const inSidebar = placement === "sidebar";
-  const onDark = placement !== "header";
+  const onDark = placement === "darkHeader";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -87,10 +87,10 @@ export function ProfileMenu({
         aria-label={`Account menu for ${name}`}
         className={
           inSidebar
-            ? `flex w-full items-center gap-2.5 rounded-2xl p-2.5 text-white ring-1 transition-colors ring-inset ${
+            ? `text-ink-950 flex w-full items-center gap-2.5 rounded-2xl p-2.5 ring-1 transition-colors ring-inset ${
                 open
-                  ? "bg-white/15 ring-white/20"
-                  : "bg-white/8 ring-white/10 hover:bg-white/12"
+                  ? "bg-ink-100 ring-ink-200"
+                  : "ring-aqua-100 bg-white/80 hover:bg-white"
               }`
             : onDark
               ? "flex items-center gap-1.5 rounded-full p-1 pr-2 text-white transition-colors hover:bg-white/10"
@@ -106,7 +106,7 @@ export function ProfileMenu({
         {inSidebar ? (
           <ChevronsUpDown
             aria-hidden="true"
-            className="size-4 shrink-0 text-white/60"
+            className="text-ink-600 size-4 shrink-0"
           />
         ) : (
           <ChevronDown
@@ -156,7 +156,7 @@ function Avatar({
       aria-hidden="true"
       className={`inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold ${
         light
-          ? "text-ink-950 from-[#e4fbf2] to-[#a9e8d4]"
+          ? "text-ink-950 from-[#e4f2fb] to-[#a9d0e8]"
           : "from-aqua-500 to-aqua-700 text-white"
       } ${light ? "size-9 text-[13px]" : "size-10 text-sm"}`}
     >

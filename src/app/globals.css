@@ -10,8 +10,8 @@ input::-ms-clear {
 }
 
 :root {
-  --background: #f3f8f6;
-  --foreground: #12302b;
+  --background: #f3f9fd;
+  --foreground: #12304a;
 }
 
 @theme inline {
@@ -23,28 +23,28 @@ input::-ms-clear {
   --font-heading: var(--font-jakarta);
 
   /* Ink: deep green-slate text */
-  --color-ink-950: #0b2420;
-  --color-ink-900: #12302b;
-  --color-ink-800: #1b3f38;
-  --color-ink-700: #2d5049;
-  --color-ink-600: #4a6862;
-  --color-ink-300: #b3c8c2;
-  --color-ink-200: #d3e2dd;
-  --color-ink-100: #e5efeb;
+  --color-ink-950: #0b1f33;
+  --color-ink-900: #12304a;
+  --color-ink-800: #1b3e5c;
+  --color-ink-700: #2d4f6b;
+  --color-ink-600: #4a6680;
+  --color-ink-300: #b3c6d6;
+  --color-ink-200: #d3e1ec;
+  --color-ink-100: #e6eff6;
 
   /* Aqua (named for history): deep teal-green brand accent */
-  --color-aqua-700: #0e5a50;
-  --color-aqua-600: #136c5f;
-  --color-aqua-500: #1d8a77;
-  --color-aqua-400: #4db39e;
-  --color-aqua-300: #a3dccd;
-  --color-aqua-100: #d5eee6;
-  --color-aqua-50: #ebf6f2;
+  --color-aqua-700: #0369a1;
+  --color-aqua-600: #0284c7;
+  --color-aqua-500: #0ea5e9;
+  --color-aqua-400: #38bdf8;
+  --color-aqua-300: #9fd8f7;
+  --color-aqua-100: #e0f2fe;
+  --color-aqua-50: #f0f9ff;
 
   /* Enamel: pale mint page and soft green neutrals */
-  --color-enamel: #f3f8f6;
-  --color-sand: #e9f2ee;
-  --color-sand-200: #d6e6df;
+  --color-enamel: #f3f9fd;
+  --color-sand: #e6f3fb;
+  --color-sand-200: #d2e8f6;
 
   /* Coral: warm gum-pink highlight, used sparingly */
   --color-coral-500: #ee6b58;
@@ -52,9 +52,9 @@ input::-ms-clear {
   --color-coral-100: #fde7e2;
 
   --shadow-soft:
-    0 1px 2px rgb(11 36 32 / 0.04), 0 12px 32px -8px rgb(11 36 32 / 0.12);
+    0 1px 2px rgb(11 31 51 / 0.04), 0 12px 32px -8px rgb(11 31 51 / 0.12);
   --shadow-lift:
-    0 2px 4px rgb(11 36 32 / 0.05), 0 24px 56px -12px rgb(11 36 32 / 0.22);
+    0 2px 4px rgb(11 31 51 / 0.05), 0 24px 56px -12px rgb(11 31 51 / 0.22);
 }
 
 /* The one dark surface of the app: deep teal at the top fading to ink. Used by the sidebar, the
@@ -65,8 +65,8 @@ input::-ms-clear {
   background-image: linear-gradient(
     165deg,
     var(--color-aqua-700) 0%,
-    #0c4841 42%,
-    #0b2f2a 100%
+    #0c3148 42%,
+    #0b212f 100%
   );
 }
 
@@ -74,8 +74,8 @@ input::-ms-clear {
 .bg-page-wash {
   background-image: linear-gradient(
     180deg,
-    #dff5ee 0,
-    #eff9f5 14rem,
+    #dff1fc 0,
+    #eff5f9 14rem,
     var(--color-enamel) 26rem
   );
 }
@@ -113,7 +113,7 @@ body {
 }
 
 .bg-dots {
-  background-image: radial-gradient(rgb(18 48 43 / 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(18 48 74 / 0.09) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -146,6 +146,17 @@ body {
   }
 }
 
+/* A slow turn in space, so flat pictures read as 3D objects. */
+@keyframes sway-3d {
+  0%,
+  100% {
+    transform: rotateY(-9deg) rotateX(3deg);
+  }
+  50% {
+    transform: rotateY(9deg) rotateX(-2deg);
+  }
+}
+
 @keyframes grow-ring {
   from {
     stroke-dashoffset: var(--ring-circumference);
@@ -158,6 +169,10 @@ body {
 
 .animate-float {
   animation: float 7s ease-in-out infinite;
+}
+
+.animate-sway-3d {
+  animation: sway-3d 9s ease-in-out infinite;
 }
 
 .animate-ring {

@@ -8,7 +8,6 @@ import {
   TabBar,
   TabBarLinks,
 } from "./app-nav";
-import { SidebarToothArt } from "@/components/illustrations/images";
 import {
   HeaderReadiness,
   SidebarReadiness,
@@ -18,7 +17,8 @@ import { Logo } from "./logo";
 import { ProfileMenu } from "./profile-menu";
 
 /**
- * The frame of every signed-in page. Wide screens: a dark teal sidebar with the sections and the
+ * The frame of every signed-in page. Wide screens: a light sidebar (a soft sky-blue tint with dark text, so the
+ * words stand out rather than the colour) with the sections and the
  * account menu. Phones and tablets: a top bar (menu, logo, account) and a tab bar along the
  * bottom. globals.css makes room for the sidebar and the tab bar next to the page content.
  */
@@ -27,13 +27,10 @@ export function AppHeader() {
     <>
       <aside
         data-app-sidebar
-        className="bg-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col lg:flex"
+        className="border-aqua-100 from-aqua-50 to-aqua-100 fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r bg-gradient-to-b lg:flex"
       >
-        <SidebarDecoration />
-        {/* Only on tall screens: on shorter ones it would sit behind the links. */}
-        <SidebarToothArt className="pointer-events-none absolute bottom-24 left-1/2 hidden w-32 -translate-x-1/2 opacity-90 [@media(min-height:840px)]:block" />
         <div className="relative px-6 pt-7 pb-6">
-          <Logo onDark />
+          <Logo />
         </div>
         <div className="relative">
           <SidebarReadiness />
@@ -46,7 +43,7 @@ export function AppHeader() {
         </div>
         <div className="relative p-4">
           <Suspense
-            fallback={<span className="block h-14 rounded-2xl bg-white/10" />}
+            fallback={<span className="bg-ink-100 block h-14 rounded-2xl" />}
           >
             <UserMenu placement="sidebar" />
           </Suspense>
@@ -99,41 +96,4 @@ async function TermsGate() {
   const user = await getCurrentUser();
   if (!user || user.termsUpToDate) return null;
   return <TermsUpdateNotice />;
-}
-
-/** Soft light waves behind the sidebar links. Decorative only. */
-function SidebarDecoration() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 240 900"
-      preserveAspectRatio="xMidYMax slice"
-      className="pointer-events-none absolute inset-0 size-full"
-    >
-      <defs>
-        <linearGradient id="sb-wave" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7fe0c4" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#7fe0c4" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M-40,560 C40,520 120,600 280,520 L280,900 L-40,900 Z"
-        fill="url(#sb-wave)"
-      />
-      <path
-        d="M-40,640 C60,600 150,690 280,610"
-        stroke="#9be9d2"
-        strokeOpacity="0.25"
-        strokeWidth="1.5"
-        fill="none"
-      />
-      <path
-        d="M-40,700 C70,660 140,760 280,690"
-        stroke="#9be9d2"
-        strokeOpacity="0.18"
-        strokeWidth="1.5"
-        fill="none"
-      />
-    </svg>
-  );
 }

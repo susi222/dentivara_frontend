@@ -214,13 +214,13 @@ export function AdminUserList({
             setPage(1);
           }}
           placeholder="Search by name or email…"
-          className="border-ink-100 text-ink-900 placeholder:text-ink-600 focus:border-aqua-500 focus:ring-aqua-100 min-h-13 w-full rounded-2xl border bg-white pr-4 pl-12 text-[15px] shadow-[0_10px_28px_-18px_rgb(11_61_53/0.45)] focus:ring-4 focus:outline-none"
+          className="border-ink-100 text-ink-900 placeholder:text-ink-600 focus:border-aqua-500 focus:ring-aqua-100 min-h-13 w-full rounded-2xl border bg-white pr-4 pl-12 text-[15px] shadow-[0_10px_28px_-18px_rgb(11_53_80/0.45)] focus:ring-4 focus:outline-none"
         />
       </div>
 
       <section
         aria-label="Filters"
-        className="border-ink-100 rounded-2xl border bg-white p-4 shadow-[0_10px_28px_-20px_rgb(11_61_53/0.45)]"
+        className="border-ink-100 rounded-2xl border bg-white p-4 shadow-[0_10px_28px_-20px_rgb(11_53_80/0.45)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-ink-950 flex items-center gap-2 text-sm font-semibold">
@@ -326,12 +326,12 @@ export function AdminUserList({
       ) : (
         <>
           {/* Wide screens: a table */}
-          <div className="border-ink-100 hidden overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] lg:block">
+          <div className="border-ink-100 hidden overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] lg:block">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
                 Users and their profile details
               </caption>
-              <thead className="bg-deep text-white">
+              <thead className="from-aqua-50 to-aqua-100 text-ink-950 bg-gradient-to-r">
                 <tr>
                   {[
                     "User",
@@ -392,7 +392,7 @@ function href(user: AdminUser) {
 function UserRow({ user }: { user: AdminUser }) {
   const { profile } = user;
   return (
-    <tr className="border-ink-100 hover:bg-aqua-50/60 group relative border-t even:bg-[#f7fbf9]">
+    <tr className="border-ink-100 hover:bg-aqua-50/60 group relative border-t even:bg-[#f7fbfe]">
       <td className="px-4 py-3">
         <Link
           href={href(user)}
@@ -457,7 +457,7 @@ function UserCard({ user }: { user: AdminUser }) {
   return (
     <Link
       href={href(user)}
-      className="border-ink-100 hover:border-aqua-300 flex items-center gap-3 rounded-2xl border bg-white p-4 shadow-[0_12px_30px_-20px_rgb(11_61_53/0.5)]"
+      className="border-ink-100 hover:border-aqua-300 flex items-center gap-3 rounded-2xl border bg-white p-4 shadow-[0_12px_30px_-20px_rgb(11_53_80/0.5)]"
     >
       <Avatar name={displayName(profile)} />
       <span className="min-w-0 flex-1">

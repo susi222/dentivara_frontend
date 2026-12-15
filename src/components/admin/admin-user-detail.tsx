@@ -36,7 +36,8 @@ type State =
   | { status: "notFound" }
   | { status: "error" }
   | { status: "ready"; detail: AdminUserDetail }
-  | { status: "deleted" };
+  | { status: "deleted" }
+  | { status: "promoted"; name: string };
 
 /**
  * One user's details for admins, laid out like the user's own Profile page with the same labels
@@ -102,6 +103,15 @@ export function AdminUserDetailView({
           </Link>
         </Notice>
       )}
+      {state.status === "promoted" && (
+        <Notice tone="success">
+          {state.name} is now an admin. They&apos;ve been signed out and will
+          see the admin area when they next sign in.{" "}
+          <Link href="/admin/staff" className="font-semibold underline">
+            See admin accounts
+          </Link>
+        </Notice>
+      )}
       {state.status === "ready" && (
         <Detail
           detail={state.detail}
@@ -128,6 +138,7 @@ export function AdminUserDetailView({
             })
           }
           onDeleted={() => setState({ status: "deleted" })}
+          onPromoted={(name) => setState({ status: "promoted", name })}
         />
       )}
     </div>
@@ -140,12 +151,14 @@ function Detail({
   onSuspendedChange,
   onUnlocked,
   onDeleted,
+  onPromoted,
 }: {
   detail: AdminUserDetail;
   superAdmin: boolean;
   onSuspendedChange: (suspended: boolean) => void;
   onUnlocked: () => void;
   onDeleted: () => void;
+  onPromoted: (name: string) => void;
 }) {
   const { user, applications } = detail;
   const p = user.profile;
@@ -154,7 +167,7 @@ function Detail({
   return (
     <>
       {/* Header: who this is */}
-      <header className="border-ink-100 flex flex-wrap items-center gap-5 rounded-3xl border bg-white bg-[radial-gradient(ellipse_at_right,#dff5ee,transparent_55%)] p-5 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6">
+      <header className="border-ink-100 flex flex-wrap items-center gap-5 rounded-3xl border bg-white bg-[radial-gradient(ellipse_at_right,#dff1fc,transparent_55%)] p-5 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-6">
         <Avatar name={name} large />
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-ink-950 flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -225,6 +238,8 @@ function Detail({
             onChange={onSuspendedChange}
             onUnlocked={onUnlocked}
             onDeleted={onDeleted}
+            makeRole="admin"
+            onRoleChanged={() => onPromoted(name || p.email)}
           />
         </section>
       )}
@@ -333,7 +348,7 @@ function Detail({
         </Card>
       </div>
 
-      <section className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6">
+      <section className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-6">
         <h2 className="font-display text-ink-950 text-xl font-semibold tracking-tight">
           Applications ({applications.length})
           <span className="text-ink-600 ml-2 font-sans text-sm font-normal">
@@ -388,9 +403,9 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_14px_34px_-22px_rgb(11_61_53/0.45)] sm:p-6">
+    <section className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_14px_34px_-22px_rgb(11_53_80/0.45)] sm:p-6">
       <h2 className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#e3f7f0] to-[#c4ecdf]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#e3f3fd] to-[#c4e6fa]">
           <Icon aria-hidden="true" className="text-aqua-700 size-5" />
         </span>
         <span className="font-display text-ink-950 text-xl font-semibold tracking-tight">

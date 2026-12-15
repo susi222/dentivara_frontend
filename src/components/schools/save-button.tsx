@@ -6,7 +6,7 @@ import { useSavedSchools } from "./saved-schools";
 
 /**
  * Saves a school to the user's Saved list, or removes it. "icon" is a bare star; "outline" is
- * the labelled button on school rows; "hero" is the labelled button on the dark details banner.
+ * the labelled button on school rows; "hero" is the labelled button on the details banner.
  */
 export function SaveButton({
   school,
@@ -37,8 +37,8 @@ export function SaveButton({
         aria-label={label}
         className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold transition-colors disabled:opacity-60 ${
           saved
-            ? "text-ink-950 border-white bg-white hover:bg-white/90"
-            : "border-white/25 text-white hover:bg-white/10"
+            ? "text-ink-950 border-amber-300 bg-amber-100 hover:bg-amber-50 [&_svg]:stroke-amber-600 [&_svg]:text-amber-400"
+            : "border-ink-200 text-ink-900 hover:bg-ink-100 bg-white"
         }`}
       >
         {star}

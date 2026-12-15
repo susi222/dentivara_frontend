@@ -15,8 +15,8 @@ export type StatTile = {
 };
 
 const TONES = {
-  aqua: "from-[#e3f7f0] to-[#c4ecdf] text-aqua-700",
-  green: "from-[#e4f8e8] to-[#c6ecd0] text-emerald-600",
+  aqua: "from-[#e3f3fd] to-[#c4e6fa] text-aqua-700",
+  green: "from-[#e4f0f8] to-[#c6ddec] text-emerald-600",
   blue: "from-[#e4f0fb] to-[#c9def4] text-sky-700",
   amber: "from-[#fdf3dc] to-[#f8e1a8] text-amber-600",
 };
@@ -75,7 +75,7 @@ export function StatTiles({
           </>
         );
         const tileClass =
-          "flex h-full items-center gap-3 rounded-2xl border border-white/80 bg-white/70 p-3 shadow-[0_12px_30px_-18px_rgb(11_61_53/0.45)] backdrop-blur sm:p-4";
+          "flex h-full items-center gap-3 rounded-2xl border border-white/80 bg-white/70 p-3 shadow-[0_12px_30px_-18px_rgb(11_53_80/0.45)] backdrop-blur sm:p-4";
         return (
           <li key={i}>
             {item.href ? (

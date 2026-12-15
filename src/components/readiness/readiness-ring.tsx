@@ -39,8 +39,8 @@ export function ReadinessRing({
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#4db39e" />
-            <stop offset="100%" stopColor="#0e5a50" />
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#0369a1" />
           </linearGradient>
         </defs>
         <circle

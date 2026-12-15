@@ -25,11 +25,11 @@ export function PageHero({
   headingFont?: "display" | "heading";
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#dff5ee] via-[#f1faf7] to-[#e6f4f3]">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#dff1fc] via-[#f1f7fa] to-[#e6eff4]">
       {/* Soft colour blobs and waves behind the content */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 right-[10%] size-96 rounded-full bg-[#bdebdc]/60 blur-3xl"
+        className="pointer-events-none absolute -top-28 right-[10%] size-96 rounded-full bg-[#bdd9eb]/60 blur-3xl"
       />
       <div
         aria-hidden="true"
@@ -90,7 +90,7 @@ export function PageHero({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-x-[18%] bottom-[2%] h-[14%] rounded-full bg-[#0b3d35]/25 blur-xl"
+              className="absolute inset-x-[18%] bottom-[2%] h-[14%] rounded-full bg-[#0b3550]/25 blur-xl"
             />
             <div className="animate-float relative drop-shadow-[0_18px_28px_rgba(11,61,53,0.28)]">
               {art}

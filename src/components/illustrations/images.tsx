@@ -15,6 +15,7 @@ import heroSaved from "@/assets/illustrations/hero-saved.webp";
 import heroSchools from "@/assets/illustrations/hero-schools.webp";
 import sidebarTooth from "@/assets/illustrations/sidebar-tooth.webp";
 import toothMirror from "@/assets/illustrations/tooth-mirror.webp";
+import { Depth3D } from "@/components/illustrations/depth";
 import type { PrepPageSlug } from "@/components/interview-prep/prep-pages";
 
 /*
@@ -37,14 +38,16 @@ function Art({
   priority?: boolean;
 }) {
   return (
-    <Image
-      src={src}
-      alt=""
-      sizes={sizes}
-      priority={priority}
-      className={`h-auto select-none ${className}`}
-      draggable={false}
-    />
+    <Depth3D className={className}>
+      <Image
+        src={src}
+        alt=""
+        sizes={sizes}
+        priority={priority}
+        className="h-auto w-full select-none"
+        draggable={false}
+      />
+    </Depth3D>
   );
 }
 

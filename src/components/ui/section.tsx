@@ -53,7 +53,7 @@ export function Section({
       aria-labelledby={`${id}-title`}
       className={`relative overflow-hidden ${tones[tone]}`}
     >
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 md:py-28">
+      <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 md:py-16">
         <div className={`max-w-3xl ${center ? "mx-auto text-center" : ""}`}>
           {eyebrow && <Eyebrow dark={dark}>{eyebrow}</Eyebrow>}
           <h2
@@ -64,13 +64,13 @@ export function Section({
           </h2>
           {intro && (
             <p
-              className={`reveal mt-5 text-lg leading-relaxed ${dark ? "text-ink-300" : "text-ink-600"}`}
+              className={`reveal mt-3 text-lg leading-relaxed ${dark ? "text-ink-300" : "text-ink-600"}`}
             >
               {intro}
             </p>
           )}
         </div>
-        <div className="mt-14">{children}</div>
+        <div className="mt-8">{children}</div>
       </div>
     </section>
   );

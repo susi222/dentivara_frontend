@@ -83,15 +83,21 @@ export function AdminSidebarLinks({
               <Link
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[15px] font-medium transition-colors ${
+                className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[15px] transition-colors ${
                   current
-                    ? "text-ink-950 bg-gradient-to-r from-[#d9f7ec] to-[#b9ecdb] font-semibold"
-                    : "text-white/85 hover:bg-white/10 hover:text-white"
+                    ? "text-ink-950 bg-white/70 font-bold"
+                    : "text-ink-700 hover:text-ink-950 font-medium hover:bg-white/70"
                 }`}
               >
+                {current && (
+                  <span
+                    aria-hidden="true"
+                    className="bg-aqua-600 absolute inset-y-3 left-0 w-1 rounded-full"
+                  />
+                )}
                 <Icon
                   aria-hidden="true"
-                  className={`size-5 shrink-0 ${current ? "text-aqua-700" : ""}`}
+                  className={`size-5 shrink-0 ${current ? "text-aqua-700" : "text-ink-600"}`}
                 />
                 {link.label}
               </Link>
@@ -139,7 +145,7 @@ export function AdminMobileMenu({
         aria-controls="admin-menu"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((v) => !v)}
-        className="-ml-2 inline-flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10"
+        className="text-ink-900 hover:bg-ink-100 -ml-2 inline-flex size-10 items-center justify-center rounded-full"
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </button>

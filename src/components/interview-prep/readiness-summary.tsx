@@ -15,7 +15,7 @@ export function ReadinessSummary() {
   return (
     <section
       aria-labelledby="interview-readiness-title"
-      className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl border border-white/80 bg-white/75 p-5 shadow-[0_16px_36px_-20px_rgb(11_61_53/0.5)] backdrop-blur sm:p-6"
+      className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl border border-white/80 bg-white/75 p-5 shadow-[0_16px_36px_-20px_rgb(11_53_80/0.5)] backdrop-blur sm:p-6"
     >
       {readiness ? (
         <ReadinessRing percent={readiness.percent} size={96} />
@@ -60,7 +60,7 @@ export function ReadinessSummary() {
       </div>
       <Link
         href={prepHref("questions")}
-        className="bg-aqua-700 hover:bg-ink-900 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-[0_10px_20px_-10px_rgb(11_61_53/0.6)]"
+        className="bg-aqua-700 hover:bg-ink-900 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-[0_10px_20px_-10px_rgb(11_53_80/0.6)]"
       >
         {readiness && readiness.ready.length > 0 ? "Continue" : "Start"}
         <ArrowRight aria-hidden="true" className="size-4" />

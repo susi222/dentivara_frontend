@@ -13,7 +13,7 @@ const LOGOUT_TO = "/login?loggedOut=1";
 
 function AdminBrand() {
   return (
-    <span className="inline-flex items-center gap-2.5 text-white">
+    <span className="text-ink-950 inline-flex items-center gap-2.5">
       <span
         aria-hidden="true"
         className="from-aqua-400 to-aqua-700 flex size-9 items-center justify-center rounded-xl bg-gradient-to-br shadow-sm"
@@ -22,7 +22,7 @@ function AdminBrand() {
       </span>
       <span className="font-display text-xl leading-tight">
         Denti<span className="italic">Vara</span>
-        <span className="block font-sans text-[11px] font-semibold tracking-[0.18em] text-[#9be9d2] uppercase">
+        <span className="block font-sans text-[11px] font-semibold tracking-[0.18em] text-aqua-700 uppercase">
           Admin
         </span>
       </span>
@@ -31,15 +31,15 @@ function AdminBrand() {
 }
 
 /**
- * The frame of the admin area: a dark sidebar with Users, Admins (super admins) and My account
- * on wide screens, a dark top bar with a menu on phones and tablets.
+ * The frame of the admin area: a light sky-blue sidebar with Users, Admins (super admins) and My
+ * account on wide screens, a light top bar with a menu on phones and tablets.
  */
 export function AdminHeader() {
   return (
     <>
       <aside
         data-app-sidebar
-        className="bg-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col lg:flex"
+        className="border-aqua-100 from-aqua-50 to-aqua-100 fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r bg-gradient-to-b lg:flex"
       >
         <div className="px-6 pt-7 pb-8">
           <AdminBrand />
@@ -51,13 +51,13 @@ export function AdminHeader() {
         </div>
         <div className="p-4">
           <Suspense
-            fallback={<span className="block h-14 rounded-2xl bg-white/10" />}
+            fallback={<span className="block h-14 rounded-2xl bg-white/60" />}
           >
             <Menu placement="sidebar" />
           </Suspense>
         </div>
       </aside>
-      <header className="bg-deep sticky top-0 z-30 lg:hidden">
+      <header className="border-ink-100 sticky top-0 z-30 border-b bg-white/90 backdrop-blur lg:hidden">
         <div className="relative flex min-h-16 items-center justify-between gap-4 px-5 py-2.5 sm:px-8">
           <div className="flex items-center gap-2">
             <Suspense fallback={<AdminMobileMenu superAdmin={false} />}>
@@ -66,7 +66,7 @@ export function AdminHeader() {
             <AdminBrand />
           </div>
           <Suspense
-            fallback={<span className="size-9 rounded-full bg-white/10" />}
+            fallback={<span className="bg-ink-100 size-9 rounded-full" />}
           >
             <Menu placement="header" />
           </Suspense>
@@ -93,7 +93,7 @@ async function Menu({ placement }: { placement: "header" | "sidebar" }) {
     <ProfileMenu
       name={user.name}
       email={user.email}
-      placement={placement === "sidebar" ? "sidebar" : "darkHeader"}
+      placement={placement}
       logoutTo={LOGOUT_TO}
     />
   );

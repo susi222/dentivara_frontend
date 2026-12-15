@@ -287,11 +287,11 @@ function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
         <caption className="sr-only">
           Comparison of {a.school.name} and {b.school.name}
         </caption>
-        <thead className="bg-deep text-white">
+        <thead className="from-aqua-50 to-aqua-100 text-ink-950 bg-gradient-to-r">
           <tr>
             <th
               scope="col"
-              className="hidden p-5 text-sm font-semibold text-white/85 sm:table-cell sm:w-48 lg:w-60"
+              className="text-ink-600 hidden p-5 text-sm font-semibold sm:table-cell sm:w-48 lg:w-60"
             >
               Attribute
             </th>
@@ -310,16 +310,16 @@ function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
                     />
                   </span>
                   <div className="min-w-0">
-                    <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-white ring-1 ring-white/25">
+                    <span className="bg-aqua-700 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide text-white">
                       {school.programType}
                     </span>
                     <Link
                       href={`/schools/${school.slug}`}
-                      className="mt-2 block text-[15px] leading-snug font-semibold underline-offset-2 hover:text-[#bff0e0] hover:underline sm:text-lg"
+                      className="mt-2 block text-[15px] leading-snug font-semibold underline-offset-2 hover:text-aqua-700 hover:underline sm:text-lg"
                     >
                       {school.name}
                     </Link>
-                    <span className="mt-1 block text-xs font-normal text-white/70 sm:text-sm">
+                    <span className="text-ink-600 mt-1 block text-xs font-normal sm:text-sm">
                       {school.university}
                     </span>
                   </div>
@@ -331,14 +331,14 @@ function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
         {comparisonFields(pair).map((field) => (
           <tbody
             key={field.key}
-            className="border-ink-100 border-t even:bg-[#f7fbf9]"
+            className="border-ink-100 border-t even:bg-[#f7fbfe]"
           >
             {/* On narrow screens the attribute name sits above the two values. */}
             <tr className="sm:hidden">
               <th
                 scope="colgroup"
                 colSpan={2}
-                className="text-aqua-700 bg-[#eef8f4] px-3 pt-3 pb-1.5 text-xs font-semibold tracking-wide uppercase"
+                className="text-aqua-700 bg-[#eef4f8] px-3 pt-3 pb-1.5 text-xs font-semibold tracking-wide uppercase"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <FieldIcon field={field.key} className="size-3.5" />
@@ -349,10 +349,10 @@ function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
             <tr>
               <th
                 scope="row"
-                className="text-ink-800 hidden bg-[#f1f9f6] p-5 align-top text-sm font-semibold sm:table-cell"
+                className="text-ink-800 hidden bg-[#f1f8fd] p-5 align-top text-sm font-semibold sm:table-cell"
               >
                 <span className="flex items-start gap-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#e3f7f0] to-[#c4ecdf]">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#e3f3fd] to-[#c4e6fa]">
                     <FieldIcon
                       field={field.key}
                       className="text-aqua-700 size-4"
@@ -388,7 +388,7 @@ const COMPARED = [
 /** Before comparing: the two picks so far, and what the comparison will show. */
 function CompareEmpty({ nameA, nameB }: { nameA?: string; nameB?: string }) {
   return (
-    <div className="border-ink-100 rounded-3xl border bg-white/80 p-4 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6">
+    <div className="border-ink-100 rounded-3xl border bg-white/80 p-4 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-6">
       <div className="relative grid gap-4 sm:grid-cols-2 sm:gap-10">
         {[
           { label: "School A", name: nameA, id: "cmp-a" },
@@ -396,7 +396,7 @@ function CompareEmpty({ nameA, nameB }: { nameA?: string; nameB?: string }) {
         ].map((pick) => (
           <div
             key={pick.id}
-            className="rounded-2xl bg-gradient-to-b from-[#e6f7f1] to-white px-4 pt-4 pb-5 text-center"
+            className="rounded-2xl bg-gradient-to-b from-[#e6f4fd] to-white px-4 pt-4 pb-5 text-center"
           >
             <CampusPicture className="mx-auto w-full max-w-72 drop-shadow-[0_12px_18px_rgba(11,61,53,0.2)]" />
             <div className="border-aqua-300 mx-auto mt-3 max-w-xs rounded-xl border border-dashed bg-white/80 px-4 py-3">

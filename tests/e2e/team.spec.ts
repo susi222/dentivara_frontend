@@ -917,3 +917,177 @@ test.describe("25 users, mixed roles and statuses", () => {
     }
   });
 });
+
+test("super admin: makes an existing user an admin, then a regular user again", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const mail = email("promoted");
+  const name = "Promo Person";
+
+  // Someone signs up as a normal applicant and confirms their email.
+  const ctx = await browser.newContext();
+  const person = await ctx.newPage();
+  await registerUser(person, name, mail);
+
+  // A super admin opens them under Users and chooses Make admin.
+  await asSuper(page);
+  const { users } = await listed(page.request);
+  const id = users.find((u) => u.profile.email === mail)?.id;
+  expect(id, `${mail} in the admin list`).toBeTruthy();
+  await page.goto(`/admin/users/${id}`);
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Make admin" }).click();
+  await expect(page.getByText(`${name} is now an admin.`)).toBeVisible({
+    timeout: 15_000,
+  });
+  expect(
+    (await staffList(page.request)).find((s) => s.email === mail)?.role,
+  ).toBe("admin");
+  // They're no longer in the applicant list.
+  expect(
+    (await listed(page.request)).users.some((u) => u.profile.email === mail),
+  ).toBe(false);
+
+  // They were signed out; their next sign-in opens the admin area.
+  await person.context().clearCookies();
+  await person.goto("/login");
+  await logIn(person, mail, password);
+  await afterSubmit(person).toHaveURL(/\/admin$/);
+
+  // Back to a regular user from the Admin accounts page.
+  await page.goto("/admin/staff");
+  page.once("dialog", (d) => void d.accept());
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: mail })
+    .getByRole("button", { name: "Make regular user" })
+    .click();
+  await expect(page.getByText(`${name} is now a regular user.`)).toBeVisible({
+    timeout: 15_000,
+  });
+  expect((await staffList(page.request)).some((s) => s.email === mail)).toBe(
+    false,
+  );
+
+  // Signed out again; next time they land on their own dashboard, data intact.
+  await person.context().clearCookies();
+  await person.goto("/login");
+  await logIn(person, mail, password);
+  await afterSubmit(person).toHaveURL(/\/dashboard/);
+
+  // Both changes are in the activity log.
+  const log = await page.request.get(
+    "/api/admin/activity?actions=admin_promoted,admin_demoted",
+  );
+  await ok(log, "activity");
+  const entries = (await log.json()).entries as {
+    action: string;
+    targetEmail: string;
+  }[];
+  const mine = entries.filter((e) => e.targetEmail === mail);
+  expect(mine.map((e) => e.action).sort()).toEqual([
+    "admin_demoted",
+    "admin_promoted",
+  ]);
+  await ctx.close();
+});
+
+test("every applicant action shows in their activity: admins see it, super admins see the admins too", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const mail = email("tracked");
+  const name = "Tracked Person";
+  const school = "university-of-california-los-angeles-school-of-dentistry";
+  const schoolName =
+    "University of California, Los Angeles School of Dentistry";
+
+  // The applicant signs up and uses the app.
+  const userCtx = await browser.newContext();
+  const person = await userCtx.newPage();
+  await registerUser(person, name, mail);
+  const api = person.request;
+  await ok(await api.put(`/api/saved/${school}`), "save");
+  await ok(await api.put(`/api/applications/${school}`), "apply");
+  await ok(
+    await api.patch(`/api/applications/${school}`, {
+      data: { submitted: true },
+    }),
+    "submitted",
+  );
+  await ok(
+    await api.put("/api/interview-prep/clinical", { data: { ready: true } }),
+    "prep",
+  );
+  await ok(
+    await api.patch("/api/profile", { data: { timeZone: "ET" } }),
+    "profile",
+  );
+  await ok(await api.delete(`/api/saved/${school}`), "unsave");
+
+  // A super admin adds an admin, who opens the applicant's page.
+  await asSuper(page);
+  const admin = {
+    first: "Tracking",
+    last: "Admin",
+    email: email("tracking-admin"),
+  };
+  const created = await page.request.post("/api/admin/staff", {
+    data: {
+      firstName: admin.first,
+      lastName: admin.last,
+      email: admin.email,
+      password,
+    },
+  });
+  expect([201, 409]).toContain(created.status());
+  const { users } = await listed(page.request);
+  const id = users.find((u) => u.profile.email === mail)?.id;
+  expect(id, `${mail} in the admin list`).toBeTruthy();
+
+  const adminCtx = await browser.newContext();
+  const adminPage = await adminCtx.newPage();
+  await adminLogin(adminPage, admin.email, password);
+  await adminPage.goto(`/admin/users/${id}`);
+  const activity = adminPage.getByRole("region", { name: /Activity/ });
+  for (const line of [
+    "saved a school",
+    "added a school to their applications",
+    `${schoolName}: application submitted`,
+    "Clinical and case-based questions: marked ready",
+    "updated their profile",
+    "time zone",
+    "removed a school from their saved list",
+    "confirmed their email",
+    "signed up",
+  ]) {
+    await expect(activity.getByText(line).first()).toBeVisible({
+      timeout: 15_000,
+    });
+  }
+
+  // The super admin sees that this admin viewed the applicant's profile.
+  await expect
+    .poll(async () => {
+      const res = await page.request.get(
+        `/api/admin/activity?actions=user_viewed&actor=${encodeURIComponent(
+          (await staffList(page.request)).find((s) => s.email === admin.email)!
+            .id,
+        )}`,
+      );
+      const entries = (await res.json()).entries as { targetEmail: string }[];
+      return entries.some((e) => e.targetEmail === mail);
+    })
+    .toBe(true);
+  // ...and the applicant's actions in the full activity log, with their details.
+  await page.goto("/admin/activity");
+  await expect(
+    page.getByText(`${schoolName}: application submitted`).first(),
+  ).toBeVisible({ timeout: 15_000 });
+
+  await userCtx.close();
+  await adminCtx.close();
+});

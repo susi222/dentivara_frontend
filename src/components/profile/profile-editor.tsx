@@ -382,7 +382,7 @@ export function ProfileEditor({
   return (
     <div className="space-y-5">
       {/* Profile header */}
-      <header className="border-ink-100 shadow-soft flex flex-wrap items-center gap-5 overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_right,#dff5ee,transparent_55%)] p-5 sm:p-6">
+      <header className="border-ink-100 shadow-soft flex flex-wrap items-center gap-5 overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_right,#dff1fc,transparent_55%)] p-5 sm:p-6">
         <span
           aria-hidden="true"
           className="from-aqua-500 to-aqua-700 flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xl font-semibold text-white shadow-sm"
@@ -426,30 +426,26 @@ export function ProfileEditor({
             aria-labelledby="readiness-heading"
             className="border-ink-100 shadow-soft overflow-hidden rounded-2xl border bg-white lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1"
           >
-            <div className="bg-deep p-5 text-white">
+            <div className="from-aqua-50 to-aqua-100 text-ink-950 bg-gradient-to-br p-5">
               <div className="flex items-center gap-4">
-                <ReadinessRing
-                  percent={readiness.percent}
-                  size={92}
-                  tone="dark"
-                />
+                <ReadinessRing percent={readiness.percent} size={92} />
                 <div className="min-w-0">
                   <h2 id="readiness-heading" className="text-lg font-semibold">
                     My Requirements
                   </h2>
-                  <p className="text-ink-200 mt-1 text-sm leading-snug">
+                  <p className="text-ink-600 mt-1 text-sm leading-snug">
                     {readiness.nextStep ? (
                       <>
                         Next:{" "}
-                        <span className="font-semibold text-white">
+                        <span className="text-ink-950 font-semibold">
                           {readiness.nextStep}
                         </span>
                       </>
                     ) : (
-                      <span className="inline-flex items-center gap-1 font-semibold text-white">
+                      <span className="text-ink-950 inline-flex items-center gap-1 font-semibold">
                         <CheckCircle2
                           aria-hidden="true"
-                          className="text-aqua-300 size-4"
+                          className="text-aqua-700 size-4"
                         />
                         Requirements complete
                       </span>
@@ -460,7 +456,7 @@ export function ProfileEditor({
               {nextSection && (
                 <a
                   href={`#${nextSection.id}`}
-                  className="bg-aqua-400 text-ink-950 hover:bg-aqua-300 mt-4 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors"
+                  className="bg-aqua-700 hover:bg-ink-900 mt-4 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold text-white transition-colors"
                 >
                   Go to {nextSection.title}
                   <ArrowRight aria-hidden="true" className="size-4" />
@@ -520,7 +516,7 @@ export function ProfileEditor({
                     <li key={section.id} className="shrink-0">
                       <a
                         href={`#${section.id}`}
-                        className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap shadow-[0_6px_16px_-12px_rgb(11_61_53/0.5)] transition-colors ${
+                        className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap shadow-[0_6px_16px_-12px_rgb(11_53_80/0.5)] transition-colors ${
                           complete
                             ? "border-aqua-300 bg-aqua-50 text-aqua-700"
                             : "border-ink-200 text-ink-700 hover:border-ink-900 bg-white"

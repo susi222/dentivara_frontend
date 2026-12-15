@@ -46,10 +46,10 @@ export function GuideContent({ guide }: { guide: Guide }) {
         return (
           <section
             key={block.title}
-            className="border-ink-100 relative overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_top_right,#e6f7f1,transparent_45%)] p-5 shadow-[0_14px_34px_-22px_rgb(11_61_53/0.45)] sm:p-6"
+            className="border-ink-100 relative overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_top_right,#e6f4fd,transparent_45%)] p-5 shadow-[0_14px_34px_-22px_rgb(11_53_80/0.45)] sm:p-6"
           >
             <div className="flex items-center gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e3f7f0] to-[#c4ecdf]">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e3f3fd] to-[#c4e6fa]">
                 <Icon aria-hidden="true" className="text-aqua-700 size-5" />
               </span>
               <h2 className="font-display text-ink-950 text-xl font-semibold tracking-tight sm:text-[1.4rem]">
@@ -86,7 +86,7 @@ export function GuideContent({ guide }: { guide: Guide }) {
       })}
 
       {guide.tip && (
-        <p className="border-aqua-300/70 text-ink-800 flex gap-3 rounded-2xl border bg-gradient-to-r from-[#dff5ee] to-white px-5 py-4 text-[15px] leading-relaxed">
+        <p className="border-aqua-300/70 text-ink-800 flex gap-3 rounded-2xl border bg-gradient-to-r from-[#dff1fc] to-white px-5 py-4 text-[15px] leading-relaxed">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-100">
             <Lightbulb aria-hidden="true" className="size-4 text-amber-600" />
           </span>

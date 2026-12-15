@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       {/* Background: a faint dot grid fading out from the centre, and two soft brand glows. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgb(11_61_53/0.09)_1px,transparent_1.5px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-[size:22px_22px]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgb(11_53_80/0.09)_1px,transparent_1.5px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-[size:22px_22px]"
       />
       <div
         aria-hidden="true"

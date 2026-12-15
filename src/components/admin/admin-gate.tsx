@@ -18,7 +18,7 @@ export async function AdminGate({
   if (!user) redirect("/login");
   if (!isAdminRole(user.role)) {
     return (
-      <div className="border-ink-100 mx-auto max-w-lg rounded-3xl border bg-white p-8 text-center shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)]">
+      <div className="border-ink-100 mx-auto max-w-lg rounded-3xl border bg-white p-8 text-center shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)]">
         <span className="bg-coral-100 text-coral-700 mx-auto grid size-12 place-items-center rounded-full">
           <ShieldAlert aria-hidden="true" className="size-6" />
         </span>

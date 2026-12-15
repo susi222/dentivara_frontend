@@ -6,7 +6,7 @@ const BADGE_COLORS = [
   "bg-ink-800",
   "bg-aqua-600",
   "bg-ink-700",
-  "bg-[#3d6b5f]",
+  "bg-[#3d596b]",
 ];
 
 function badgeColor(slug: string): string {

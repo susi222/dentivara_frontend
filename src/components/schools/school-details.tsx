@@ -199,14 +199,14 @@ function Hero({ school }: { school: SchoolDetail }) {
   const programName =
     school.programName || idpDetails(school.internationalDentistProgram);
   return (
-    <header className="bg-deep relative overflow-hidden text-white">
+    <header className="from-aqua-50 to-aqua-100 border-aqua-100 text-ink-950 relative overflow-hidden border-b bg-gradient-to-br">
       <div
         aria-hidden="true"
-        className="bg-aqua-500/20 absolute top-0 right-[4%] size-[26rem] rounded-full blur-3xl"
+        className="absolute top-0 right-[4%] size-[26rem] rounded-full bg-white/60 blur-3xl"
       />
 
       <div className="relative mx-auto w-full max-w-6xl px-5 pt-6 pb-7 sm:px-8 sm:pt-7 sm:pb-8">
-        <BackToList onDark />
+        <BackToList />
 
         {/* Room on the right for the Program details card, which overlaps the banner. */}
         <div className="lg:pr-[23rem]">
@@ -221,21 +221,21 @@ function Hero({ school }: { school: SchoolDetail }) {
                 />
               </span>
               <div className="min-w-0">
-                <p className="text-aqua-300 text-[11px] font-bold tracking-[0.14em] uppercase">
+                <p className="text-aqua-700 text-[11px] font-bold tracking-[0.14em] uppercase">
                   {school.programType} ·{" "}
                   {degreeNames[school.programType] ?? school.programType}
                 </p>
                 <h1 className="font-display mt-1.5 max-w-3xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
                   {school.name}
                 </h1>
-                <p className="text-ink-200 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
-                  <span className="font-semibold text-white">
+                <p className="text-ink-600 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
+                  <span className="text-ink-950 font-semibold">
                     {school.university}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin
                       aria-hidden="true"
-                      className="text-aqua-300 size-4"
+                      className="text-aqua-700 size-4"
                     />
                     {school.city}, {school.state}
                     {school.zipCode ? ` ${school.zipCode}` : ""}
@@ -258,16 +258,16 @@ function Hero({ school }: { school: SchoolDetail }) {
               >
                 <GraduationCap
                   aria-hidden="true"
-                  className="text-aqua-300 mt-0.5 size-5 shrink-0"
+                  className="text-aqua-700 mt-0.5 size-5 shrink-0"
                 />
                 <div>
                   <h2
                     id="idp-heading"
-                    className="text-aqua-300 text-[11px] font-bold tracking-[0.14em] uppercase"
+                    className="text-aqua-700 text-[11px] font-bold tracking-[0.14em] uppercase"
                   >
                     International Dentist Program
                   </h2>
-                  <p className="mt-0.5 text-[17px] leading-snug font-semibold text-white">
+                  <p className="text-ink-950 mt-0.5 text-[17px] leading-snug font-semibold">
                     {offersIdp ? programName : "Not offered"}
                   </p>
                 </div>
@@ -277,7 +277,7 @@ function Hero({ school }: { school: SchoolDetail }) {
                   href={school.officialWebsite}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-aqua-400 text-ink-950 hover:bg-aqua-300 inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition-colors"
+                  className="bg-aqua-700 hover:bg-ink-900 inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-sm font-bold text-white transition-colors"
                 >
                   Official website
                   <ExternalLink aria-hidden="true" className="size-4" />
@@ -286,7 +286,7 @@ function Hero({ school }: { school: SchoolDetail }) {
                 <SaveButton school={school} variant="hero" />
                 <Link
                   href={`/compare?a=${school.slug}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  className="border-ink-200 text-ink-900 hover:bg-ink-100 inline-flex min-h-11 items-center gap-2 rounded-full border bg-white px-5 py-2 text-sm font-semibold transition-colors"
                 >
                   <GitCompareArrows aria-hidden="true" className="size-4" />
                   Compare
@@ -295,14 +295,14 @@ function Hero({ school }: { school: SchoolDetail }) {
             </div>
             <nav
               aria-label="On this page"
-              className="mt-8 flex flex-wrap items-center gap-x-1 gap-y-2 border-t border-white/10 pt-4 text-sm"
+              className="mt-8 flex flex-wrap items-center gap-x-1 gap-y-2 border-aqua-200/70 border-t pt-4 text-sm"
             >
-              <span className="text-ink-300 mr-2">Jump to</span>
+              <span className="text-ink-600 mr-2">Jump to</span>
               {jumpLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="text-ink-100 rounded-full px-3 py-1 font-medium transition-colors hover:bg-white/10 hover:text-white"
+                  className="text-ink-800 hover:text-ink-950 rounded-full px-3 py-1 font-medium transition-colors hover:bg-white/80"
                 >
                   {link.label}
                 </a>
@@ -331,7 +331,7 @@ function DeadlineChip({ value }: { value: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-        soon ? "bg-coral-100 text-coral-700" : "bg-white/10 text-white"
+        soon ? "bg-coral-100 text-coral-700" : "text-ink-800 bg-white"
       }`}
     >
       <CalendarClock aria-hidden="true" className="size-3.5" />
@@ -635,7 +635,7 @@ function Section({
 export function SchoolDetailsSkeleton() {
   return (
     <div aria-label="Loading school" className="animate-pulse">
-      <div className="bg-deep h-72" />
+      <div className="from-aqua-50 to-aqua-100 h-72 bg-gradient-to-br" />
       <Column>
         <div className="space-y-6">
           <div className="border-ink-100 h-32 rounded-2xl border bg-white" />

@@ -16,37 +16,37 @@ function Defs({ p }: { p: string }) {
     <defs>
       <radialGradient id={`${p}-body`} cx="0.36" cy="0.22" r="0.85">
         <stop offset="0" stopColor="#ffffff" />
-        <stop offset="0.5" stopColor="#f4fbf8" />
-        <stop offset="0.8" stopColor="#dbeee7" />
-        <stop offset="1" stopColor="#b5d8cc" />
+        <stop offset="0.5" stopColor="#f4f8fb" />
+        <stop offset="0.8" stopColor="#dbe7ee" />
+        <stop offset="1" stopColor="#b5cbd8" />
       </radialGradient>
       <linearGradient id={`${p}-side`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0.55" stopColor="#0e5a50" stopOpacity="0" />
-        <stop offset="1" stopColor="#0e5a50" stopOpacity="0.22" />
+        <stop offset="0.55" stopColor="#0369a1" stopOpacity="0" />
+        <stop offset="1" stopColor="#0369a1" stopOpacity="0.22" />
       </linearGradient>
       <radialGradient id={`${p}-glow`} cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor="#7fd6bf" stopOpacity="0.5" />
-        <stop offset="1" stopColor="#7fd6bf" stopOpacity="0" />
+        <stop offset="0" stopColor="#7fc8ef" stopOpacity="0.5" />
+        <stop offset="1" stopColor="#7fc8ef" stopOpacity="0" />
       </radialGradient>
       <radialGradient id={`${p}-floor`} cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor="#0b3d35" stopOpacity="0.28" />
-        <stop offset="1" stopColor="#0b3d35" stopOpacity="0" />
+        <stop offset="0" stopColor="#0b3550" stopOpacity="0.28" />
+        <stop offset="1" stopColor="#0b3550" stopOpacity="0" />
       </radialGradient>
       <linearGradient id={`${p}-leaf`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#6fd8b4" />
-        <stop offset="1" stopColor="#13866a" />
+        <stop offset="0" stopColor="#6fb0d8" />
+        <stop offset="1" stopColor="#135a86" />
       </linearGradient>
       <linearGradient id={`${p}-teal`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#4cc2a6" />
-        <stop offset="1" stopColor="#167a66" />
+        <stop offset="0" stopColor="#4c95c2" />
+        <stop offset="1" stopColor="#16547a" />
       </linearGradient>
       <linearGradient id={`${p}-teal-light`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#8fe0cb" />
-        <stop offset="1" stopColor="#3aae93" />
+        <stop offset="0" stopColor="#8fc1e0" />
+        <stop offset="1" stopColor="#3a82ae" />
       </linearGradient>
       <linearGradient id={`${p}-pages`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#ffffff" />
-        <stop offset="1" stopColor="#e3efe9" />
+        <stop offset="1" stopColor="#e3eaef" />
       </linearGradient>
       <radialGradient id={`${p}-glass`} cx="0.35" cy="0.3" r="0.8">
         <stop offset="0" stopColor="#ffffff" />
@@ -54,22 +54,22 @@ function Defs({ p }: { p: string }) {
         <stop offset="1" stopColor="#8ec9d6" />
       </radialGradient>
       <linearGradient id={`${p}-metal`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#1d7f86" />
-        <stop offset="0.5" stopColor="#7dd3d0" />
-        <stop offset="1" stopColor="#1d7f86" />
+        <stop offset="0" stopColor="#1d6f96" />
+        <stop offset="0.5" stopColor="#7db2d3" />
+        <stop offset="1" stopColor="#1d6f96" />
       </linearGradient>
       <linearGradient id={`${p}-gold`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#fff2b8" />
         <stop offset="1" stopColor="#f0b43a" />
       </linearGradient>
       <linearGradient id={`${p}-disc`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#f4fffb" />
-        <stop offset="1" stopColor="#a9e4d2" />
+        <stop offset="0" stopColor="#f4fbff" />
+        <stop offset="1" stopColor="#a9cde4" />
       </linearGradient>
       <linearGradient id={`${p}-disc-side`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#3aa98b" />
-        <stop offset="0.45" stopColor="#7fd8bd" />
-        <stop offset="1" stopColor="#2f9c83" />
+        <stop offset="0" stopColor="#2a9fd6" />
+        <stop offset="0.45" stopColor="#7fb6d8" />
+        <stop offset="1" stopColor="#1e95d0" />
       </linearGradient>
       <filter id={`${p}-soft`} x="-20%" y="-20%" width="140%" height="140%">
         <feGaussianBlur stdDeviation="2" />
@@ -100,7 +100,7 @@ function Tooth({
       <g transform={`translate(${x} ${y}) scale(${s}) translate(-158 -57)`}>
         <path d={TOOTH} fill={`url(#${p}-body)`} />
         <path d={TOOTH} fill={`url(#${p}-side)`} />
-        <path d={TOOTH} stroke="#a6d0c3" strokeWidth="1.5" />
+        <path d={TOOTH} stroke="#a6c0d0" strokeWidth="1.5" />
         <g filter={`url(#${p}-soft)`}>
           <ellipse
             cx="198"
@@ -203,7 +203,7 @@ function Book({
       />
       <path
         d={`M${w - 4},6 h4 M${w - 4},14 h4 M${w - 4},22 h4`}
-        stroke="#c9ddd5"
+        stroke="#c9d5dd"
         strokeWidth="1.2"
       />
       <rect
@@ -332,7 +332,7 @@ function Clipboard({
         width={w}
         height={h}
         rx="14"
-        fill="#0b3d35"
+        fill="#0b3550"
         fillOpacity="0.12"
       />
       <rect width={w} height={h} rx="14" fill={`url(#${p}-teal)`} />
@@ -358,10 +358,10 @@ function Clipboard({
         const ry = h * r;
         return (
           <g key={r}>
-            <circle cx="30" cy={ry} r="10" fill="#e3f6ef" />
+            <circle cx="30" cy={ry} r="10" fill="#e3eff6" />
             <path
               d={`M24,${ry} l4.5,4.5 l8,-9`}
-              stroke="#1d9a7c"
+              stroke="#1d6a9a"
               strokeWidth="3.4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -373,7 +373,7 @@ function Clipboard({
               width={w - 70}
               height="8"
               rx="4"
-              fill="#bfe3d7"
+              fill="#bfdff2"
             />
           </g>
         );
@@ -439,7 +439,7 @@ function DocCard({
         width="104"
         height="134"
         rx="12"
-        fill="#0b3d35"
+        fill="#0b3550"
         fillOpacity="0.1"
       />
       <rect
@@ -447,10 +447,10 @@ function DocCard({
         height="134"
         rx="12"
         fill={`url(#${p}-pages)`}
-        stroke="#d4e9e1"
+        stroke="#d4e1e9"
       />
       {/* Building */}
-      <g transform="translate(52 34)" fill="#2aa68a">
+      <g transform="translate(52 34)" fill="#2a76a6">
         <polygon points="-20,-6 0,-18 20,-6" />
         <rect x="-18" y="-4" width="36" height="4" rx="1" />
         <rect x="-15" y="2" width="5" height="14" rx="1" />
@@ -460,14 +460,14 @@ function DocCard({
       </g>
       {[66, 82, 98, 114].map((ly, i) => (
         <g key={ly}>
-          <circle cx="20" cy={ly} r="3" fill="#7cc9b5" />
+          <circle cx="20" cy={ly} r="3" fill="#7cabc9" />
           <rect
             x="30"
             y={ly - 3}
             width={i % 2 ? 46 : 58}
             height="6"
             rx="3"
-            fill="#cfe7df"
+            fill="#cfdee7"
           />
         </g>
       ))}
@@ -513,7 +513,7 @@ function Pedestal({
         ry={ry * 1.2}
         fill={`url(#${p}-floor)`}
       />
-      <ellipse cx={cx} cy={cy + 16} rx={rx} ry={ry} fill="#2f9c83" />
+      <ellipse cx={cx} cy={cy + 16} rx={rx} ry={ry} fill="#1e95d0" />
       <rect
         x={cx - rx}
         y={cy}
@@ -581,8 +581,8 @@ function Pen({
 }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <path d="M0,0 L-7,-18 L7,-18 Z" fill="#e9f3ef" />
-      <path d="M0,0 L-2.5,-7 L2.5,-7 Z" fill="#0b3d35" />
+      <path d="M0,0 L-7,-18 L7,-18 Z" fill="#e9eff3" />
+      <path d="M0,0 L-2.5,-7 L2.5,-7 Z" fill="#0b3550" />
       <rect
         x="-8"
         y="-128"
@@ -778,11 +778,11 @@ export function CampusArt({
       <defs>
         <linearGradient id={`${id}-hall`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#d3eee5" />
+          <stop offset="1" stopColor="#d3e4ee" />
         </linearGradient>
         <linearGradient id={`${id}-tree`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8fdcc2" />
-          <stop offset="1" stopColor="#3aa98b" />
+          <stop offset="0" stopColor="#8fbedc" />
+          <stop offset="1" stopColor="#2a9fd6" />
         </linearGradient>
       </defs>
       {/* Clouds */}
@@ -793,7 +793,7 @@ export function CampusArt({
         <ellipse cx="200" cy="18" rx="10" ry="7" />
       </g>
       {/* Ground */}
-      <ellipse cx="120" cy="122" rx="118" ry="10" fill="#bfe8da" />
+      <ellipse cx="120" cy="122" rx="118" ry="10" fill="#bfd8e8" />
       {/* Hall */}
       <g>
         <line
@@ -801,16 +801,16 @@ export function CampusArt({
           y1="18"
           x2="120"
           y2="38"
-          stroke="#2f9c83"
+          stroke="#1e95d0"
           strokeWidth="2"
         />
-        <path d="M120,18 L136,22 L120,27 Z" fill="#2f9c83" />
+        <path d="M120,18 L136,22 L120,27 Z" fill="#1e95d0" />
         <path
           d="M68,58 L120,36 L172,58 Z"
           fill={`url(#${id}-hall)`}
-          stroke="#9fd6c4"
+          stroke="#9fc1d6"
         />
-        <rect x="70" y="58" width="100" height="6" rx="1.5" fill="#bfe3d7" />
+        <rect x="70" y="58" width="100" height="6" rx="1.5" fill="#bfdff2" />
         {[78, 96, 114, 132, 150].map((x) => (
           <rect
             key={x}
@@ -820,7 +820,7 @@ export function CampusArt({
             height="40"
             rx="2"
             fill={`url(#${id}-hall)`}
-            stroke="#a9dccb"
+            stroke="#a9d6f0"
           />
         ))}
         <rect
@@ -829,8 +829,8 @@ export function CampusArt({
           width="112"
           height="8"
           rx="2"
-          fill="#cfeee3"
-          stroke="#a9dccb"
+          fill="#cfe2ee"
+          stroke="#a9d6f0"
         />
       </g>
       {/* Trees */}
@@ -841,7 +841,7 @@ export function CampusArt({
         [216, 106, 15],
       ].map(([x, y, r]) => (
         <g key={x}>
-          <rect x={x - 2} y={y} width="4" height="16" rx="2" fill="#5aa88f" />
+          <rect x={x - 2} y={y} width="4" height="16" rx="2" fill="#5a8aa8" />
           <circle cx={x} cy={y - r * 0.3} r={r} fill={`url(#${id}-tree)`} />
         </g>
       ))}

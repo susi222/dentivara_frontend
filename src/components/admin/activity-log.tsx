@@ -2,7 +2,15 @@
 
 import {
   Ban,
+  Bookmark,
+  BookmarkX,
+  ClipboardCheck,
+  ClipboardList,
+  ClipboardX,
   Download,
+  MailQuestion,
+  MessagesSquare,
+  UserPen,
   Eye,
   FileCheck2,
   KeyRound,
@@ -33,6 +41,8 @@ type Action =
   | "user_viewed"
   | "admin_added"
   | "admin_removed"
+  | "admin_promoted"
+  | "admin_demoted"
   | "password_changed"
   | "account_suspended"
   | "account_reactivated"
@@ -51,7 +61,16 @@ type Action =
   | "account_restored"
   | "account_erased"
   | "data_exported"
-  | "terms_accepted";
+  | "terms_accepted"
+  | "profile_updated"
+  | "school_saved"
+  | "school_unsaved"
+  | "application_added"
+  | "application_updated"
+  | "application_removed"
+  | "interview_prep_updated"
+  | "password_reset_requested"
+  | "verification_code_resent";
 
 type Entry = {
   id: string;
@@ -61,6 +80,8 @@ type Entry = {
   actorRole: string | null;
   targetName: string | null;
   targetEmail: string | null;
+  /** What exactly: the school, the profile fields changed, the checklist item. */
+  detail: string | null;
   ip: string | null;
   createdAt: string;
 };
@@ -82,7 +103,23 @@ type ActivityPage = {
 /** The filter chips: each shows some of the actions. */
 const FILTERS: { label: string; actions: Action[] }[] = [
   { label: "All", actions: [] },
-  { label: "Sign-ups", actions: ["user_registered", "email_verified"] },
+  {
+    label: "Sign-ups",
+    actions: ["user_registered", "email_verified", "verification_code_resent"],
+  },
+  {
+    label: "Applications",
+    actions: [
+      "application_added",
+      "application_updated",
+      "application_removed",
+    ],
+  },
+  { label: "Saved schools", actions: ["school_saved", "school_unsaved"] },
+  {
+    label: "Profile and prep",
+    actions: ["profile_updated", "interview_prep_updated"],
+  },
   { label: "Sign-ins", actions: ["admin_login", "user_login"] },
   { label: "Sign-outs", actions: ["logout"] },
   {
@@ -95,7 +132,15 @@ const FILTERS: { label: string; actions: Action[] }[] = [
     ],
   },
   { label: "Profile views", actions: ["user_viewed"] },
-  { label: "Admin changes", actions: ["admin_added", "admin_removed"] },
+  {
+    label: "Admin changes",
+    actions: [
+      "admin_added",
+      "admin_removed",
+      "admin_promoted",
+      "admin_demoted",
+    ],
+  },
   {
     label: "Account changes",
     actions: [
@@ -115,7 +160,10 @@ const FILTERS: { label: string; actions: Action[] }[] = [
     label: "Downloads",
     actions: ["users_exported", "activity_exported", "data_exported"],
   },
-  { label: "Password changes", actions: ["password_changed"] },
+  {
+    label: "Passwords",
+    actions: ["password_changed", "password_reset_requested", "password_reset"],
+  },
 ];
 
 const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
@@ -128,6 +176,8 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   user_viewed: { icon: Eye, tone: "bg-sky-50 text-sky-700" },
   admin_added: { icon: UserPlus, tone: "bg-aqua-50 text-aqua-700" },
   admin_removed: { icon: UserMinus, tone: "bg-amber-50 text-amber-700" },
+  admin_promoted: { icon: UserPlus, tone: "bg-aqua-50 text-aqua-700" },
+  admin_demoted: { icon: UserMinus, tone: "bg-amber-50 text-amber-700" },
   account_suspended: { icon: Ban, tone: "bg-amber-50 text-amber-700" },
   account_reactivated: {
     icon: RotateCcw,
@@ -159,6 +209,30 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   account_erased: { icon: Trash2, tone: "bg-coral-100 text-coral-700" },
   data_exported: { icon: Download, tone: "bg-sky-50 text-sky-700" },
   terms_accepted: { icon: FileCheck2, tone: "bg-emerald-50 text-emerald-700" },
+  profile_updated: { icon: UserPen, tone: "bg-aqua-50 text-aqua-700" },
+  school_saved: { icon: Bookmark, tone: "bg-amber-50 text-amber-700" },
+  school_unsaved: { icon: BookmarkX, tone: "bg-ink-100 text-ink-700" },
+  application_added: {
+    icon: ClipboardList,
+    tone: "bg-aqua-50 text-aqua-700",
+  },
+  application_updated: {
+    icon: ClipboardCheck,
+    tone: "bg-emerald-50 text-emerald-700",
+  },
+  application_removed: { icon: ClipboardX, tone: "bg-ink-100 text-ink-700" },
+  interview_prep_updated: {
+    icon: MessagesSquare,
+    tone: "bg-violet-50 text-violet-700",
+  },
+  password_reset_requested: {
+    icon: MailQuestion,
+    tone: "bg-violet-50 text-violet-700",
+  },
+  verification_code_resent: {
+    icon: MailCheck,
+    tone: "bg-sky-50 text-sky-700",
+  },
 };
 
 const WHO = [
@@ -218,6 +292,18 @@ function describe(entry: Entry): ReactNode {
       return (
         <>
           {actor} removed admin {target}
+        </>
+      );
+    case "admin_promoted":
+      return (
+        <>
+          {actor} made {target} an admin
+        </>
+      );
+    case "admin_demoted":
+      return (
+        <>
+          {actor} made admin {target} a regular user
         </>
       );
     case "account_suspended":
@@ -309,6 +395,24 @@ function describe(entry: Entry): ReactNode {
       return <>{actor} downloaded their data</>;
     case "terms_accepted":
       return <>{actor} agreed to the updated terms</>;
+    case "profile_updated":
+      return <>{actor} updated their profile</>;
+    case "school_saved":
+      return <>{actor} saved a school</>;
+    case "school_unsaved":
+      return <>{actor} removed a school from their saved list</>;
+    case "application_added":
+      return <>{actor} added a school to their applications</>;
+    case "application_updated":
+      return <>{actor} updated an application</>;
+    case "application_removed":
+      return <>{actor} removed a school from their applications</>;
+    case "interview_prep_updated":
+      return <>{actor} updated their interview prep</>;
+    case "password_reset_requested":
+      return <>{actor} asked for a password reset email</>;
+    case "verification_code_resent":
+      return <>{actor} asked for a new sign-up code</>;
   }
 }
 
@@ -335,6 +439,11 @@ function EntryRow({
         <p className="text-ink-800 text-[15px] leading-snug">
           {describe(entry)}
         </p>
+        {entry.detail && (
+          <p className="text-ink-700 bg-ink-50 mt-1 inline-block rounded-lg px-2 py-0.5 text-sm">
+            {entry.detail}
+          </p>
+        )}
         <p className="text-ink-600 mt-0.5 text-xs">
           {[!failed && entry.actorEmail, entry.ip && `IP ${entry.ip}`]
             .filter(Boolean)
@@ -390,7 +499,7 @@ export function UserActivity({ userId }: { userId: string }) {
   return (
     <section
       aria-labelledby="user-activity"
-      className="border-ink-100 overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)]"
+      className="border-ink-100 overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
         <h2
@@ -414,8 +523,9 @@ export function UserActivity({ userId }: { userId: string }) {
         </button>
       </div>
       <p className="text-ink-600 px-5 pt-1 text-sm sm:px-6">
-        Sign-ups, sign-ins and sign-outs, failed sign-ins, password changes and
-        what staff did to this account.
+        Everything this person did (sign-ins, profile changes, saved schools,
+        applications, interview prep, passwords) and what staff did to their
+        account.
       </p>
       <div className="mt-3">
         {failed ? (
@@ -694,9 +804,9 @@ export function ActivityLog() {
             <section
               key={day.label}
               aria-label={day.label}
-              className="border-ink-100 overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)]"
+              className="border-ink-100 overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)]"
             >
-              <h2 className="text-ink-700 border-ink-100 border-b bg-[#f1f9f6] px-5 py-2.5 text-xs font-bold tracking-[0.12em] uppercase">
+              <h2 className="text-ink-700 border-ink-100 border-b bg-[#f1f8fd] px-5 py-2.5 text-xs font-bold tracking-[0.12em] uppercase">
                 {day.label}
               </h2>
               <ul className="divide-ink-100 divide-y">

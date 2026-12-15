@@ -36,7 +36,7 @@ const APPLICATIONS_SHOWN = 4;
 const STEPS_SHOWN = 4;
 
 const CARD =
-  "border-ink-100 rounded-3xl border bg-white p-4 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-5";
+  "border-ink-100 rounded-3xl border bg-white p-4 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-5";
 const ROW =
   "hover:bg-enamel relative -mx-2 flex items-center gap-3 rounded-2xl p-2 transition-colors sm:gap-4";
 /** The school's name; the whole row is clickable through it. */
