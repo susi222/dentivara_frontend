@@ -4,6 +4,7 @@ export function ReadinessRing({
   size = 120,
   label = "ready",
   tone = "light",
+  headingFont = false,
 }: {
   percent: number;
   size?: number;
@@ -11,6 +12,8 @@ export function ReadinessRing({
   label?: string;
   /** "dark" for use on the dark banner. */
   tone?: "light" | "dark";
+  /** The number in the dashboard's bold heading font instead of the serif. */
+  headingFont?: boolean;
 }) {
   // Small rings get a thinner stroke so "100%" still fits inside.
   const stroke =
@@ -66,9 +69,11 @@ export function ReadinessRing({
         className="absolute inset-0 flex flex-col items-center justify-center"
       >
         <span
-          className={`font-display leading-none font-medium tracking-tight tabular-nums ${
-            tone === "dark" ? "text-white" : "text-ink-950"
-          }`}
+          className={`leading-none tracking-tight tabular-nums ${
+            headingFont
+              ? "font-heading font-extrabold"
+              : "font-display font-medium"
+          } ${tone === "dark" ? "text-white" : "text-ink-950"}`}
           style={{ fontSize: size * 0.27 }}
         >
           {value}%

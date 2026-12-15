@@ -237,7 +237,7 @@ function ApplicationCard({
       aria-busy={busy || undefined}
       className={`border-ink-100 shadow-soft rounded-2xl border bg-white transition-opacity ${busy ? "opacity-70" : ""}`}
     >
-      <div className="flex flex-wrap items-center gap-4 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center gap-4 p-4 sm:px-6 sm:py-4">
         <SchoolBadge
           slug={school.slug}
           university={school.university || school.name}
@@ -296,14 +296,14 @@ function ApplicationCard({
       )}
 
       <fieldset
-        className="border-ink-100 border-t px-5 py-4 sm:px-6"
+        className="border-ink-100 border-t px-5 py-3 sm:px-6"
         disabled={busy}
       >
         <legend className="sr-only">Application steps for {school.name}</legend>
         <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
           {applicationSteps.map((step) => (
             <li key={step.key}>
-              <label className="hover:bg-enamel -mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[15px]">
+              <label className="hover:bg-enamel -mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-[15px]">
                 <input
                   type="checkbox"
                   checked={step.state === "done"}

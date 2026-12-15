@@ -24,7 +24,7 @@ export default function ComparePage() {
           Select two schools to see their programs, tuition, deadlines,
           requirements and international dentist pathways side by side.
         </PageHero>
-        <div className="mx-auto w-full max-w-6xl px-5 pt-2 pb-10 sm:px-8">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-1 pb-8 sm:px-8">
           <Suspense
             fallback={
               <div className="border-ink-100 h-40 animate-pulse rounded-3xl border bg-white" />

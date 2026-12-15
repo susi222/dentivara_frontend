@@ -18,7 +18,7 @@ export default function PreparationPage() {
         <AuthGate />
       </Suspense>
       <main id="main" className="bg-enamel bg-page-wash flex-1">
-        <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+        <div className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-7">
           <ProfileEditor view="preparation" />
         </div>
       </main>

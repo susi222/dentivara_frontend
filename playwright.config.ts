@@ -37,6 +37,10 @@ function testDatabaseUrl(): string {
 const TEST_DATABASE_URL = testDatabaseUrl();
 // Specs that need to set up data directly (e.g. the super admin in personas.spec.ts) read this.
 process.env.E2E_TEST_DATABASE_URL = TEST_DATABASE_URL;
+// Every verification code the test backend emails is this one (the tests can't read emails).
+// The backend uses it only with NODE_ENV=test.
+const TEST_EMAIL_CODE = "246810";
+process.env.E2E_EMAIL_CODE = TEST_EMAIL_CODE;
 // One id for the whole run, shared by the test workers (a worker restarts after a failure).
 process.env.E2E_RUN_ID ??= String(Date.now());
 
@@ -76,7 +80,12 @@ export default defineConfig({
     {
       command: "npm run db:test:prepare && npm run start",
       cwd: "../dentivara_backend",
-      env: { PORT: String(BACKEND_PORT), DATABASE_URL: TEST_DATABASE_URL },
+      env: {
+        PORT: String(BACKEND_PORT),
+        DATABASE_URL: TEST_DATABASE_URL,
+        NODE_ENV: "test",
+        TEST_EMAIL_CODE,
+      },
       url: `http://localhost:${BACKEND_PORT}/api/health`,
       // Always a fresh backend, so it can't be one left running on the real database.
       reuseExistingServer: false,

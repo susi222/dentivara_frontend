@@ -36,6 +36,7 @@ export function DashboardTiles() {
   return (
     <StatTiles
       label="Your dashboard at a glance"
+      headingFont
       items={[
         {
           icon: Gauge,

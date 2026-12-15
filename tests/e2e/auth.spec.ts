@@ -1,13 +1,16 @@
 import { expect, test } from "@playwright/test";
 import {
   afterSubmit,
+  confirmEmail,
   confirmInput,
+  emailCode,
   logIn,
   logOut,
   password,
   passwordInput,
   registerUser,
   uniqueEmail,
+  uniquePhone,
 } from "./helpers";
 
 test("unauthenticated users are redirected from protected pages to login", async ({
@@ -126,14 +129,127 @@ test("invalid credentials and duplicate emails are rejected", async ({
   await afterSubmit(page).toHaveURL(/\/login/);
 
   // Duplicate registration with the same email is prevented (checked by the server)
-  await registerUser(page, "Duplicate Check", email);
+  await registerUser(page, "Duplicate Check", email, { confirm: false });
   await afterSubmit(
     page.getByText("An account with this email already exists."),
   ).toBeVisible();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "An account already exists" }),
+  ).toHaveText("An account already exists with this email. Log in instead.");
   // What the user typed is kept after the server error
   await expect(page.getByLabel("First name")).toHaveValue("Duplicate");
   await expect(page.getByLabel("Last name")).toHaveValue("Check");
   await expect(passwordInput(page)).toHaveValue(password);
+});
+
+test("a phone number can belong to one account only", async ({
+  page,
+}, testInfo) => {
+  const phone = uniquePhone();
+  await registerUser(page, "Phone Owner", uniqueEmail(testInfo.project.name), {
+    phone,
+  });
+  await logOut(page);
+  await afterSubmit(page).toHaveURL(/\/login/);
+
+  // Another email with the same number, written differently: refused, with a clear alert.
+  await registerUser(page, "Phone Copier", uniqueEmail(testInfo.project.name), {
+    phone: phone.replaceAll(" ", "-"),
+    confirm: false,
+  });
+  await afterSubmit(
+    page.getByRole("alert").filter({ hasText: "An account already exists" }),
+  ).toHaveText(
+    "An account already exists with this phone number. Log in instead, or use a different phone number.",
+  );
+  await expect(
+    page.getByText(
+      "An account with this phone number already exists. Log in instead, or use a different number.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByLabel("Phone number")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page).toHaveURL(/\/register$/);
+  await page.getByRole("link", { name: "Log in instead" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("sign-up needs a phone number with its country code", async ({ page }) => {
+  await page.goto("/register");
+  const phone = page.getByLabel("Phone number");
+  await expect(phone).toHaveAttribute("type", "tel");
+  await expect(phone).toHaveAttribute("autocomplete", "tel");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Enter your phone number.")).toBeVisible();
+  await phone.fill("98765 43210");
+  await expect(
+    page.getByText(
+      "Enter your phone number with its country code, e.g. +1 555 123 4567 or +91 98765 43210.",
+    ),
+  ).toBeVisible();
+});
+
+test("new accounts confirm their email with a code before using the app", async ({
+  page,
+}, testInfo) => {
+  const email = uniqueEmail(testInfo.project.name);
+  await registerUser(page, "Code Checker", email, { confirm: false });
+  await afterSubmit(page).toHaveURL(/\/verify-email$/);
+  await expect(
+    page.getByRole("heading", { name: "Confirm your email" }),
+  ).toBeVisible();
+  await expect(page.getByText(email)).toBeVisible();
+
+  // Nothing else opens until the email is confirmed, and the API says why.
+  for (const path of ["/dashboard", "/profile", "/login", "/"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/verify-email$/);
+  }
+  const api = await page.request.get("/api/schools");
+  expect(api.status()).toBe(403);
+  expect((await api.json()).code).toBe("email_unverified");
+
+  // A wrong code is refused.
+  await page
+    .getByLabel("6-digit code")
+    .fill(emailCode() === "111111" ? "222222" : "111111");
+  await page.getByRole("button", { name: "Confirm email" }).click();
+  await afterSubmit(
+    page.getByText("That code is wrong or has expired."),
+  ).toBeVisible();
+
+  // The right one opens the dashboard; the page isn't needed after that.
+  await page.getByLabel("6-digit code").fill(emailCode());
+  await page.getByRole("button", { name: "Confirm email" }).click();
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
+  await afterSubmit(
+    page.getByText("Your account has been created"),
+  ).toBeVisible();
+  await page.goto("/verify-email");
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("a mistyped email can be fixed by signing up again with the same phone", async ({
+  page,
+}, testInfo) => {
+  const phone = uniquePhone();
+  await registerUser(page, "Typo Person", uniqueEmail(testInfo.project.name), {
+    phone,
+    confirm: false,
+  });
+  await afterSubmit(page).toHaveURL(/\/verify-email$/);
+  await page
+    .getByRole("button", { name: "Wrong email? Sign up again" })
+    .click();
+  await afterSubmit(page).toHaveURL(/\/register$/);
+  // The first account was never confirmed, so the number is free again.
+  await registerUser(page, "Typo Person", uniqueEmail(testInfo.project.name), {
+    phone,
+    confirm: false,
+  });
+  await confirmEmail(page);
 });
 
 test("sign-up validates fields in real time and on submit", async ({

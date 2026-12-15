@@ -25,7 +25,7 @@ export default function InterviewPrepPage() {
           Track how ready you are for the interview and the bench test, and see
           what Kira, Casper and written tests involve.
         </PageHero>
-        <div className="mx-auto w-full max-w-6xl px-5 pt-2 pb-10 sm:px-8">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-1 pb-8 sm:px-8">
           <InterviewChecklist />
         </div>
       </main>

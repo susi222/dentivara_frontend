@@ -19,6 +19,8 @@ function isAdminRole(role: string | undefined) {
  *   cleared and the page is shown normally.
  * - Protected pages: visitors without a valid session are sent to /login?next=<the page>, so
  *   logging in brings them back to it. If the backend can't answer, the page itself checks.
+ * - Applicants who signed up but haven't confirmed their email yet only get /verify-email;
+ *   every other page sends them there. Once confirmed, /verify-email sends them on.
  */
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -34,13 +36,35 @@ export async function proxy(request: NextRequest) {
 
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const adminArea = path === "/admin" || path.startsWith("/admin/");
+  const verifyPage = new URL("/verify-email", request.url);
+
+  if (path === "/verify-email") {
+    if (!token) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    const session = await checkSession(token);
+    if (session.status === "valid" && session.emailVerified) {
+      const home = isAdminRole(session.role) ? "/admin" : "/dashboard";
+      return NextResponse.redirect(new URL(home, request.url));
+    }
+    if (session.status === "invalid") {
+      const response = NextResponse.redirect(new URL("/login", request.url));
+      response.cookies.delete(SESSION_COOKIE);
+      return response;
+    }
+    return NextResponse.next();
+  }
 
   if (GUEST_PAGES.has(path)) {
     if (!token) return NextResponse.next();
 
     const session = await checkSession(token);
     if (session.status === "valid") {
-      const home = isAdminRole(session.role) ? "/admin" : "/dashboard";
+      const home = !session.emailVerified
+        ? "/verify-email"
+        : isAdminRole(session.role)
+          ? "/admin"
+          : "/dashboard";
       return NextResponse.redirect(new URL(home, request.url));
     }
     const response = NextResponse.next();
@@ -62,6 +86,9 @@ export async function proxy(request: NextRequest) {
     if (session.status === "valid" && isAdminRole(session.role)) {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
+    if (session.status === "valid" && !session.emailVerified) {
+      return NextResponse.redirect(verifyPage);
+    }
     // An old session (e.g. opening a shared link weeks later): log in, then back to this page.
     if (session.status === "invalid") {
       const response = NextResponse.redirect(login);
@@ -79,6 +106,7 @@ export async function proxy(request: NextRequest) {
 async function checkSession(token: string): Promise<{
   status: "valid" | "invalid" | "unknown";
   role?: string;
+  emailVerified?: boolean;
 }> {
   try {
     const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
@@ -86,10 +114,14 @@ async function checkSession(token: string): Promise<{
       cache: "no-store",
     });
     if (res.ok) {
-      const data: { user?: { role?: string } } = await res
-        .json()
-        .catch(() => ({}));
-      return { status: "valid", role: data.user?.role };
+      const data: { user?: { role?: string; emailVerified?: boolean } } =
+        await res.json().catch(() => ({}));
+      return {
+        status: "valid",
+        role: data.user?.role,
+        // Missing (an older backend): treated as confirmed, so nobody is locked out.
+        emailVerified: data.user?.emailVerified !== false,
+      };
     }
     if (res.status === 401) return { status: "invalid" };
     return { status: "unknown" };
@@ -103,6 +135,7 @@ export const config = {
     "/",
     "/login",
     "/register",
+    "/verify-email",
     "/dashboard/:path*",
     "/schools/:path*",
     "/compare/:path*",

@@ -144,6 +144,35 @@ export const personName = (label: string) =>
         }),
     );
 
+/** Phone number messages, the same as the backend's (backend/src/auth/phone.ts). */
+export const PHONE_REQUIRED = "Enter your phone number.";
+export const PHONE_FORMAT =
+  "Enter your phone number with its country code, e.g. +1 555 123 4567 or +91 98765 43210.";
+export const PHONE_MAX = 30;
+
+/**
+ * A phone number with its country code: starts with +, then digits with optional spaces,
+ * brackets, dots or hyphens; 8 to 15 digits in all. Each number may belong to one account only
+ * (the backend checks that, ignoring how it is spaced).
+ */
+export const phoneNumber = z
+  .string({ error: PHONE_REQUIRED })
+  .trim()
+  // One message at a time, as one check: a stopping check here (abort) would also skip the
+  // form's other checks, such as "Passwords do not match".
+  .superRefine((value, ctx) => {
+    const problem = phoneProblem(value);
+    if (problem) ctx.addIssue({ code: "custom", message: problem });
+  });
+
+function phoneProblem(value: string): string | null {
+  if (!value) return PHONE_REQUIRED;
+  if (value.length > PHONE_MAX) return "Phone number is too long.";
+  if (!/^\+[\d\s().-]+$/.test(value)) return PHONE_FORMAT;
+  const digits = value.replace(/\D/g, "").length;
+  return digits >= 8 && digits <= 15 ? null : PHONE_FORMAT;
+}
+
 /** The sign-up consent box. The browser form sends "true"; JSON clients may send true. */
 export const TERMS_ERROR =
   "Please agree to the Terms of Service and Privacy Policy to create an account.";
@@ -156,6 +185,7 @@ export const registerSchema = z
     firstName: personName("First name"),
     lastName: personName("Last name"),
     email,
+    phone: phoneNumber,
     password: newPassword,
     confirmPassword: z
       .string()
@@ -203,6 +233,7 @@ export type AuthField =
   | "firstName"
   | "lastName"
   | "email"
+  | "phone"
   | "password"
   | "confirmPassword"
   | "acceptTerms";
@@ -211,10 +242,18 @@ export type AuthField =
 export type AuthFormState = {
   errors?: Partial<Record<AuthField, string[]>>;
   message?: string;
-  /** e.g. "suspended", "locked" or "account_closing" (see deleteOn). */
+  /**
+   * e.g. "suspended", "locked", "account_closing" (see deleteOn), or "account_exists" when
+   * signing up with an email or phone number that already has an account.
+   */
   code?: string;
   /** "account_closing": the day the closed account is deleted for good (ISO). */
   deleteOn?: string;
   /** Previously entered values, re-filled after an error. Never includes passwords. */
-  values?: { firstName?: string; lastName?: string; email?: string };
+  values?: {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phone?: string;
+  };
 };

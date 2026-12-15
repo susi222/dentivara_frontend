@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import {
+  Fraunces,
+  Geist,
+  Geist_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { ServerBusyStatus } from "@/components/status/server-busy-status";
 import { siteConfig } from "@/content/site";
 import { siteUrl } from "@/lib/env";
@@ -21,6 +26,12 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz", "SOFT"],
+});
+
+// Bold, rounded headings for the dashboard.
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -52,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Next.js 16 to switch it off during page navigations; otherwise the animated scrolls
       // fight each other and a new page can open scrolled to the bottom.
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         {children}

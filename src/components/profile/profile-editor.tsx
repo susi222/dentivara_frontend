@@ -380,7 +380,7 @@ export function ProfileEditor({
         : "saved";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Profile header */}
       <header className="border-ink-100 shadow-soft flex flex-wrap items-center gap-5 overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_right,#dff5ee,transparent_55%)] p-5 sm:p-6">
         <span
@@ -416,8 +416,8 @@ export function ProfileEditor({
       <div
         className={
           preparation
-            ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start"
-            : "grid gap-6"
+            ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start"
+            : "grid gap-5"
         }
       >
         {/* Readiness: right column on wide screens, right under the header on phones */}
@@ -505,7 +505,7 @@ export function ProfileEditor({
           onSubmit={(e) => e.preventDefault()}
           noValidate
           aria-label={preparation ? "My Requirements" : "Your profile"}
-          className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1"
+          className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1"
         >
           {/* Section tabs */}
           {preparation && (
@@ -587,7 +587,7 @@ export function ProfileEditor({
                         ? [PHONE_REQUIRED]
                         : undefined)
                     }
-                    hint="Required, so schools and mentors can reach you."
+                    hint="Required, with your country code (e.g. +1 or +91), so schools and mentors can reach you."
                     onBlur={() => setPhoneTouched(true)}
                     required
                     label="Phone"
@@ -1403,10 +1403,10 @@ function Stepper({
 
 function ProfileSkeleton() {
   return (
-    <div aria-label="Loading your profile" className="animate-pulse space-y-6">
+    <div aria-label="Loading your profile" className="animate-pulse space-y-5">
       <div className="border-ink-100 h-28 rounded-2xl border bg-white" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="space-y-6">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="space-y-5">
           {[0, 1, 2].map((i) => (
             <div
               key={i}

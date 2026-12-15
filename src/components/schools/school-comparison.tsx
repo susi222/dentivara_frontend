@@ -122,7 +122,7 @@ export function SchoolComparison() {
   const schools = list?.ok ? list.schools : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <form
         onSubmit={compare}
         className="border-ink-100 shadow-soft grid gap-4 rounded-3xl border bg-white p-5 sm:p-6 md:grid-cols-[1fr_auto_1fr_auto] md:items-end"

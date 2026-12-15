@@ -26,7 +26,7 @@ export default function ApplicationsPage() {
           with your progress on its application. It shows the steps you&apos;ve
           completed, not your chance of admission.
         </PageHero>
-        <div className="mx-auto w-full max-w-6xl px-5 pt-2 pb-10 sm:px-8">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-1 pb-8 sm:px-8">
           <ApplicationList />
         </div>
       </main>

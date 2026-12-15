@@ -20,6 +20,7 @@ input::-ms-clear {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-fraunces);
+  --font-heading: var(--font-jakarta);
 
   /* Ink: deep green-slate text */
   --color-ink-950: #0b2420;

@@ -6,6 +6,7 @@ import {
   password,
   registerUser,
   uniqueEmail,
+  uniquePhone,
 } from "./helpers";
 
 // Profile, readiness status and My applications: a new applicant fills in their profile, sees
@@ -38,7 +39,7 @@ test("a user can edit their profile and track readiness for a school", async ({
   await expect(details.getByLabel("First name")).toHaveValue("Readiness");
   await expect(details.getByLabel("Last name")).toHaveValue("Tester");
   await expect(details.getByLabel("TOEFL status")).toHaveCount(0);
-  await details.getByLabel("Phone").fill("+1 555 010 2030");
+  await details.getByLabel("Phone").fill(uniquePhone());
   await details.getByLabel("State of residence").selectOption("Texas");
   // Choosing a state fills in its time zone.
   await expect(details.getByLabel("Time zone")).toHaveValue("CT");
@@ -273,7 +274,7 @@ test("a user can download their data, delete their account and change their mind
   );
 
   // Signing up again with the same email points them to logging in instead.
-  await registerUser(page, "Leaving User", email);
+  await registerUser(page, "Leaving User", email, { confirm: false });
   await afterSubmit(
     page.getByText(
       "This email belongs to an account that is being deleted. Log in to keep it instead.",

@@ -18,6 +18,7 @@ import {
   UserMinus,
   UserPlus,
   type LucideIcon,
+  MailCheck,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Notice } from "@/components/auth/notice";
@@ -42,6 +43,7 @@ type Action =
   | "users_exported"
   | "activity_exported"
   | "user_registered"
+  | "email_verified"
   | "user_login"
   | "user_login_failed"
   | "logout"
@@ -80,7 +82,7 @@ type ActivityPage = {
 /** The filter chips: each shows some of the actions. */
 const FILTERS: { label: string; actions: Action[] }[] = [
   { label: "All", actions: [] },
-  { label: "Sign-ups", actions: ["user_registered"] },
+  { label: "Sign-ups", actions: ["user_registered", "email_verified"] },
   { label: "Sign-ins", actions: ["admin_login", "user_login"] },
   { label: "Sign-outs", actions: ["logout"] },
   {
@@ -142,6 +144,7 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   activity_exported: { icon: Download, tone: "bg-sky-50 text-sky-700" },
   password_changed: { icon: KeyRound, tone: "bg-violet-50 text-violet-700" },
   user_registered: { icon: UserCheck, tone: "bg-aqua-50 text-aqua-700" },
+  email_verified: { icon: MailCheck, tone: "bg-emerald-50 text-emerald-700" },
   user_login: { icon: LogIn, tone: "bg-emerald-50 text-emerald-700" },
   user_login_failed: {
     icon: ShieldAlert,
@@ -270,6 +273,8 @@ function describe(entry: Entry): ReactNode {
       return <>{actor} changed their password</>;
     case "user_registered":
       return <>{actor} signed up</>;
+    case "email_verified":
+      return <>{actor} confirmed their email</>;
     case "user_login":
       return <>{actor} signed in</>;
     case "user_login_failed":

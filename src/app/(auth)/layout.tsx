@@ -10,7 +10,7 @@ import { siteConfig } from "@/content/site";
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-sand relative flex flex-1 flex-col overflow-hidden">
+    <div className="bg-sand relative flex flex-1 flex-col overflow-clip">
       {/* Background: a faint dot grid fading out from the centre, and two soft brand glows. */}
       <div
         aria-hidden="true"

@@ -48,7 +48,7 @@ function Art({
   );
 }
 
-const HERO_SIZES = "(min-width: 1024px) 400px, (min-width: 640px) 350px, 120px";
+const HERO_SIZES = "(min-width: 1024px) 320px, (min-width: 640px) 272px, 120px";
 
 /** Page header illustrations (tooth on a glowing stand). */
 export const DashboardArt = ({ className = "" }: ArtProps) => (

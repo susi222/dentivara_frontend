@@ -30,6 +30,7 @@ describe("submitAuthForm", () => {
     firstName: "Priya",
     lastName: "Sharma",
     email: "priya@example.com",
+    phone: "+91 98765 43210",
     password: "dental2026",
     confirmPassword: "dental2026",
   };
@@ -45,7 +46,7 @@ describe("submitAuthForm", () => {
     });
   });
 
-  it("returns backend field errors and keeps the name and email, never the password", async () => {
+  it("returns backend field errors and keeps the name, email and phone, never the password", async () => {
     mockFetch(
       json(409, {
         errors: { email: ["An account with this email already exists."] },
@@ -56,12 +57,21 @@ describe("submitAuthForm", () => {
 
     expect(state).toEqual({
       errors: { email: ["An account with this email already exists."] },
+      // 409: the form shows "An account already exists…" with a way to log in.
+      code: "account_exists",
       values: {
         firstName: "Priya",
         lastName: "Sharma",
         email: "priya@example.com",
+        phone: "+91 98765 43210",
       },
     });
+  });
+
+  it("does not call other field errors an existing account", async () => {
+    mockFetch(json(400, { errors: { phone: ["Enter your phone number."] } }));
+    const state = await submitAuthForm("/api/auth/register", form(signup));
+    expect(state?.code).toBeUndefined();
   });
 
   it("returns the backend message for invalid credentials", async () => {

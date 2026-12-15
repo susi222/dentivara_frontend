@@ -6,7 +6,7 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 type Props = {
   id: string;
   label: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "tel";
   autoComplete?: string;
   defaultValue?: string;
   hint?: string;
@@ -23,7 +23,7 @@ type Props = {
   /** Called with the value on every change (e.g. for a live password checklist). */
   onValueChange?: (value: string) => void;
   /** e.g. "numeric" for a code, so phones show the number pad. */
-  inputMode?: "text" | "numeric" | "email";
+  inputMode?: "text" | "numeric" | "email" | "tel";
   maxLength?: number;
   /** Phone keyboards: "words" capitalises names, "none" suits emails and codes. */
   autoCapitalize?: "none" | "words";

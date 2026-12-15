@@ -21,17 +21,47 @@ export const passwordInput = (page: Page) =>
 export const confirmInput = (page: Page) =>
   page.getByLabel("Confirm password", { exact: true });
 
-/** Signs up; `name` is split into first name (first word) and last name (the rest). */
-export async function registerUser(page: Page, name: string, email: string) {
+/** The code the test backend puts in every verification email (see playwright.config.ts). */
+export const emailCode = () => process.env.E2E_EMAIL_CODE ?? "246810";
+
+let phones = 0;
+/** A phone number no other test account uses: +1 and 10 digits. */
+export function uniquePhone() {
+  const digits = `${Date.now() % 1e7}`.padStart(7, "0");
+  phones = (phones + 1) % 100;
+  return `+1 ${`${phones}`.padStart(2, "0")}${process.pid % 10} ${digits}`;
+}
+
+/**
+ * Signs up; `name` is split into first name (first word) and last name (the rest). Then, as a
+ * new applicant must, enters the code emailed to them, which opens the dashboard.
+ * `confirm: false` stops after pressing "Create account" (e.g. to check an error).
+ */
+export async function registerUser(
+  page: Page,
+  name: string,
+  email: string,
+  { phone = uniquePhone(), confirm = true } = {},
+) {
   const [firstName, ...rest] = name.split(" ");
   await page.goto("/register");
   await page.getByLabel("First name").fill(firstName);
   await page.getByLabel("Last name").fill(rest.join(" "));
   await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Phone number").fill(phone);
   await passwordInput(page).fill(password);
   await confirmInput(page).fill(password);
   await termsBox(page).check();
   await page.getByRole("button", { name: "Create account" }).click();
+  if (confirm) await confirmEmail(page);
+}
+
+/** On /verify-email: enters the emailed code, then waits for the dashboard. */
+export async function confirmEmail(page: Page) {
+  await afterSubmit(page).toHaveURL(/\/verify-email$/);
+  await page.getByLabel("6-digit code").fill(emailCode());
+  await page.getByRole("button", { name: "Confirm email" }).click();
+  await afterSubmit(page).toHaveURL(/\/dashboard/);
 }
 
 /** The sign-up consent box (Terms of Service and Privacy Policy). */

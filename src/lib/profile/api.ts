@@ -42,7 +42,16 @@ export async function api<T = void>(
     return new Promise<T>(() => {});
   }
   if (!res.ok) {
-    const data: { errors?: FieldErrors } = await res.json().catch(() => ({}));
+    const data: { errors?: FieldErrors; code?: string } = await res
+      .json()
+      .catch(() => ({}));
+    if (res.status === 403 && data.code === "email_unverified") {
+      // Signed up but hasn't entered the emailed code yet.
+      // A full page load, like redirectToLogin.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/verify-email");
+      return new Promise<T>(() => {});
+    }
     throw new ApiError(res.status, data.errors ?? null);
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);

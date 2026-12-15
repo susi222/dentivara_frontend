@@ -18,6 +18,7 @@ export async function submitAuthForm(
     firstName: body.firstName,
     lastName: body.lastName,
     email: body.email,
+    phone: body.phone,
   };
 
   let res: Response;
@@ -42,7 +43,14 @@ export async function submitAuthForm(
     code?: string;
     deleteOn?: string;
   } = await res.json().catch(() => ({}));
-  if (data.errors) return { errors: data.errors, values };
+  // 409: an account already uses this email and/or phone number (named in errors).
+  if (data.errors) {
+    return {
+      errors: data.errors,
+      code: res.status === 409 ? "account_exists" : undefined,
+      values,
+    };
+  }
   return {
     message: data.message ?? "Something went wrong. Please try again.",
     code: data.code,

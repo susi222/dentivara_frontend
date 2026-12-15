@@ -36,7 +36,7 @@ const APPLICATIONS_SHOWN = 4;
 const STEPS_SHOWN = 4;
 
 const CARD =
-  "border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6";
+  "border-ink-100 rounded-3xl border bg-white p-4 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-5";
 const ROW =
   "hover:bg-enamel relative -mx-2 flex items-center gap-3 rounded-2xl p-2 transition-colors sm:gap-4";
 /** The school's name; the whole row is clickable through it. */
@@ -51,21 +51,21 @@ export function DashboardOverview() {
   const { profile, readiness, applications, deadlines } = state.data;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <GetStarted
         profile={profile}
         readiness={readiness}
         applications={applications}
       />
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="space-y-5">
           <Deadlines yours={deadlines.yours} others={deadlines.others} />
           <Applications applications={applications} />
         </div>
         {/* Beside the lists on wide screens, two columns under them on tablets. */}
-        <div className="grid items-start gap-6 md:max-xl:grid-cols-2">
+        <div className="grid items-start gap-5 md:max-xl:grid-cols-2">
           <ReadinessCard readiness={readiness} />
-          <div className="space-y-6">
+          <div className="space-y-5">
             <InterviewCard />
             <QuickActions />
           </div>
@@ -90,10 +90,10 @@ function Card({
 }) {
   return (
     <section aria-labelledby={id} className={CARD}>
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <h2
           id={id}
-          className="font-display text-ink-950 flex scroll-mt-24 items-center gap-2.5 text-xl font-semibold tracking-tight"
+          className="font-heading text-ink-950 flex scroll-mt-24 items-center gap-2.5 text-lg font-bold tracking-tight sm:text-xl"
         >
           <Icon aria-hidden="true" className="text-aqua-700 size-5 shrink-0" />
           {title}
@@ -183,7 +183,7 @@ function DeadlineRows({ items }: { items: NextDeadline[] }) {
               <span className="text-[11px] leading-none font-bold tracking-wide uppercase">
                 {d.date.toLocaleDateString("en-US", { month: "short" })}
               </span>{" "}
-              <span className="text-ink-950 text-xl leading-tight font-bold tabular-nums">
+              <span className="font-heading text-ink-950 text-xl leading-tight font-extrabold tabular-nums">
                 {d.date.getDate()}
               </span>
               <span className="sr-only">, {d.date.getFullYear()}</span>
@@ -275,7 +275,7 @@ function Applications({ applications }: { applications: Application[] }) {
         {counts.map((c) => (
           <div key={c.label} className="flex flex-col-reverse justify-end">
             <dt className="text-ink-600 text-xs">{c.label}</dt>
-            <dd className="text-ink-950 text-xl leading-tight font-bold tabular-nums">
+            <dd className="font-heading text-ink-950 text-2xl leading-tight font-extrabold tabular-nums">
               {c.value}
             </dd>
           </div>
@@ -305,7 +305,12 @@ function Applications({ applications }: { applications: Application[] }) {
                   )}
                 </div>
               </div>
-              <ReadinessRing percent={readiness.percent} size={56} label="" />
+              <ReadinessRing
+                percent={readiness.percent}
+                size={56}
+                label=""
+                headingFont
+              />
             </li>
           ))}
       </ul>
@@ -321,7 +326,7 @@ function ReadinessCard({ readiness }: { readiness: Readiness }) {
   return (
     <Card id="readiness-title" title="Readiness score" icon={ListChecks}>
       <div className="flex items-center gap-4">
-        <ReadinessRing percent={readiness.percent} size={96} />
+        <ReadinessRing percent={readiness.percent} size={96} headingFont />
         <div className="min-w-0">
           <p className="text-ink-950 font-semibold">
             {readinessStatus(readiness.percent)}
@@ -428,7 +433,7 @@ function QuickActions() {
     <section aria-labelledby="actions-title" className={CARD}>
       <h2
         id="actions-title"
-        className="font-display text-ink-950 mb-2 text-xl font-semibold tracking-tight"
+        className="font-heading text-ink-950 mb-2 text-lg font-bold tracking-tight sm:text-xl"
       >
         Quick actions
       </h2>
@@ -463,7 +468,7 @@ function OverviewSkeleton() {
     <div
       role="status"
       aria-label="Loading your dashboard"
-      className="grid animate-pulse gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]"
+      className="grid animate-pulse gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]"
     >
       {["h-96", "h-96", "h-64", "h-64"].map((height, i) => (
         <div

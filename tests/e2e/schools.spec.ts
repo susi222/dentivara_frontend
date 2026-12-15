@@ -35,12 +35,19 @@ async function apiSchools(page: Page): Promise<School[]> {
  */
 async function showMoreFilters(page: Page) {
   const toggle = page.getByRole("button", { name: "More filters" });
-  if (
-    (await toggle.isVisible()) &&
-    (await toggle.getAttribute("aria-expanded")) === "false"
-  ) {
-    await toggle.click();
-  }
+  const state = page.getByLabel("State", { exact: true });
+  // Waits for the page to show its filters; a tap before the page has hydrated does nothing,
+  // so the toggle is tried again until the State filter shows.
+  await expect(async () => {
+    if (await state.isVisible()) return;
+    if (
+      (await toggle.isVisible()) &&
+      (await toggle.getAttribute("aria-expanded")) === "false"
+    ) {
+      await toggle.click();
+    }
+    await expect(state).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 async function apiSchool(page: Page, slug: string): Promise<School> {

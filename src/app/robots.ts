@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         "/profile",
         "/saved",
         "/schools",
+        "/verify-email",
       ],
     },
     sitemap: new URL("/sitemap.xml", siteUrl).href,

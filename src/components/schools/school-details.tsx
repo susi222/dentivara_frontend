@@ -53,7 +53,7 @@ const degreeNames: Record<string, string> = {
 /** The centred page column used under the full-width banner. */
 function Column({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-7">
       {children}
     </div>
   );

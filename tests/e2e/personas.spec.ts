@@ -78,7 +78,7 @@ type Persona = {
 const NAMES: [string, string][] = [
   ["Priya", "Sharma"],
   ["Zoe", "O'Neil"],
-  ["Jose", "Garcia-López"],
+  ["Jose", "Garcia-Lopez"],
   ["Wei", "Li"],
   ["Ana", "Silva"],
   ["Mohammed", "Al-Rashid"],
@@ -160,7 +160,8 @@ function makePersona(i: number): Persona {
       i === 9
         ? "Featherstonehaugh-Montgomery"
         : `${last} ${String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26))}`,
-    phone: i % 3 === 0 ? null : `+1 (555) 01${String(i).padStart(2, "0")}-2000`,
+    // Every account has a phone number (asked at sign-up), each one different.
+    phone: `+1 (555) 01${String(i).padStart(2, "0")}-2000`,
     state,
     timeZone: state && i % 2 === 0 ? ZONE[state] : null,
     gender: GENDERS[i % GENDERS.length],
@@ -313,6 +314,7 @@ for (const persona of personas) {
       page,
       `${persona.profile.firstName} ${persona.profile.lastName}`,
       persona.email,
+      { phone: persona.profile.phone! },
     );
     await afterSubmit(page).toHaveURL(/\/dashboard/);
     const api = page.request;
@@ -324,11 +326,12 @@ for (const persona of personas) {
     }
 
     // The profile: the server's readiness must match the rules.
-    // A phone number can't be cleared, so personas without one leave it out (like accounts
-    // from before it was required).
-    const { phone, ...rest } = persona.profile;
+    // Every third persona leaves the phone number out (it was given at sign-up); the others
+    // send it again unchanged, which their own account may do.
+    const withoutPhone: Partial<Profile> = { ...persona.profile };
+    delete withoutPhone.phone;
     const saved = await api.patch("/api/profile", {
-      data: phone === null ? rest : persona.profile,
+      data: persona.i % 3 === 0 ? withoutPhone : persona.profile,
     });
     await ok(saved, "save profile");
     const body = await saved.json();
@@ -522,7 +525,7 @@ const SUPER = { email: `${RUN}-super@example.com`, password: "SuperPass2026" };
  */
 async function setUpAdmin(page: Page) {
   try {
-    execSync(`npm run admin:create -- ${SUPER.email} E2E Superadmin`, {
+    execSync(`npm run admin:create -- ${SUPER.email} Persona Superadmin`, {
       cwd: path.join(__dirname, "../../../dentivara_backend"),
       env: {
         ...process.env,
@@ -741,7 +744,7 @@ test("admin: the CSV download has every applicant with the right numbers", async
   // Names with apostrophes and hyphens come through intact.
   expect(text).toContain("Zoe");
   expect(text).toContain("O'Neil");
-  expect(text).toContain("Garcia-López");
+  expect(text).toContain("Garcia-Lopez");
 });
 
 test("admin: suspend, reset a password and delete", async ({

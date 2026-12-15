@@ -11,6 +11,7 @@ export function PageHero({
   children,
   art,
   tiles,
+  headingFont = "display",
 }: {
   /** A short line above the title. Defaults to "Welcome, {name} 👋". */
   eyebrow?: ReactNode;
@@ -20,6 +21,8 @@ export function PageHero({
   art: ReactNode;
   /** A row of stat tiles under the title (StatTiles). */
   tiles?: ReactNode;
+  /** "heading": the bold sans-serif used on the dashboard instead of the serif. */
+  headingFont?: "display" | "heading";
 }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-[#dff5ee] via-[#f1faf7] to-[#e6f4f3]">
@@ -56,8 +59,8 @@ export function PageHero({
         className="to-enamel pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent"
       />
 
-      <div className="relative mx-auto w-full max-w-6xl px-5 pt-7 pb-6 sm:px-8 md:pt-9">
-        <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)]">
+      <div className="relative mx-auto w-full max-w-6xl px-5 pt-5 pb-4 sm:px-8 md:pt-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
           <div className="min-w-0">
             <p className="text-ink-900 mb-1.5 text-sm font-semibold sm:mb-2 sm:text-base">
               {eyebrow ?? (
@@ -66,10 +69,16 @@ export function PageHero({
                 </Suspense>
               )}
             </p>
-            <h1 className="font-display text-ink-950 text-[1.9rem] leading-[1.1] font-semibold tracking-tight sm:text-5xl">
+            <h1
+              className={`text-ink-950 text-[1.9rem] leading-[1.1] tracking-tight sm:text-[2.75rem] ${
+                headingFont === "heading"
+                  ? "font-heading font-bold tracking-[-0.025em]"
+                  : "font-display font-semibold"
+              }`}
+            >
               {title}
             </h1>
-            <div className="text-ink-700 mt-3 max-w-xl text-sm leading-relaxed sm:text-base">
+            <div className="text-ink-700 mt-2 max-w-xl text-sm leading-relaxed sm:text-base">
               {children}
             </div>
           </div>
@@ -88,7 +97,7 @@ export function PageHero({
             </div>
           </div>
         </div>
-        {tiles && <div className="mt-6">{tiles}</div>}
+        {tiles && <div className="mt-4">{tiles}</div>}
       </div>
     </section>
   );

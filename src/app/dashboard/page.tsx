@@ -32,10 +32,12 @@ export default function DashboardPage({
                 <WelcomeName />
               </Suspense>
             }
+            headingFont="heading"
             title={
               // A longer title than other pages have, so it is smaller beside the picture.
-              <span className="block max-sm:text-[1.65rem] sm:max-xl:text-4xl">
-                Your dream of practicing dentistry in the U.S. is within reach
+              <span className="block max-sm:text-[1.65rem] sm:max-xl:text-[2rem]">
+                Your dream of practicing dentistry in the U.S. is{" "}
+                <span className="text-aqua-700">within reach</span>
               </span>
             }
             art={<DashboardArt className="w-full" />}
@@ -44,13 +46,13 @@ export default function DashboardPage({
             <p>Your readiness, deadlines and applications in one place.</p>
             <Link
               href="/schools"
-              className="bg-aqua-700 hover:bg-ink-900 mt-4 inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm whitespace-nowrap max-[359px]:px-4 font-semibold text-white"
+              className="bg-aqua-700 hover:bg-ink-900 mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm whitespace-nowrap max-[359px]:px-4 font-semibold text-white"
             >
               Explore schools
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </PageHero>
-          <div className="mx-auto w-full max-w-6xl space-y-6 px-5 pt-2 pb-8 sm:px-8">
+          <div className="mx-auto w-full max-w-6xl space-y-5 px-5 pt-1 pb-8 sm:px-8">
             <Suspense>
               <AccountCreated searchParams={searchParams} />
             </Suspense>

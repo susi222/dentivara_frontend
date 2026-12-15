@@ -22,14 +22,14 @@ export function InterviewChecklist() {
   const { readiness, loadFailed, saveFailed, setReady } =
     useInterviewReadiness();
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {loadFailed && <LoadError what="your interview checklist" />}
       {saveFailed && (
         <p role="alert" className="text-coral-700 text-sm font-semibold">
           That change wasn&apos;t saved. Please try again.
         </p>
       )}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Checklist
           id="interview-readiness"
           title="Interview Prep"
@@ -150,7 +150,7 @@ function OtherTests() {
         Each school&apos;s page shows which of these it uses, under Interview
         and assessments.
       </p>
-      <ul className="mt-4 grid gap-6 md:grid-cols-3">
+      <ul className="mt-4 grid gap-5 md:grid-cols-3">
         {OTHER_TESTS.map((test) => {
           const Icon = GUIDE_ICONS[test.id];
           return (

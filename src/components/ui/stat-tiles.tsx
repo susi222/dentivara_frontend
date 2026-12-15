@@ -25,10 +25,13 @@ const TONES = {
 export function StatTiles({
   items,
   label,
+  headingFont = false,
 }: {
   items: StatTile[];
   /** Names the group for screen readers, e.g. "At a glance". */
   label: string;
+  /** Numbers in the dashboard's bold heading font. */
+  headingFont?: boolean;
 }) {
   return (
     <ul
@@ -48,7 +51,9 @@ export function StatTiles({
             </span>
             <span className="min-w-0">
               {item.value !== undefined && (
-                <span className="text-ink-950 block text-xl leading-tight font-bold tabular-nums sm:text-2xl">
+                <span
+                  className={`text-ink-950 block text-xl leading-tight font-bold tabular-nums sm:text-2xl ${headingFont ? "font-heading font-extrabold" : ""}`}
+                >
                   {item.value}
                 </span>
               )}

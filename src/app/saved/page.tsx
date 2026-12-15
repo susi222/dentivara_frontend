@@ -26,7 +26,7 @@ export default function SavedPage() {
           The schools you&apos;re interested in, all in one place. Save or
           remove a school with the Save button on its card or details page.
         </PageHero>
-        <div className="mx-auto w-full max-w-6xl px-5 pt-2 pb-10 sm:px-8">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-1 pb-8 sm:px-8">
           <SavedList />
         </div>
       </main>

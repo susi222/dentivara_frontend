@@ -60,7 +60,7 @@ export default function SchoolsPage() {
           programs for internationally trained dentists. Select a school to see
           tuition, deadlines and admission requirements.
         </PageHero>
-        <div className="mx-auto w-full max-w-6xl px-5 pt-2 pb-8 sm:px-8">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-1 pb-8 sm:px-8">
           <Suspense fallback={<SchoolGridSkeleton />}>
             <SchoolBrowser />
           </Suspense>

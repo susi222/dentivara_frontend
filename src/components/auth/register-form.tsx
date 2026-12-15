@@ -8,6 +8,7 @@ import {
   EMAIL_MAX,
   NAME_MAX,
   PASSWORD_RULES,
+  PHONE_MAX,
   registerSchema,
   type AuthFormState,
 } from "@/lib/auth/validation";
@@ -28,10 +29,10 @@ export function RegisterForm() {
     async (_previous, formData) => {
       const error = await submitAuthForm("/api/auth/register", formData);
       if (error) return error;
-      // New users see an "account created" message on the dashboard. Until it opens (or if
-      // the connection drops on the way), the form says so with a way to continue.
+      // Next they enter the code emailed to them. Until that page opens (or if the connection
+      // drops on the way), the form says so with a way to continue.
       setCreated(true);
-      router.push("/dashboard?welcome=1");
+      router.push("/verify-email");
       return {};
     },
     {},
@@ -44,14 +45,14 @@ export function RegisterForm() {
     form.valueOf("password") || form.isActive("password"),
   );
 
-  // If the dashboard hasn't opened a few seconds after sign-up (the in-app navigation
+  // If the next page hasn't opened a few seconds after sign-up (the in-app navigation
   // occasionally stalls), load it directly. Leaving this page cancels the timer.
   useEffect(() => {
     if (!created) return;
     const timer = window.setTimeout(
       // A full page load on purpose: it's the fallback for when router.push stalls.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      () => window.location.assign("/dashboard?welcome=1"),
+      () => window.location.assign("/verify-email"),
       4000,
     );
     return () => window.clearTimeout(timer);
@@ -61,13 +62,14 @@ export function RegisterForm() {
     return (
       <div className="space-y-4">
         <Notice tone="success">
-          Your account was created. Opening your dashboard…
+          Your account was created. We&apos;ve emailed you a code to confirm
+          your email address…
         </Notice>
         <a
-          href="/dashboard?welcome=1"
+          href="/verify-email"
           className="bg-aqua-700 hover:bg-ink-900 inline-flex min-h-11 w-full items-center justify-center rounded-full px-5 text-sm font-semibold text-white"
         >
-          Continue to your dashboard
+          Enter the code
         </a>
       </div>
     );
@@ -84,6 +86,14 @@ export function RegisterForm() {
       noValidate
       className="space-y-4 short:space-y-3"
     >
+      {state.code === "account_exists" ? (
+        <AccountExists
+          email={Boolean(state.errors?.email)}
+          phone={Boolean(state.errors?.phone)}
+        />
+      ) : state.message ? (
+        <Notice tone="error">{state.message}</Notice>
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           id="firstName"
@@ -115,6 +125,17 @@ export function RegisterForm() {
         maxLength={EMAIL_MAX}
         defaultValue={state.values?.email}
         errors={form.errorsFor("email")}
+      />
+      <FormField
+        id="phone"
+        label="Phone number"
+        type="tel"
+        autoComplete="tel"
+        inputMode="tel"
+        maxLength={PHONE_MAX}
+        defaultValue={state.values?.phone}
+        hint="With your country code, e.g. +1 555 123 4567 or +91 98765 43210."
+        errors={form.errorsFor("phone")}
       />
       <div className="space-y-2">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -195,5 +216,30 @@ export function RegisterForm() {
         pendingLabel="Creating account…"
       />
     </form>
+  );
+}
+
+/**
+ * Shown above the form when the email or phone number already belongs to an account (the
+ * fields themselves say which), with the way to log in instead.
+ */
+function AccountExists({ email, phone }: { email: boolean; phone: boolean }) {
+  const what =
+    email && phone
+      ? "this email and phone number"
+      : phone
+        ? "this phone number"
+        : "this email";
+  return (
+    <Notice tone="error">
+      An account already exists with {what}.{" "}
+      <Link
+        href="/login"
+        className="font-semibold underline underline-offset-2"
+      >
+        Log in instead
+      </Link>
+      {phone && !email ? ", or use a different phone number." : "."}
+    </Notice>
   );
 }

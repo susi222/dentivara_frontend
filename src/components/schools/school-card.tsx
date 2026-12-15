@@ -47,7 +47,7 @@ export function SchoolCard({
   return (
     <li
       data-testid="school-card"
-      className={`group shadow-soft relative overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_top_right,var(--color-aqua-50),transparent_45%)] p-5 transition-all duration-200 hover:shadow-[0_14px_34px_-16px_rgb(11_36_32/0.35)] sm:p-6 ${
+      className={`group shadow-soft relative overflow-hidden rounded-2xl border bg-white bg-[radial-gradient(ellipse_at_top_right,var(--color-aqua-50),transparent_45%)] p-4 transition-all duration-200 hover:shadow-[0_14px_34px_-16px_rgb(11_36_32/0.35)] sm:p-5 ${
         selected
           ? "border-aqua-600 ring-aqua-600 ring-1"
           : "border-ink-100 hover:border-aqua-300"
@@ -56,7 +56,7 @@ export function SchoolCard({
       {/* A campus drawing fading in at the top right (wider screens) */}
       <CampusArt
         id={`campus-${school.slug}`}
-        className="pointer-events-none absolute top-2 right-2 hidden h-24 w-auto [mask-image:linear-gradient(to_left,black_55%,transparent)] opacity-90 sm:block"
+        className="pointer-events-none absolute top-2 right-2 hidden h-20 w-auto [mask-image:linear-gradient(to_left,black_55%,transparent)] opacity-90 sm:block"
       />
       <div className="flex items-start gap-4">
         <SchoolBadge
@@ -98,7 +98,7 @@ export function SchoolCard({
 
       {/* Indented under the name on wider screens; full width on phones. */}
       <div className="sm:pl-[60px]">
-        <dl className="sm:divide-ink-100 mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 sm:gap-x-0 sm:divide-x">
+        <dl className="sm:divide-ink-100 mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 sm:gap-x-0 sm:divide-x">
           <Fact label="Duration" icon={CalendarRange}>
             {isUnavailable(school.programDuration) ? (
               <Muted>Not published</Muted>
@@ -114,7 +114,7 @@ export function SchoolCard({
           </Fact>
         </dl>
 
-        <div className="border-ink-100 mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <div className="border-ink-100 mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
           <span
             aria-hidden="true"
             className="text-aqua-700 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 group-hover:underline"

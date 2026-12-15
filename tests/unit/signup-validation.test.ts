@@ -2,6 +2,9 @@
 // The same cases as the backend's tests/signup-validation.test.ts: both copies must agree.
 import { describe, expect, it } from "vitest";
 import {
+  PHONE_FORMAT,
+  PHONE_REQUIRED,
+  phoneNumber,
   email,
   newPassword,
   personName,
@@ -171,6 +174,7 @@ describe("sign-up form", () => {
     firstName: "Priya",
     lastName: "Sharma",
     email: "priya.sharma@example.com",
+    phone: "+91 98765 43210",
     password: "dental2026",
     confirmPassword: "dental2026",
     acceptTerms: "true",
@@ -225,4 +229,48 @@ describe("sign-up form", () => {
     });
     expect(result.success).toBe(false);
   });
+});
+
+describe("phone number", () => {
+  it.each(["+1 555 123 4567", "+91 98765 43210", "+44 (20) 7946-0958"])(
+    "accepts %j",
+    (value) => {
+      expect(phoneNumber.safeParse(value).success).toBe(true);
+    },
+  );
+
+  it.each([
+    ["", PHONE_REQUIRED],
+    ["   ", PHONE_REQUIRED],
+    ["98765 43210", PHONE_FORMAT],
+    ["call me", PHONE_FORMAT],
+    ["+1 23", PHONE_FORMAT],
+    ["+1234567890123456", PHONE_FORMAT],
+  ])("refuses %j", (value, message) => {
+    expect(phoneNumber.safeParse(value).error?.issues[0].message).toBe(message);
+  });
+
+  it("uses the backend's wording", () => {
+    expect(PHONE_FORMAT).toBe(
+      "Enter your phone number with its country code, e.g. +1 555 123 4567 or +91 98765 43210.",
+    );
+  });
+});
+
+it("still says the passwords don't match while the phone box is empty", () => {
+  const result = registerSchema.safeParse({
+    firstName: "Priya",
+    lastName: "Sharma",
+    email: "priya.sharma@example.com",
+    phone: "",
+    password: "dental2026",
+    confirmPassword: "dental2027",
+    acceptTerms: "true",
+  });
+  expect(result.error?.issues.map((i) => i.message)).toEqual(
+    expect.arrayContaining([
+      "Enter your phone number.",
+      "Passwords do not match.",
+    ]),
+  );
 });

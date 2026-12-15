@@ -11,6 +11,11 @@ export type CurrentUser = {
   role: "user" | "admin" | "super_admin" | (string & {});
   /** False: an applicant who must agree to the updated terms before using the app. */
   termsUpToDate: boolean;
+  /**
+   * False: an applicant who signed up but hasn't entered the code emailed to them yet. They can
+   * only open /verify-email until they do. Always true for staff.
+   */
+  emailVerified: boolean;
 };
 
 /**
