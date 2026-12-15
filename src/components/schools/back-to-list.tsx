@@ -39,7 +39,7 @@ export function BackToList({ onDark = false }: { onDark?: boolean }) {
   return (
     <Link
       href={href}
-      className={`inline-flex items-center gap-1.5 text-sm font-semibold ${
+      className={`inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold ${
         onDark
           ? "text-ink-200 hover:text-white"
           : "text-ink-700 hover:text-ink-900"

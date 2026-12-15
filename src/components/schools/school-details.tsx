@@ -539,7 +539,7 @@ function Sources({ school }: { school: SchoolDetail }) {
         ) : null}
         {links.length > 0 ? (
           <SourceRow icon={Link2} label="Official pages used">
-            <ul className="space-y-1">
+            <ul>
               {links.map((href) => (
                 <li key={href}>
                   <ExternalLinkText href={href} label={pageLabel(href)} />

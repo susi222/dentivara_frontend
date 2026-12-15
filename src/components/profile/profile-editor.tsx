@@ -488,7 +488,7 @@ export function ProfileEditor({
               depend on a school; open any{" "}
               <Link
                 href="/schools"
-                className="text-aqua-700 font-semibold underline underline-offset-2"
+                className="text-aqua-700 py-1.5 font-semibold underline underline-offset-2"
               >
                 school
               </Link>{" "}

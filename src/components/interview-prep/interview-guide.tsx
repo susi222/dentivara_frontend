@@ -99,7 +99,7 @@ export function GuideContent({ guide }: { guide: Guide }) {
 
       <div className="text-sm">
         <p className="text-ink-700 font-semibold">Sources</p>
-        <ul className="mt-1.5 space-y-1">
+        <ul className="mt-0.5">
           {guide.sources.map((source) => (
             <li key={source.href}>
               <ExternalLinkText href={source.href} label={source.label} />

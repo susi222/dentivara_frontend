@@ -49,12 +49,12 @@ export function SchoolMap({
           <Expand aria-hidden="true" className="size-4" />
         </a>
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 px-5 py-2.5 text-sm">
+      <div className="flex flex-wrap gap-x-5 px-5 py-0.5 text-sm">
         <a
           href={openInMaps}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-aqua-700 hover:text-ink-900 inline-flex items-center gap-1 font-semibold"
+          className="text-aqua-700 hover:text-ink-900 inline-flex min-h-11 items-center gap-1 font-semibold"
         >
           Open in Google Maps
           <ExternalLink aria-hidden="true" className="size-3.5" />
@@ -64,7 +64,7 @@ export function SchoolMap({
           href={directions}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-aqua-700 hover:text-ink-900 inline-flex items-center gap-1 font-semibold"
+          className="text-aqua-700 hover:text-ink-900 inline-flex min-h-11 items-center gap-1 font-semibold"
         >
           <Navigation aria-hidden="true" className="size-3.5" />
           Directions

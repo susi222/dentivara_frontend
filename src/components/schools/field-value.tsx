@@ -60,7 +60,7 @@ export function ExternalLinkText({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-aqua-700 hover:text-ink-900 inline-flex items-center gap-1 font-semibold break-words underline underline-offset-2"
+      className="text-aqua-700 hover:text-ink-900 inline-flex min-h-11 items-center gap-1 font-semibold break-words underline underline-offset-2"
     >
       {label}
       <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
