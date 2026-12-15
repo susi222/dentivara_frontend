@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { load } from "@/lib/load";
 
-/** The number of schools in the list (GET /api/schools), for the dashboard's stat tile. */
+/** The number of schools in the list (GET /api/schools), for the Schools page's stat tile. */
 export function SchoolCount() {
   const [count, setCount] = useState<number | null>(null);
 

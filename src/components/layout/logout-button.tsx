@@ -31,7 +31,7 @@ export function LogoutButton({
       onClick={handleClick}
       disabled={pending}
       role="menuitem"
-      className="text-ink-900 hover:bg-ink-100 focus-visible:bg-ink-100 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-semibold disabled:opacity-70"
+      className="text-coral-700 hover:bg-coral-100/60 focus-visible:bg-coral-100/60 flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 text-sm font-medium disabled:opacity-70"
     >
       {pending ? (
         <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />

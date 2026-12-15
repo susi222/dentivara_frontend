@@ -8,7 +8,7 @@ import {
   uniqueEmail,
 } from "./helpers";
 
-// Saved schools: save from the dashboard, see them on the Saved page, keep them across
+// Saved schools: save from the school list, see them on the Saved page, keep them across
 // reloads and logins, remove them from the details page, and keep them private per user.
 
 async function signUp(
@@ -18,6 +18,7 @@ async function signUp(
 ) {
   await registerUser(page, "Saved Tester", email);
   await afterSubmit(page).toHaveURL(/\/dashboard/);
+  await page.goto("/schools");
   return email;
 }
 
@@ -37,7 +38,7 @@ test("a user can save schools and manage them on the Saved page", async ({
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.getByText("No saved schools yet")).toBeVisible();
 
-  // Save two schools from the dashboard cards
+  // Save two schools from the school list
   await (
     await appNav(page)
   )

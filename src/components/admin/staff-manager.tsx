@@ -79,7 +79,7 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
       <section
         aria-labelledby="staff-heading"
         className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_16px_40px_-24px_rgb(11_61_53/0.5)] sm:p-6"

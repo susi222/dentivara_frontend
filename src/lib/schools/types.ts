@@ -4,7 +4,7 @@
  */
 export type ProgramType = "DDS" | "DMD";
 
-/** One school in the list: the fields shown on dashboard cards. */
+/** One school in the list: the fields shown on school cards. */
 export type SchoolSummary = {
   slug: string;
   name: string;

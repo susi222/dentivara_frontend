@@ -127,7 +127,7 @@ export function ApplicationList() {
           you track each school&apos;s steps and see what comes next.
         </p>
         <Link
-          href="/dashboard"
+          href="/schools"
           className="bg-aqua-700 hover:bg-ink-900 mt-5 inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold text-white"
         >
           Browse schools

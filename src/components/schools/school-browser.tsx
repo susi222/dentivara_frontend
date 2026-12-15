@@ -139,10 +139,9 @@ export function SchoolBrowser() {
   const currentPage = result?.ok ? Math.min(page, totalPages) : page;
 
   useEffect(() => {
-    // Update the address bar without a server round trip. "?welcome" is dropped too: the
-    // "account created" message stays on screen for this visit but won't return on refresh.
+    // Update the address bar without a server round trip.
     const url = new URL(window.location.href);
-    for (const name of [...FILTER_PARAMS, "page", "welcome"]) {
+    for (const name of [...FILTER_PARAMS, "page"]) {
       url.searchParams.delete(name);
     }
     for (const [name, value] of new URLSearchParams(urlKey)) {

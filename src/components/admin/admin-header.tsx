@@ -9,7 +9,6 @@ import {
   AdminSidebarNav,
 } from "./admin-nav";
 
-const ACCOUNT = { href: "/admin/account", label: "My account" };
 const LOGOUT_TO = "/login?loggedOut=1";
 
 function AdminBrand() {
@@ -52,7 +51,7 @@ export function AdminHeader() {
         </div>
         <div className="p-4">
           <Suspense
-            fallback={<span className="block h-14 rounded-full bg-white/10" />}
+            fallback={<span className="block h-14 rounded-2xl bg-white/10" />}
           >
             <Menu placement="sidebar" />
           </Suspense>
@@ -95,7 +94,6 @@ async function Menu({ placement }: { placement: "header" | "sidebar" }) {
       name={user.name}
       email={user.email}
       placement={placement === "sidebar" ? "sidebar" : "darkHeader"}
-      account={ACCOUNT}
       logoutTo={LOGOUT_TO}
     />
   );

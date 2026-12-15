@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown, UserRound } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown, ChevronsUpDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { LogoutButton } from "./logout-button";
 
@@ -15,24 +14,22 @@ export function initials(name: string): string {
 }
 
 /**
- * Avatar button in the header. Opens a small menu with the signed-in user's name, email, a link
- * to their profile and a Log out action. Closes on Escape, on a click outside, or when focus leaves the menu.
+ * Avatar button in the header. Opens a small menu with the signed-in user's name, email and
+ * a Log out action (the profile link is in the main navigation). Closes on Escape, on a click outside, or when focus leaves the menu.
  */
 export function ProfileMenu({
   name,
   email,
   placement = "header",
-  account = { href: "/profile", label: "Your profile" },
   logoutTo,
 }: {
   name: string;
   email: string;
-  /** The account link in the menu. */
-  account?: { href: string; label: string };
   /** Where to go after logging out. */
   logoutTo?: string;
   /**
-   * "sidebar": a wide button at the foot of the dark sidebar; the menu opens upwards.
+   * "sidebar": a wide button at the foot of the dark sidebar; the menu opens upwards and is
+   * exactly as wide as the button, so it never hangs over the page.
    * "darkHeader": a small light button on a dark top bar.
    */
   placement?: "header" | "sidebar" | "darkHeader";
@@ -90,7 +87,11 @@ export function ProfileMenu({
         aria-label={`Account menu for ${name}`}
         className={
           inSidebar
-            ? "flex w-full items-center justify-between gap-2 rounded-full bg-black/25 p-2 pr-4 text-white transition-colors hover:bg-black/35"
+            ? `flex w-full items-center gap-2.5 rounded-2xl p-2.5 text-white ring-1 transition-colors ring-inset ${
+                open
+                  ? "bg-white/15 ring-white/20"
+                  : "bg-white/8 ring-white/10 hover:bg-white/12"
+              }`
             : onDark
               ? "flex items-center gap-1.5 rounded-full p-1 pr-2 text-white transition-colors hover:bg-white/10"
               : "hover:bg-ink-100 flex items-center gap-1.5 rounded-full p-1 pr-2 transition-colors"
@@ -98,16 +99,23 @@ export function ProfileMenu({
       >
         <Avatar name={name} light={onDark} />
         {inSidebar && (
-          <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">
+          <span className="line-clamp-2 min-w-0 flex-1 text-left text-sm leading-[1.125rem] font-medium wrap-anywhere">
             {name}
           </span>
         )}
-        <ChevronDown
-          aria-hidden="true"
-          className={`size-4 shrink-0 transition-transform ${onDark ? "text-white/80" : "text-ink-600"} ${
-            open !== inSidebar ? "rotate-180" : ""
-          }`}
-        />
+        {inSidebar ? (
+          <ChevronsUpDown
+            aria-hidden="true"
+            className="size-4 shrink-0 text-white/60"
+          />
+        ) : (
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 shrink-0 transition-transform ${onDark ? "text-white/80" : "text-ink-600"} ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        )}
       </button>
 
       {open && (
@@ -116,27 +124,17 @@ export function ProfileMenu({
           id={menuId}
           role="menu"
           aria-label="Account"
-          className={`border-ink-100 absolute z-50 w-72 overflow-hidden rounded-2xl border bg-white shadow-xl shadow-black/10 ${
-            inSidebar ? "bottom-full left-0 mb-2" : "right-0 mt-2"
+          className={`border-ink-200 shadow-lift absolute z-50 overflow-hidden rounded-xl border bg-white ${
+            inSidebar ? "inset-x-0 bottom-full mb-2" : "right-0 mt-2 w-64"
           }`}
         >
-          <div className="flex items-center gap-3 px-4 py-4">
-            <Avatar name={name} large />
-            <div className="min-w-0">
-              <p className="text-ink-950 truncate font-semibold">{name}</p>
-              <p className="text-ink-600 truncate text-sm">{email}</p>
-            </div>
+          <div className="px-3.5 py-3">
+            <p className="text-ink-950 text-sm font-semibold wrap-anywhere">
+              {name}
+            </p>
+            <p className="text-ink-600 mt-0.5 text-xs wrap-anywhere">{email}</p>
           </div>
-          <div className="border-ink-100 space-y-0.5 border-t p-2">
-            <Link
-              href={account.href}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="text-ink-900 hover:bg-ink-100 focus-visible:bg-ink-100 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-semibold"
-            >
-              <UserRound aria-hidden="true" className="size-4" />
-              {account.label}
-            </Link>
+          <div className="border-ink-100 border-t p-1.5">
             <LogoutButton redirectTo={logoutTo} />
           </div>
         </div>
@@ -147,11 +145,9 @@ export function ProfileMenu({
 
 function Avatar({
   name,
-  large = false,
   light = false,
 }: {
   name: string;
-  large?: boolean;
   /** Mint on dark backgrounds (the sidebar). */
   light?: boolean;
 }) {
@@ -162,7 +158,7 @@ function Avatar({
         light
           ? "text-ink-950 from-[#e4fbf2] to-[#a9e8d4]"
           : "from-aqua-500 to-aqua-700 text-white"
-      } ${large ? "size-11 text-base" : "size-10 text-sm"}`}
+      } ${light ? "size-9 text-[13px]" : "size-10 text-sm"}`}
     >
       {initials(name)}
     </span>

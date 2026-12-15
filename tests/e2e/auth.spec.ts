@@ -36,7 +36,7 @@ test("register, log out, log in again and log out", async ({
     page.getByText("Your account has been created"),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+    page.getByRole("heading", { name: /within reach/ }),
   ).toBeVisible();
 
   await expect(page.getByText("Welcome, Eve Tester")).toBeVisible();
@@ -45,7 +45,7 @@ test("register, log out, log in again and log out", async ({
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+    page.getByRole("heading", { name: /within reach/ }),
   ).toBeVisible();
   await expect(page.getByText("Your account has been created")).toHaveCount(0);
 
@@ -60,11 +60,9 @@ test("register, log out, log in again and log out", async ({
   const menu = page.getByRole("menu", { name: "Account" });
   await expect(menu).toContainText("Eve Tester");
   await expect(menu).toContainText(email);
-  // Focus moves to the first item in the menu.
-  await expect(
-    menu.getByRole("menuitem", { name: "Your profile" }),
-  ).toBeFocused();
-  await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeVisible();
+  // Log out is the only action (the profile link is in the main navigation); it gets focus.
+  await expect(menu.getByRole("menuitem")).toHaveCount(1);
+  await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeFocused();
   // Escape closes it and returns focus to the avatar button
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
@@ -85,7 +83,7 @@ test("register, log out, log in again and log out", async ({
   await logIn(page, email);
   await afterSubmit(page).toHaveURL(/\/dashboard$/);
   await expect(
-    page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+    page.getByRole("heading", { name: /within reach/ }),
   ).toBeVisible();
 
   // 5. After logging out, the dashboard is protected again
@@ -252,7 +250,7 @@ test("signed-in users who reopen the site go straight to the dashboard", async (
   await reopened.goto("/");
   await expect(reopened).toHaveURL(/\/dashboard$/);
   await expect(
-    reopened.getByRole("heading", { name: "Dental Schools Dashboard" }),
+    reopened.getByRole("heading", { name: /within reach/ }),
   ).toBeVisible();
 
   // After logging out, the landing page is shown again.
@@ -275,7 +273,7 @@ test("signed-in users opening login or sign-up go to the dashboard", async ({
     await page.goto(path);
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
-      page.getByRole("heading", { name: "Dental Schools Dashboard" }),
+      page.getByRole("heading", { name: /within reach/ }),
     ).toBeVisible();
   }
 });

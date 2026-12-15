@@ -51,6 +51,15 @@ function Art({
 const HERO_SIZES = "(min-width: 1024px) 400px, (min-width: 640px) 350px, 120px";
 
 /** Page header illustrations (tooth on a glowing stand). */
+export const DashboardArt = ({ className = "" }: ArtProps) => (
+  <Art
+    src={toothMirror}
+    // This picture's edges aren't fully faded; the mask finishes the job at banner size.
+    className={`[mask-image:linear-gradient(to_right,transparent,black_12%,black_95%,transparent),linear-gradient(transparent,black_12%,black_82%,transparent)] [mask-composite:intersect] ${className}`}
+    sizes={HERO_SIZES}
+    priority
+  />
+);
 export const SchoolsArt = ({ className }: ArtProps) => (
   <Art src={heroSchools} className={className} sizes={HERO_SIZES} priority />
 );

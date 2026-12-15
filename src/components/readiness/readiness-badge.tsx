@@ -100,7 +100,7 @@ export function HeaderReadiness() {
       href="/preparation"
       aria-label={`Your readiness: ${percent}%, ${readinessStatus(percent)}. Open My Requirements.`}
       title={`Readiness: ${readinessStatus(percent)}`}
-      className="rounded-full"
+      className="rounded-full max-[359px]:hidden"
     >
       <ReadinessRing percent={percent} size={40} label="" />
     </Link>

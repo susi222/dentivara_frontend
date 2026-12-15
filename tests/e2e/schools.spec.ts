@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { afterSubmit, appNav, registerUser, uniqueEmail } from "./helpers";
 
-// Covers testing requirements 5-9: protected school pages, the dashboard list loaded from the
+// Covers testing requirements 5-9: protected school pages, the school list loaded from the
 // database, school details, and the two-school comparison. Requires seeded school data.
 
 type School = {
@@ -19,6 +19,7 @@ type School = {
 async function signUp(page: Page, project: string) {
   await registerUser(page, "Schools Tester", uniqueEmail(project));
   await afterSubmit(page).toHaveURL(/\/dashboard/);
+  await page.goto("/schools");
 }
 
 /** Reads data straight from the API (same session cookie) to check what the UI shows. */
@@ -64,7 +65,7 @@ test("school pages and APIs are protected for signed-out visitors", async ({
   expect(res.status()).toBe(401);
 });
 
-test("dashboard lists every school from the database and filters them", async ({
+test("the Schools page lists every school from the database and filters them", async ({
   page,
 }, testInfo) => {
   await signUp(page, testInfo.project.name);
@@ -210,16 +211,16 @@ test("an expired session sends the user to the login page", async ({
 }, testInfo) => {
   await signUp(page, testInfo.project.name);
   await expect(page.getByTestId("school-card").first()).toBeVisible();
-  // Let the dashboard finish loading (schools, saved schools, the Get started guide). A request
+  // Let the page finish loading (schools, saved schools). A request
   // still in flight when the session ends would already send the user to login (correctly),
   // before this test gets to search.
   await page.waitForLoadState("networkidle");
 
-  // The session ends while the dashboard is open (e.g. it expired).
+  // The session ends while the school list is open (e.g. it expired).
   await context.clearCookies();
   // Searching asks the server, which sees the session has ended. Under load, a background request
   // (e.g. Next.js prefetching a page) can notice first and redirect sooner; either way the user
-  // must end up on the login page, so only try the search while the dashboard is still showing.
+  // must end up on the login page, so only try the search while the list is still showing.
   await page
     .getByRole("searchbox")
     .fill("ucla", { timeout: 5_000 })
@@ -269,7 +270,7 @@ test("a user can open a school's details and return to the list", async ({
 
   // Back to the same filtered list
   await page.getByRole("link", { name: "All schools" }).click();
-  await expect(page).toHaveURL(/\/dashboard\?state=California$/);
+  await expect(page).toHaveURL(/\/schools\?state=California$/);
   await expect(page.getByLabel("State", { exact: true })).toHaveValue(
     "California",
   );
@@ -322,7 +323,7 @@ test("a user can compare two schools and change the selection", async ({
   ]);
 });
 
-test("a user can pick two schools on the dashboard and compare them", async ({
+test("a user can pick two schools from the list and compare them", async ({
   page,
 }, testInfo) => {
   await signUp(page, testInfo.project.name);
@@ -338,7 +339,7 @@ test("a user can pick two schools on the dashboard and compare them", async ({
   await expect(page).toHaveURL(/\/compare$/);
   await expect(page.getByText("Choose two different schools")).toBeVisible();
   await (await appNav(page)).getByRole("link", { name: "Schools" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/schools$/);
 
   // Nothing selected: no compare bar
   await expect(compareToggle(first)).toBeVisible({ timeout: 15_000 });

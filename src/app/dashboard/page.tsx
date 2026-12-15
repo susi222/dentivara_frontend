@@ -1,23 +1,21 @@
-import { BookOpen, GraduationCap, Layers, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Notice } from "@/components/auth/notice";
-import { GetStarted } from "@/components/dashboard/get-started";
-import { SchoolsArt } from "@/components/illustrations/images";
+import { DashboardProvider } from "@/components/dashboard/dashboard-data";
+import { DashboardTiles } from "@/components/dashboard/dashboard-tiles";
+import { DashboardOverview } from "@/components/dashboard/overview";
+import { DashboardArt } from "@/components/illustrations/images";
 import { AppHeader } from "@/components/layout/app-header";
 import { PageHero } from "@/components/layout/page-hero";
-import {
-  SchoolBrowser,
-  SchoolGridSkeleton,
-} from "@/components/schools/school-browser";
-import { SchoolCount } from "@/components/schools/school-count";
-import { StatTiles } from "@/components/ui/stat-tiles";
 import { requireUser } from "@/lib/auth/dal";
 
-export const metadata: Metadata = { title: "Dental Schools Dashboard" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+/** The user's own overview: readiness, deadlines, applications and what to do next. */
 export default function DashboardPage({
   searchParams,
 }: {
@@ -27,57 +25,38 @@ export default function DashboardPage({
     <>
       <AppHeader />
       <main id="main" className="bg-enamel flex-1">
-        <PageHero
-          eyebrow={
-            <Suspense fallback={<span className="invisible">Welcome</span>}>
-              <WelcomeName />
+        <DashboardProvider>
+          <PageHero
+            eyebrow={
+              <Suspense fallback={<span className="invisible">Welcome</span>}>
+                <WelcomeName />
+              </Suspense>
+            }
+            title={
+              // A longer title than other pages have, so it is smaller beside the picture.
+              <span className="block max-sm:text-[1.65rem] sm:max-xl:text-4xl">
+                Your dream of practicing dentistry in the U.S. is within reach
+              </span>
+            }
+            art={<DashboardArt className="w-full" />}
+            tiles={<DashboardTiles />}
+          >
+            <p>Your readiness, deadlines and applications in one place.</p>
+            <Link
+              href="/schools"
+              className="bg-aqua-700 hover:bg-ink-900 mt-4 inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm whitespace-nowrap max-[359px]:px-4 font-semibold text-white"
+            >
+              Explore schools
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </PageHero>
+          <div className="mx-auto w-full max-w-6xl space-y-6 px-5 pt-2 pb-8 sm:px-8">
+            <Suspense>
+              <AccountCreated searchParams={searchParams} />
             </Suspense>
-          }
-          title="Dental Schools Dashboard"
-          art={<SchoolsArt className="w-full" />}
-          tiles={
-            <StatTiles
-              label="DentiVara at a glance"
-              items={[
-                {
-                  icon: GraduationCap,
-                  value: <SchoolCount />,
-                  label: "Schools",
-                },
-                {
-                  icon: BookOpen,
-                  value: 2,
-                  label: "Programs",
-                  note: "DDS and DMD",
-                },
-                {
-                  icon: Layers,
-                  value: 4,
-                  label: "Tools",
-                  note: "Save, compare, apply, prepare",
-                },
-                {
-                  icon: Sparkles,
-                  label: "All-in-one",
-                  note: "Plan · Prepare · Apply",
-                },
-              ]}
-            />
-          }
-        >
-          Explore U.S. DDS and DMD programs, including advanced standing
-          programs for internationally trained dentists. Select a school to see
-          tuition, deadlines and admission requirements.
-        </PageHero>
-        <div className="mx-auto w-full max-w-6xl space-y-6 px-5 pt-2 pb-8 sm:px-8">
-          <Suspense>
-            <AccountCreated searchParams={searchParams} />
-          </Suspense>
-          <GetStarted />
-          <Suspense fallback={<SchoolGridSkeleton />}>
-            <SchoolBrowser />
-          </Suspense>
-        </div>
+            <DashboardOverview />
+          </div>
+        </DashboardProvider>
       </main>
     </>
   );

@@ -27,7 +27,7 @@ export function AppHeader() {
     <>
       <aside
         data-app-sidebar
-        className="bg-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-hidden lg:flex"
+        className="bg-deep fixed inset-y-0 left-0 z-40 hidden w-60 flex-col lg:flex"
       >
         <SidebarDecoration />
         {/* Only on tall screens: on shorter ones it would sit behind the links. */}
@@ -46,7 +46,7 @@ export function AppHeader() {
         </div>
         <div className="relative p-4">
           <Suspense
-            fallback={<span className="block h-14 rounded-full bg-white/10" />}
+            fallback={<span className="block h-14 rounded-2xl bg-white/10" />}
           >
             <UserMenu placement="sidebar" />
           </Suspense>

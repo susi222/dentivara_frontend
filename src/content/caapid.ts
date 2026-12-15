@@ -7,3 +7,6 @@
  * application service run by Liaison. Update here if the address changes.
  */
 export const CAAPID_URL = "https://caapid.liaisoncas.com/";
+
+/** The ADA's page to register for a DENTPIN, or manage one. Checked on 2026-12-14. */
+export const DENTPIN_URL = "https://www.ada.org/dentpin";

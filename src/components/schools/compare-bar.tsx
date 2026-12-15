@@ -8,7 +8,7 @@ import { MAX_COMPARE, type CompareItem } from "./compare-selection";
 const compareButton =
   "inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 text-sm whitespace-nowrap font-semibold transition-colors";
 
-/** Floats at the bottom of the dashboard while schools are selected for comparison. */
+/** Floats at the bottom of the school list while schools are selected for comparison. */
 export function CompareBar({
   items,
   onRemove,

@@ -45,7 +45,7 @@ export function SavedList() {
             Tap the star on any school to keep it here.
           </p>
           <Link
-            href="/dashboard"
+            href="/schools"
             className="bg-aqua-700 hover:bg-ink-900 mt-4 inline-flex min-h-10 items-center rounded-full px-5 text-sm font-semibold text-white"
           >
             Browse schools

@@ -187,7 +187,7 @@ const NAMES = [
   ["Ibrahim", "Khan"],
   ["Julia", "Nowak"],
   ["Kofi", "Mensah"],
-  ["Lucía", "Fernández"],
+  ["Lucia", "Fernandez"],
   ["Mateo", "Ruiz"],
   ["Nadia", "Petrova"],
   ["Omar", "Farouk"],

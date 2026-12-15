@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
-/** A school picked on the dashboard for comparison. */
+/** A school picked on the school list for comparison. */
 export type CompareItem = { slug: string; name: string };
 
 /** The comparison shows exactly two schools. */

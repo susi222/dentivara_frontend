@@ -4,6 +4,7 @@ import {
   Bookmark,
   ClipboardList,
   GraduationCap,
+  LayoutDashboard,
   ListChecks,
   Menu,
   MessageSquareText,
@@ -28,13 +29,20 @@ type AppLink = {
 };
 
 const appLinks: AppLink[] = [
-  // School details belong to the "Schools" section.
   {
     href: "/dashboard",
+    label: "Dashboard",
+    short: "Home",
+    icon: LayoutDashboard,
+    sections: ["/dashboard"],
+  },
+  // School details belong to the "Schools" section.
+  {
+    href: "/schools",
     label: "Schools",
     short: "Schools",
     icon: GraduationCap,
-    sections: ["/dashboard", "/schools"],
+    sections: ["/schools"],
   },
   {
     href: "/saved",
@@ -149,16 +157,16 @@ export function TabBar() {
 }
 
 export function TabBarLinks({ pathname }: { pathname?: string | null }) {
-  // Profile is in the menu and the account menu; the bar keeps the six main sections.
+  // Compare and Profile are in the menu; the bar keeps the six main sections.
   const links = appLinks.filter(
-    (link) => link.href !== "/profile" && !link.adminOnly,
+    (link) => !["/compare", "/profile"].includes(link.href) && !link.adminOnly,
   );
   return (
     <nav
       aria-label="Sections"
       className="border-ink-100 fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-18px_rgb(11_36_32/0.35)] backdrop-blur lg:hidden"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-6 gap-1">
+      <ul className="mx-auto grid max-w-xl grid-cols-[repeat(6,auto)] gap-1 max-[359px]:gap-0">
         {links.map((link) => {
           const current = isCurrent(link, pathname);
           const Icon = link.icon;
@@ -167,7 +175,7 @@ export function TabBarLinks({ pathname }: { pathname?: string | null }) {
               <Link
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] leading-tight font-medium ${
+                className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] leading-tight font-medium max-[359px]:px-0.5 max-[359px]:text-[9px] ${
                   current
                     ? "bg-aqua-50 text-aqua-700 font-semibold"
                     : "text-ink-600 hover:text-ink-900"

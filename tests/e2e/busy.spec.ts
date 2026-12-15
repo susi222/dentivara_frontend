@@ -30,6 +30,7 @@ const isApi = (res: Response, glob: string) =>
 test.beforeEach(async ({ page }, testInfo) => {
   await registerUser(page, "Busy Day", uniqueEmail(testInfo.project.name));
   await afterSubmit(page).toHaveURL(/\/dashboard/);
+  await page.goto("/schools");
   await expect(page.getByTestId("school-card").first()).toBeVisible({
     timeout: 15_000,
   });
@@ -50,7 +51,8 @@ test("busy for a moment: says it is still loading, then the page fills in", asyn
 });
 
 for (const [path, api] of [
-  ["/dashboard", "**/api/schools*"],
+  ["/dashboard", "**/api/applications"],
+  ["/schools", "**/api/schools*"],
   ["/saved", "**/api/saved"],
   ["/applications", "**/api/applications"],
   ["/interview-prep", "**/api/interview-prep"],

@@ -9,15 +9,13 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { CAAPID_URL } from "@/content/caapid";
-import { api } from "@/lib/profile/api";
 import type { Application, Profile, Readiness } from "@/lib/profile/types";
 
 const HIDDEN_KEY = "dentivara:get-started-hidden";
 
 type Progress = {
-  email: string;
   firstName: string;
   percent: number;
   applications: number;
@@ -52,7 +50,7 @@ function steps(p: Progress): Step[] {
         "Open a school, check its requirements and your readiness, then choose Add to Apply & Track.",
       done: p.applications > 0,
       doneText: `${p.applications} ${p.applications === 1 ? "school" : "schools"} in Apply & Track`,
-      action: { label: "Browse schools", href: "#schools-heading" },
+      action: { label: "Browse schools", href: "/schools" },
     },
     {
       title: "Apply on CAAPID",
@@ -86,56 +84,41 @@ function readHidden(email: string): boolean {
  * from the user's own data (profile and applications), with only the current step explained.
  * When everything is done it starts folded to a one-line "All 4 steps done" strip. Hiding it
  * leaves the same one-line reminder with a "Show guide" button, so it can always be brought back.
+ * Rendered only once the dashboard's data has loaded, so browser storage is available.
  */
-export function GetStarted() {
-  const [progress, setProgress] = useState<Progress | null>(null);
-  const [hidden, setHidden] = useState(true);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([
-      api<{ profile: Profile; readiness: Readiness }>("/api/profile", {
-        signal: controller.signal,
-      }),
-      api<{ applications: Application[] }>("/api/applications", {
-        signal: controller.signal,
-      }),
-    ])
-      .then(([{ profile, readiness }, { applications }]) => {
-        const next: Progress = {
-          email: profile.email,
-          firstName: profile.firstName,
-          percent: readiness.percent,
-          applications: applications.length,
-          applied: applications.some((a) => a.application.submitted),
-          tracking: applications.some(
-            ({ application: a }) =>
-              a.invited ||
-              a.interviewPrep ||
-              a.mockInterview ||
-              a.benchPrep ||
-              a.benchMock ||
-              a.interviewAttended ||
-              a.decision !== null,
-          ),
-        };
-        setProgress(next);
-        // Once every step is done the guide starts folded; "Show guide" opens it again.
-        const allDone = steps(next).every((step) => step.done);
-        setHidden(allDone || readHidden(profile.email));
-      })
-      .catch((error: unknown) => {
-        // The guide is optional: if it can't load, the dashboard works without it.
-        if (!controller.signal.aborted) console.error(error);
-      });
-    return () => controller.abort();
-  }, []);
-
-  if (!progress) return null;
+export function GetStarted({
+  profile,
+  readiness,
+  applications,
+}: {
+  profile: Profile;
+  readiness: Readiness;
+  applications: Application[];
+}) {
+  // What the user chose with Hide or Show guide on this visit, if anything.
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const progress: Progress = {
+    firstName: profile.firstName,
+    percent: readiness.percent,
+    applications: applications.length,
+    applied: applications.some((a) => a.application.submitted),
+    tracking: applications.some(
+      ({ application: a }) =>
+        a.invited ||
+        a.interviewPrep ||
+        a.mockInterview ||
+        a.benchPrep ||
+        a.benchMock ||
+        a.interviewAttended ||
+        a.decision !== null,
+    ),
+  };
   const list = steps(progress);
   const doneCount = list.filter((s) => s.done).length;
   // When every step is done the strip stays, all ticked, pointing to My applications.
   const allDone = doneCount === list.length;
+  // Once every step is done the guide starts folded; "Show guide" opens it again.
+  const hidden = choice ?? (allDone || readHidden(profile.email));
   const currentIndex = list.findIndex((s) => !s.done);
   const current: Step = allDone
     ? {
@@ -149,16 +132,16 @@ export function GetStarted() {
     : list[currentIndex];
 
   function hide() {
-    setHidden(true);
+    setChoice(true);
     try {
-      localStorage.setItem(HIDDEN_KEY, progress!.email);
+      localStorage.setItem(HIDDEN_KEY, profile.email);
     } catch {
       // Not remembered without storage; hidden for this visit only.
     }
   }
 
   function show() {
-    setHidden(false);
+    setChoice(false);
     try {
       localStorage.removeItem(HIDDEN_KEY);
     } catch {
@@ -233,7 +216,7 @@ export function GetStarted() {
       </div>
 
       {/* The four steps in one row */}
-      <ol className="relative mt-3 flex items-center gap-1.5 sm:gap-2">
+      <ol className="relative mt-3 flex items-center gap-1.5 xl:gap-2">
         {list.map((step, i) => {
           const isCurrent = i === currentIndex;
           return (
@@ -241,7 +224,8 @@ export function GetStarted() {
               {i > 0 && (
                 <li
                   aria-hidden="true"
-                  className={`h-0.5 min-w-3 flex-1 rounded-full ${
+                  // No room for the lines on very narrow phones (or at high zoom).
+                  className={`h-0.5 min-w-3 flex-1 rounded-full max-[374px]:hidden ${
                     list[i - 1].done ? "bg-aqua-600" : "bg-ink-200"
                   }`}
                 />
@@ -249,8 +233,10 @@ export function GetStarted() {
               <li
                 aria-current={isCurrent ? "step" : undefined}
                 title={step.done ? step.doneText : undefined}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 text-sm whitespace-nowrap ${
-                  isCurrent ? "pr-3" : "pr-1 sm:pr-3"
+                className={`inline-flex items-center gap-2 rounded-full py-1 pl-1 text-sm whitespace-nowrap md:max-xl:text-[13px] ${
+                  isCurrent
+                    ? "pr-3 max-[374px]:leading-tight max-[374px]:whitespace-normal min-[375px]:shrink-0"
+                    : "shrink-0 pr-1 max-[374px]:pr-0 xl:pr-3"
                 } ${
                   isCurrent
                     ? "bg-aqua-700 font-semibold text-white"
@@ -260,7 +246,7 @@ export function GetStarted() {
                 }`}
               >
                 <span
-                  className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${
+                  className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                     step.done
                       ? "bg-aqua-600 text-white"
                       : isCurrent
@@ -278,7 +264,7 @@ export function GetStarted() {
                     i + 1
                   )}
                 </span>
-                <span className={isCurrent ? "" : "sr-only sm:not-sr-only"}>
+                <span className={isCurrent ? "" : "sr-only md:not-sr-only"}>
                   {step.title}
                 </span>
                 <span className="sr-only">

@@ -66,7 +66,7 @@ export function SchoolComparison() {
   const [list, setList] = useState<ListResult | null>(null);
 
   // Next.js keeps this page's state when the user navigates away and back (Activity), so
-  // arriving with different ?a=&b= (e.g. from the dashboard's compare bar) must update the
+  // arriving with different ?a=&b= (e.g. from the school list's compare bar) must update the
   // selection; state set from the URL on first render alone would show the old pair.
   const urlPair = `${urlA}|${urlB}`;
   const [syncedPair, setSyncedPair] = useState(urlPair);

@@ -8,6 +8,7 @@ import {
   ChevronDown,
   CircleAlert,
   CloudCheck,
+  ExternalLink,
   FileText,
   GraduationCap,
   IdCard,
@@ -28,7 +29,7 @@ import { initials } from "@/components/layout/profile-menu";
 import { announceReadiness } from "@/components/readiness/readiness-badge";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { ReadinessSteps } from "@/components/readiness/readiness-steps";
-import { ExternalLinkText } from "@/components/schools/field-value";
+import { CAAPID_URL, DENTPIN_URL } from "@/content/caapid";
 import { api, ApiError, type FieldErrors } from "@/lib/profile/api";
 import {
   DOCUMENT_STATUS_LABELS,
@@ -490,7 +491,7 @@ export function ProfileEditor({
               completed, not your chance of admission. These steps don&apos;t
               depend on a school; open any{" "}
               <Link
-                href="/dashboard"
+                href="/schools"
                 className="text-aqua-700 font-semibold underline underline-offset-2"
               >
                 school
@@ -570,6 +571,8 @@ export function ProfileEditor({
                   <TextInput
                     id="profile-email"
                     name="email"
+                    type="email"
+                    autoComplete="email"
                     label="Email"
                     value={profile.email}
                     readOnly
@@ -638,32 +641,43 @@ export function ProfileEditor({
                 description="Do these first: you need a DENTPIN to book the iNBDE and to start your CAAPID application. We only ask whether you have them, never for the numbers."
               >
                 <div className="divide-ink-100 divide-y">
-                  <Switch
-                    {...field("dentpinObtained")}
-                    label="I have my DENTPIN"
-                    description="Your ID from the American Dental Association. If you have ever registered for a U.S. dental exam, you already have one: don't register again."
-                    checked={checked("dentpinObtained")}
-                    onChange={(v) => set("dentpinObtained", v)}
-                  />
-                  <Switch
-                    {...field("caapidAccountCreated")}
-                    label="I've created my CAAPID account"
-                    description="The ADEA application service most advanced standing programs use. You'll need your DENTPIN to start."
-                    checked={checked("caapidAccountCreated")}
-                    onChange={(v) => set("caapidAccountCreated", v)}
-                  />
+                  <div>
+                    <Switch
+                      {...field("dentpinObtained")}
+                      label="I have my DENTPIN"
+                      description="Your ID from the American Dental Association. If you have ever registered for a U.S. dental exam, you already have one: don't register again."
+                      checked={checked("dentpinObtained")}
+                      onChange={(v) => set("dentpinObtained", v)}
+                    />
+                    <OfficialSiteLink
+                      href={DENTPIN_URL}
+                      done={checked("dentpinObtained")}
+                      label={
+                        checked("dentpinObtained")
+                          ? "Manage my DENTPIN"
+                          : "Create my DENTPIN"
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Switch
+                      {...field("caapidAccountCreated")}
+                      label="I've created my CAAPID account"
+                      description="The ADEA application service most advanced standing programs use. You'll need your DENTPIN to start."
+                      checked={checked("caapidAccountCreated")}
+                      onChange={(v) => set("caapidAccountCreated", v)}
+                    />
+                    <OfficialSiteLink
+                      href={CAAPID_URL}
+                      done={checked("caapidAccountCreated")}
+                      label={
+                        checked("caapidAccountCreated")
+                          ? "Open CAAPID"
+                          : "Create my CAAPID account"
+                      }
+                    />
+                  </div>
                 </div>
-                <p className="border-ink-100 text-ink-600 mt-2 flex flex-wrap gap-x-5 gap-y-1 border-t pt-4 text-sm">
-                  <span>Official sites:</span>
-                  <ExternalLinkText
-                    href="https://www.ada.org/dentpin"
-                    label="Get your DENTPIN (ADA)"
-                  />
-                  <ExternalLinkText
-                    href="https://www.adea.org/CAAPIDapp"
-                    label="Open ADEA CAAPID"
-                  />
-                </p>
               </Section>
 
               <Section
@@ -1278,6 +1292,37 @@ function Switch({
         />
       </span>
     </label>
+  );
+}
+
+/**
+ * Under a switch: the official site where the user creates the account. A button until they say
+ * they have it, then a plain link to go back to it.
+ */
+function OfficialSiteLink({
+  href,
+  label,
+  done,
+}: {
+  href: string;
+  label: string;
+  done: boolean;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`text-aqua-700 mb-4 inline-flex items-center gap-1.5 text-sm font-semibold ${
+        done
+          ? "underline underline-offset-4"
+          : "border-aqua-600 hover:bg-aqua-50 min-h-10 rounded-full border bg-white px-4 transition-colors"
+      }`}
+    >
+      {label}
+      <ExternalLink aria-hidden="true" className="size-4" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
   );
 }
 
