@@ -77,7 +77,7 @@ export function AdminUserDetailView({
     <div className="space-y-6">
       <Link
         href="/admin"
-        className="text-aqua-700 hover:text-ink-900 inline-flex items-center gap-1.5 text-sm font-semibold"
+        className="text-aqua-700 hover:text-ink-900 inline-flex min-h-6 items-center gap-1.5 text-sm font-semibold"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         All users
@@ -341,7 +341,11 @@ function Detail({
           />
         </Card>
 
-        <Card icon={ClipboardList} title="My Requirements readiness">
+        <Card
+          icon={ClipboardList}
+          title="My Requirements readiness"
+          fields={false}
+        >
           <ul className="space-y-2.5">
             {user.readiness.steps.map((step) => (
               <li
@@ -416,10 +420,13 @@ function Card({
   icon: Icon,
   title,
   children,
+  fields = true,
 }: {
   icon: LucideIcon;
   title: string;
   children: ReactNode;
+  /** Children are Field and YesNo rows (a list of terms); false for anything else. */
+  fields?: boolean;
 }) {
   return (
     <section className="border-ink-100 rounded-3xl border bg-white p-5 shadow-[0_14px_34px_-22px_rgb(11_53_80/0.45)] sm:p-6">
@@ -431,7 +438,11 @@ function Card({
           {title}
         </span>
       </h2>
-      <dl className="mt-4 space-y-3">{children}</dl>
+      {fields ? (
+        <dl className="mt-4 space-y-3">{children}</dl>
+      ) : (
+        <div className="mt-4">{children}</div>
+      )}
     </section>
   );
 }

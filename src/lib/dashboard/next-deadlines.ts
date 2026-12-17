@@ -2,68 +2,42 @@ import type { Application } from "@/lib/profile/types";
 import { deadline, type Deadline } from "@/lib/schools/deadline";
 import type { SchoolSummary } from "@/lib/schools/types";
 
+/** What the user has done with a school, shown as a tag on its deadline. */
+export type SchoolTag = "Applied" | "Saved" | "In Apply & Track" | null;
+
 export type DeadlineRow = {
   school: SchoolSummary;
   deadline: Deadline;
-  /** Marked as applied in Apply & Track (or the school has decided). */
+  tag: SchoolTag;
+  /** On the user's Saved list (whether or not applied to). */
+  saved: boolean;
+  /** Marked as applied in Apply & Track, or decided. */
   applied: boolean;
-  /** In Apply & Track. */
-  tracked: boolean;
+  /** Days since a passed deadline (0 otherwise). */
+  daysAgo: number;
 };
 
-export type DeadlineGroups = {
-  /** Schools the user has applied to. */
-  applied: DeadlineRow[];
-  /** Saved schools not applied to yet. */
-  saved: DeadlineRow[];
-  /**
-   * Schools not saved and not applied to: those in Apply & Track first (whatever their date),
-   * then every other school with an upcoming deadline.
-   */
-  notSaved: DeadlineRow[];
-  /** Every school, saved or not, counted once. */
-  overall: {
-    /** Applied to. */
-    completed: number;
-    /** Not applied yet, deadline still ahead. */
-    inProgress: number;
-    /** Not applied, deadline passed. */
-    closed: number;
-    /** Not applied, no date published. */
-    noDate: number;
-  };
+export type DeadlineData = {
+  /** Every school once, including those without a published date. */
+  rows: DeadlineRow[];
 };
 
-function time(d: Deadline): number {
-  return d.status === "none" ? Infinity : d.date.getTime();
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Upcoming deadlines first (soonest first), then passed ones (latest first), then no date. */
-function rank(d: Deadline): number {
-  return d.status === "upcoming" ? 0 : d.status === "passed" ? 1 : 2;
-}
-
-function sorted(rows: DeadlineRow[]): DeadlineRow[] {
-  return rows.sort(
-    (a, b) =>
-      rank(a.deadline) - rank(b.deadline) ||
-      (a.deadline.status === "passed"
-        ? time(b.deadline) - time(a.deadline)
-        : time(a.deadline) - time(b.deadline)) ||
-      a.school.name.localeCompare(b.school.name),
-  );
-}
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
 /**
- * The deadlines in the three boxes on the dashboard, each school in exactly one of them:
- * applied to, saved (not applied yet), and not saved.
+ * Every school's deadline for the dashboard, each school once, tagged with what the user has
+ * done with it: applied to (marked so in Apply & Track, or decided), saved, or only in Apply &
+ * Track. Schools without a published date are included, with a deadline of status "none".
  */
-export function deadlineGroups(
+export function deadlineData(
   applications: Application[],
   saved: SchoolSummary[],
   all: SchoolSummary[],
   today: Date = new Date(),
-): DeadlineGroups {
+): DeadlineData {
   const tracking = new Map(
     applications.map(({ school, application }) => [
       school.slug,
@@ -71,16 +45,10 @@ export function deadlineGroups(
     ]),
   );
   const savedSlugs = new Set(saved.map((s) => s.slug));
-  const groups: Omit<DeadlineGroups, "overall"> = {
-    applied: [],
-    saved: [],
-    notSaved: [],
-  };
-  const overall = { completed: 0, inProgress: 0, closed: 0, noDate: 0 };
+  const rows: DeadlineRow[] = [];
   const seen = new Set<string>();
 
-  // Every school the user knows about: tracked and saved ones first, in case the full list
-  // of schools couldn't be loaded.
+  // Tracked and saved schools first, in case the full list of schools couldn't be loaded.
   for (const school of [
     ...applications.map((a) => a.school),
     ...saved,
@@ -88,34 +56,100 @@ export function deadlineGroups(
   ]) {
     if (seen.has(school.slug)) continue;
     seen.add(school.slug);
-    const row: DeadlineRow = {
+    const d = deadline(school.deadlineDate, today);
+    const applied = tracking.get(school.slug);
+    rows.push({
       school,
-      deadline: deadline(school.deadlineDate, today),
-      applied: tracking.get(school.slug) === true,
-      tracked: tracking.has(school.slug),
-    };
-    if (row.applied) overall.completed += 1;
-    else if (row.deadline.status === "upcoming") overall.inProgress += 1;
-    else if (row.deadline.status === "passed") overall.closed += 1;
-    else overall.noDate += 1;
-
-    if (row.applied) groups.applied.push(row);
-    else if (savedSlugs.has(school.slug)) groups.saved.push(row);
-    else if (row.tracked || row.deadline.status === "upcoming") {
-      groups.notSaved.push(row);
-    }
+      deadline: d,
+      tag: applied
+        ? "Applied"
+        : savedSlugs.has(school.slug)
+          ? "Saved"
+          : applied === false
+            ? "In Apply & Track"
+            : null,
+      saved: savedSlugs.has(school.slug),
+      applied: applied === true,
+      daysAgo:
+        d.status === "passed"
+          ? Math.round((startOfDay(today) - d.date.getTime()) / DAY_MS)
+          : 0,
+    });
   }
+  return { rows };
+}
 
-  return {
-    applied: sorted(groups.applied),
-    saved: sorted(groups.saved),
-    // Schools in Apply & Track first, so they aren't lost among the rest.
-    notSaved: [
-      ...sorted(groups.notSaved.filter((r) => r.tracked)),
-      ...sorted(groups.notSaved.filter((r) => !r.tracked)),
-    ],
-    overall,
-  };
+/** The tabs on the dashboard. */
+export const WINDOWS = {
+  week: { label: "1 week", short: "1 week", days: 7 },
+  month: { label: "1 month", short: "1 month", days: 30 },
+  quarter: { label: "3 months", short: "3 months", days: 90 },
+  upcoming: { label: "All upcoming", short: "All", days: Infinity },
+  passed: { label: "Passed", short: "Passed", days: null },
+} as const;
+export type DeadlineWindow = keyof typeof WINDOWS;
+
+/**
+ * The rows whose deadline falls in the tab: upcoming ones within its number of days (soonest
+ * first), or for "passed" the ones whose date has gone (most recent first).
+ */
+export function inWindow(
+  rows: DeadlineRow[],
+  window: DeadlineWindow,
+): DeadlineRow[] {
+  const { days } = WINDOWS[window];
+  const byName = (a: DeadlineRow, b: DeadlineRow) =>
+    a.school.name.localeCompare(b.school.name);
+  if (days === null) {
+    return rows
+      .filter((r) => r.deadline.status === "passed")
+      .sort((a, b) => a.daysAgo - b.daysAgo || byName(a, b));
+  }
+  return rows
+    .filter(
+      (r) => r.deadline.status === "upcoming" && r.deadline.daysLeft <= days,
+    )
+    .sort((a, b) => daysLeft(a) - daysLeft(b) || byName(a, b));
+}
+
+const daysLeft = (r: DeadlineRow) =>
+  r.deadline.status === "upcoming" ? r.deadline.daysLeft : 0;
+
+/** Which schools the deadlines list shows: all of them, or the user's saved or applied ones. */
+export type SchoolScope = "all" | "saved" | "applied";
+
+/**
+ * All of the user's saved or applied schools with their deadlines: upcoming ones soonest
+ * first, then passed ones most recent first, then those without a date.
+ */
+export function mySchools(
+  rows: DeadlineRow[],
+  scope: Exclude<SchoolScope, "all">,
+): DeadlineRow[] {
+  const mine = rows.filter((r) => (scope === "saved" ? r.saved : r.applied));
+  return [
+    ...inWindow(mine, "upcoming"),
+    ...inWindow(mine, "passed"),
+    ...mine
+      .filter((r) => r.deadline.status === "none")
+      .sort((a, b) => a.school.name.localeCompare(b.school.name)),
+  ];
+}
+
+/** Days ahead the dashboard warns about the user's own schools. */
+export const ALERT_DAYS = 14;
+
+/**
+ * The user's own schools (saved or in Apply & Track) not marked as applied whose deadline is
+ * within {@link ALERT_DAYS} days, soonest first: what the dashboard's alert warns about.
+ */
+export function urgentDeadlines(rows: DeadlineRow[]): DeadlineRow[] {
+  return inWindow(rows, "upcoming").filter(
+    (r) =>
+      (r.tag === "Saved" || r.tag === "In Apply & Track") &&
+      r.deadline.status === "upcoming" &&
+      r.deadline.daysLeft <= ALERT_DAYS,
+  );
 }
 
 /** "Today", "Tomorrow" or "46 days left". */

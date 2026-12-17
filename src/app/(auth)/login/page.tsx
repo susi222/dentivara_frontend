@@ -37,7 +37,7 @@ export default function LoginPage({
         }
       />
       <details className="group text-ink-600 text-sm">
-        <summary className="text-ink-700 hover:text-aqua-700 flex cursor-pointer list-none items-center justify-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
+        <summary className="text-ink-700 hover:text-aqua-700 flex min-h-6 cursor-pointer list-none items-center justify-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
           Forgot which email you used?
           <ChevronDown
             aria-hidden="true"

@@ -5,6 +5,8 @@ export function ReadinessRing({
   label = "ready",
   tone = "light",
   headingFont = false,
+  colors = ["#38bdf8", "#0369a1"],
+  track,
 }: {
   percent: number;
   size?: number;
@@ -14,6 +16,10 @@ export function ReadinessRing({
   tone?: "light" | "dark";
   /** The number in the dashboard's bold heading font instead of the serif. */
   headingFont?: boolean;
+  /** Start and end colours of the filled arc. */
+  colors?: [string, string];
+  /** Colour of the unfilled ring; the tone's default when left out. */
+  track?: string;
 }) {
   // Small rings get a thinner stroke so "100%" still fits inside.
   const stroke =
@@ -23,7 +29,7 @@ export function ReadinessRing({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const value = Math.min(Math.max(percent, 0), 100);
-  const gradientId = `ring-${size}-${tone}`;
+  const gradientId = `ring-${size}-${tone}-${colors.join("").replace(/#/g, "")}`;
   return (
     <div
       role="img"
@@ -39,8 +45,8 @@ export function ReadinessRing({
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#0369a1" />
+            <stop offset="0%" stopColor={colors[0]} />
+            <stop offset="100%" stopColor={colors[1]} />
           </linearGradient>
         </defs>
         <circle
@@ -49,7 +55,14 @@ export function ReadinessRing({
           r={r}
           fill="none"
           strokeWidth={stroke}
-          className={tone === "dark" ? "stroke-white/15" : "stroke-aqua-50"}
+          stroke={track}
+          className={
+            track
+              ? undefined
+              : tone === "dark"
+                ? "stroke-white/15"
+                : "stroke-aqua-50"
+          }
         />
         <circle
           cx={size / 2}
@@ -74,7 +87,8 @@ export function ReadinessRing({
               ? "font-heading font-extrabold"
               : "font-display font-medium"
           } ${tone === "dark" ? "text-white" : "text-ink-950"}`}
-          style={{ fontSize: size * 0.27 }}
+          // "100%" has one more digit, so it's set a little smaller to fit inside the ring.
+          style={{ fontSize: size * (value === 100 ? 0.22 : 0.27) }}
         >
           {value}%
         </span>

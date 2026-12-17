@@ -55,8 +55,21 @@ test("interview readiness is a checklist of question types", async ({
   await expect(bench.getByRole("img", { name: "0% ready" })).toBeVisible();
   const tasks = bench.getByRole("group", { name: "Bench test tasks" });
   await expect(tasks.getByRole("checkbox")).toHaveCount(6);
+  // Both ticks reach the server (each is saved as it's made).
+  let saved = 0;
+  const saves = new Promise<void>((done) =>
+    page.on("response", (r) => {
+      if (
+        r.request().method() === "PUT" &&
+        r.url().includes("/api/interview-prep/") &&
+        ++saved === 2
+      )
+        done();
+    }),
+  );
   await tasks.getByLabel("Posterior crown preparation").check();
   await tasks.getByLabel("Rubber dam isolation").check();
+  await saves;
   await afterSubmit(
     bench.getByRole("img", { name: "33% ready" }),
   ).toBeVisible();

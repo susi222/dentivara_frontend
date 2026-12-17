@@ -60,6 +60,8 @@ const nextConfig: NextConfig = {
       })),
       // The separate admin login is gone: admins sign in on the normal login page.
       { source: "/admin/login", destination: "/login", permanent: false },
+      // There's no page for the bare user-list address: the list is the admin home page.
+      { source: "/admin/users", destination: "/admin", permanent: false },
       // Password resets use an emailed code now, entered on /forgot-password.
       {
         source: "/reset-password",

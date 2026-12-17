@@ -573,15 +573,18 @@ function SourceRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex gap-2.5">
-      <Icon
-        aria-hidden="true"
-        className="text-aqua-600 mt-0.5 size-4 shrink-0"
-      />
-      <div className="min-w-0">
-        <dt className="text-ink-900 font-bold">{label}</dt>
-        <dd className="text-ink-700 mt-0.5 leading-relaxed">{children}</dd>
-      </div>
+    // dt and dd sit straight in the div, as a list of terms needs; the icon is in the dt.
+    <div className="min-w-0">
+      <dt className="text-ink-900 relative pl-[26px] font-bold">
+        <Icon
+          aria-hidden="true"
+          className="text-aqua-600 absolute top-0.5 left-0 size-4"
+        />
+        {label}
+      </dt>
+      <dd className="text-ink-700 mt-0.5 pl-[26px] leading-relaxed">
+        {children}
+      </dd>
     </div>
   );
 }

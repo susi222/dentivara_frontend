@@ -10,8 +10,8 @@ import {
 } from "react";
 import { useSavedSchools } from "@/components/schools/saved-schools";
 import {
-  deadlineGroups,
-  type DeadlineGroups,
+  deadlineData,
+  type DeadlineData,
 } from "@/lib/dashboard/next-deadlines";
 import { api } from "@/lib/profile/api";
 import type { Application, Profile, Readiness } from "@/lib/profile/types";
@@ -22,7 +22,7 @@ export type DashboardData = {
   readiness: Readiness;
   applications: Application[];
   saved: SchoolSummary[];
-  deadlines: DeadlineGroups;
+  deadlines: DeadlineData;
 };
 
 type State =
@@ -87,7 +87,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       data: {
         ...rest,
         saved: saved.schools,
-        deadlines: deadlineGroups(loaded.applications, saved.schools, schools),
+        deadlines: deadlineData(loaded.applications, saved.schools, schools),
       },
     };
   }, [failed, loaded, saved.status, saved.schools]);

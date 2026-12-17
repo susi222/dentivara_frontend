@@ -152,15 +152,16 @@ function Avatar({
   light?: boolean;
 }) {
   return (
+    // The initials are drawn by CSS, not text: the button's name is the person's name, and
+    // checks that compare it with the visible text then see no stray letters.
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold ${
+      data-initials={initials(name)}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold before:content-[attr(data-initials)] ${
         light
           ? "text-ink-950 from-[#e4f2fb] to-[#a9d0e8]"
           : "from-aqua-500 to-aqua-700 text-white"
       } ${light ? "size-9 text-[13px]" : "size-10 text-sm"}`}
-    >
-      {initials(name)}
-    </span>
+    />
   );
 }

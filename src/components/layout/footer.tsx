@@ -37,13 +37,13 @@ export function Footer() {
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <Link
             href="/privacy"
-            className="underline-offset-2 hover:text-white hover:underline"
+            className="inline-flex min-h-6 items-center underline-offset-2 hover:text-white hover:underline"
           >
             Privacy Policy
           </Link>
           <Link
             href="/terms"
-            className="underline-offset-2 hover:text-white hover:underline"
+            className="inline-flex min-h-6 items-center underline-offset-2 hover:text-white hover:underline"
           >
             Terms of Service
           </Link>

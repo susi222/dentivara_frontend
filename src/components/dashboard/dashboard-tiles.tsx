@@ -1,131 +1,120 @@
 "use client";
 
-import {
-  Bookmark,
-  CircleCheckBig,
-  ClipboardList,
-  ListChecks,
-  MessageSquareText,
-  Target,
-} from "lucide-react";
+import Link from "next/link";
 import { useInterviewReadiness } from "@/components/interview-prep/use-interview-readiness";
-import { StatTiles } from "@/components/ui/stat-tiles";
+import { readinessStatus } from "@/components/readiness/readiness-badge";
+import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { useDashboard } from "./dashboard-data";
 
-/** Keeps the second line's height while the numbers load. */
-const BLANK = " ";
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** How far along interview or bench test practice is. */
+function practiceStatus(percent: number): string {
+  if (percent <= 0) return "Not started";
+  if (percent < 100) return "In progress";
+  return "Complete";
+}
 
 /**
- * The dashboard's numbers: the three scores, then the user's schools (saved, in Apply &
- * Track, applied to). A dash while they load.
+ * The dashboard's three scores as large rings side by side, no boxes: readiness, interview and
+ * bench test, each in its own colour with a soft glow, and a word for how far along it is. Each
+ * opens the page where it can be improved.
  */
 export function DashboardTiles() {
   const state = useDashboard();
-  const data = state.status === "ready" ? state.data : null;
+  const readiness = state.status === "ready" ? state.data.readiness : null;
   const interview = useInterviewReadiness().readiness;
+  const done = readiness?.steps.filter((s) => s.state === "done").length ?? 0;
 
-  const steps = data?.readiness.steps ?? [];
-  const stepsDone = steps.filter((s) => s.state === "done").length;
-
-  const schools = data?.applications ?? [];
-  const application =
-    schools.length > 0
-      ? Math.round(
-          schools.reduce((sum, a) => sum + a.readiness.percent, 0) /
-            schools.length,
-        )
-      : null;
-  const applied = schools.filter(
-    (a) => a.application.submitted || a.application.decision !== null,
-  ).length;
-
-  /** The interview questions and bench test scores side by side, each with its name. */
-  const interviewScores = (
-    <span className="flex flex-wrap gap-x-5 gap-y-1">
-      {[
-        { name: "Interview", percent: interview?.percent },
-        { name: "Bench test", percent: interview?.bench.percent },
-      ].map((s) => (
-        <span key={s.name}>
-          {s.percent === undefined ? "–" : `${s.percent}%`}
-          <span className="block font-sans text-[13px] font-semibold sm:text-[15px]">
-            {s.name}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-
-  const count = (n: number | undefined) => (data ? n : "–");
+  const scores = [
+    {
+      name: "Readiness",
+      percent: readiness?.percent ?? 0,
+      note: readiness
+        ? `${done} of ${readiness.steps.length} requirements done`
+        : " ",
+      href: "/preparation",
+      colors: ["#38bdf8", "#0369a1"] as [string, string],
+      glow: "bg-sky-300/60",
+      track: "#e0f2fe",
+      accent: "text-sky-700",
+    },
+    {
+      name: "Interview",
+      percent: interview?.percent ?? 0,
+      note: "",
+      href: "/interview-prep",
+      colors: ["#a78bfa", "#6d28d9"] as [string, string],
+      glow: "bg-violet-300/60",
+      track: "#ede9fe",
+      accent: "text-violet-700",
+    },
+    {
+      name: "Bench test",
+      percent: interview?.bench.percent ?? 0,
+      note: "",
+      href: "/interview-prep",
+      colors: ["#fbbf24", "#d97706"] as [string, string],
+      glow: "bg-amber-300/60",
+      track: "#fef3c7",
+      accent: "text-amber-700",
+    },
+  ];
 
   return (
-    <div className="space-y-2.5 sm:space-y-3">
-      <StatTiles
-        label="Your scores"
-        headingFont
-        featured
-        items={[
-          {
-            icon: ListChecks,
-            value: data ? `${data.readiness.percent}%` : "–",
-            label: "Requirements score",
-            note: data ? `${stepsDone} of ${steps.length} done` : BLANK,
-            href: "/preparation",
-          },
-          {
-            icon: Target,
-            value: application === null ? "–" : `${application}%`,
-            label: "Application readiness",
-            note: !data
-              ? BLANK
-              : schools.length === 0
-                ? "Add a school to Apply & Track"
-                : `Across ${plural(schools.length, "school")}`,
-            tone: "green",
-            href: "/applications",
-          },
-          {
-            icon: MessageSquareText,
-            value: interviewScores,
-            label: <span className="sr-only">Interview prep scores</span>,
-            tone: "blue",
-            href: "/interview-prep",
-          },
-        ]}
-      />
-      <StatTiles
-        label="Your schools"
-        headingFont
-        columns={3}
-        items={[
-          {
-            icon: Bookmark,
-            value: count(data?.saved.length),
-            label: "Saved schools",
-            note: "Open Saved",
-            tone: "blue",
-            href: "/saved",
-          },
-          {
-            icon: ClipboardList,
-            value: count(schools.length),
-            label: "In Apply & Track",
-            note: "Schools you're applying to",
-            tone: "amber",
-            href: "/applications",
-          },
-          {
-            icon: CircleCheckBig,
-            value: count(applied),
-            label: "Applied",
-            note: "Marked as applied",
-            tone: "green",
-            href: "/applications",
-          },
-        ]}
-      />
-    </div>
+    <ul
+      aria-label="Your scores"
+      className="grid grid-cols-3 gap-2 py-2 sm:gap-6"
+    >
+      {scores.map((s) => (
+        <li key={s.name}>
+          <Link
+            href={s.href}
+            className="group flex flex-col items-center rounded-3xl px-1 py-2 text-center"
+          >
+            <span className="relative grid place-items-center">
+              {/* A soft glow in the score's colour behind the ring. */}
+              <span
+                aria-hidden="true"
+                className={`absolute inset-2 rounded-full blur-2xl transition-opacity group-hover:opacity-100 sm:opacity-80 ${s.glow}`}
+              />
+              <span className="relative rounded-full bg-white/80 p-1.5 shadow-[0_14px_30px_-18px_rgb(11_53_80/0.7)] transition-transform duration-300 group-hover:scale-105">
+                <span className="sm:hidden">
+                  <ReadinessRing
+                    percent={s.percent}
+                    size={84}
+                    label=""
+                    headingFont
+                    colors={s.colors}
+                    track={s.track}
+                  />
+                </span>
+                <span className="max-sm:hidden">
+                  <ReadinessRing
+                    percent={s.percent}
+                    size={112}
+                    label=""
+                    headingFont
+                    colors={s.colors}
+                    track={s.track}
+                  />
+                </span>
+              </span>
+            </span>
+            <span className="text-ink-950 group-hover:text-aqua-700 mt-3 font-semibold transition-colors sm:text-lg">
+              {s.name}
+            </span>
+            <span className={`text-xs font-semibold sm:text-sm ${s.accent}`}>
+              {s.name === "Readiness"
+                ? readinessStatus(s.percent)
+                : practiceStatus(s.percent)}
+            </span>
+            {s.note && (
+              <span className="text-ink-600 mt-0.5 hidden text-sm sm:block">
+                {s.note}
+              </span>
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

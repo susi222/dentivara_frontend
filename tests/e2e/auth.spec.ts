@@ -56,7 +56,11 @@ test("register, log out, log in again and log out", async ({
   const account = page.getByRole("button", {
     name: "Account menu for Eve Tester",
   });
-  await expect(account).toHaveText(/ET/);
+  // Their initials, drawn in the round badge.
+  await expect(account.locator("[data-initials]")).toHaveAttribute(
+    "data-initials",
+    "ET",
+  );
   await expect(page.getByRole("menu")).toHaveCount(0);
   await account.click();
   await expect(account).toHaveAttribute("aria-expanded", "true");

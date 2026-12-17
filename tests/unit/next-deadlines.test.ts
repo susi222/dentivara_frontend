@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { daysLeftText, deadlineGroups } from "@/lib/dashboard/next-deadlines";
+import {
+  daysLeftText,
+  deadlineData,
+  inWindow,
+  mySchools,
+  urgentDeadlines,
+} from "@/lib/dashboard/next-deadlines";
 import type { Application } from "@/lib/profile/types";
 import type { SchoolSummary } from "@/lib/schools/types";
 
@@ -20,57 +26,112 @@ const application = (
 const slugs = (rows: { school: SchoolSummary }[]) =>
   rows.map((r) => r.school.slug);
 
-const jan = school("jan", "2027-01-10");
-const feb = school("feb", "2027-02-10");
-const mar = school("mar", "--03-10");
-const apr = school("apr", "2027-04-10");
+const soon = school("soon", "2026-12-18"); // 4 days
+const jan = school("jan", "2027-01-10"); // 27 days
+const feb = school("feb", "2027-02-10"); // 58 days
+const mar = school("mar", "--03-10"); // yearly, 86 days
 const may = school("may", "2027-05-10");
 const past = school("past", "2026-12-13");
 const older = school("older", "2026-10-01");
 const none = school("none", "");
-const all = [may, past, apr, none, jan, mar, feb, older];
+const all = [may, past, none, jan, mar, feb, older, soon];
 
-describe("deadlineGroups", () => {
-  it("shows a new user the upcoming deadlines of every school, soonest first", () => {
-    const groups = deadlineGroups([], [], all, today);
-    expect(groups.applied).toEqual([]);
-    expect(groups.saved).toEqual([]);
-    expect(slugs(groups.notSaved)).toEqual(["jan", "feb", "mar", "apr", "may"]);
-    expect(groups.overall).toEqual({
-      completed: 0,
-      inProgress: 5,
-      closed: 2,
-      noDate: 1,
-    });
-  });
-
-  it("puts each school in one box: applied, saved, or not saved", () => {
-    const groups = deadlineGroups(
+describe("deadlineData", () => {
+  it("lists each school once, tagged with what the user did", () => {
+    const { rows } = deadlineData(
       [
         application(jan, { submitted: true }), // applied and saved: Applied
         application(older, { decision: "rejected" }), // decided: Applied
-        application(feb), // tracked, not saved: Not saved, even when...
-        application(past), // ...its date has passed
-        application(apr), // tracked and saved: Saved
+        application(feb), // tracked only
       ],
-      [jan, apr, may, none, older],
+      [jan, may, none],
       all,
       today,
     );
-    expect(slugs(groups.applied)).toEqual(["jan", "older"]);
-    expect(groups.applied.every((r) => r.applied)).toBe(true);
-    // Upcoming soonest first, then no date.
-    expect(slugs(groups.saved)).toEqual(["apr", "may", "none"]);
-    expect(groups.saved[0].tracked).toBe(true);
-    // Apply & Track schools first, then the other upcoming ones.
-    expect(slugs(groups.notSaved)).toEqual(["feb", "past", "mar"]);
-    // Every school counted once: jan and older applied; past closed; none has no date.
-    expect(groups.overall).toEqual({
-      completed: 2,
-      inProgress: 4,
-      closed: 1,
-      noDate: 1,
-    });
+    expect(slugs(rows).sort()).toEqual(
+      ["feb", "jan", "mar", "may", "none", "older", "past", "soon"].sort(),
+    );
+    const tag = (slug: string) => rows.find((r) => r.school.slug === slug)?.tag;
+    expect(tag("jan")).toBe("Applied");
+    expect(tag("older")).toBe("Applied");
+    expect(tag("may")).toBe("Saved");
+    expect(tag("feb")).toBe("In Apply & Track");
+    expect(tag("soon")).toBeNull();
+    expect(rows.find((r) => r.school.slug === "past")?.daysAgo).toBe(1);
+  });
+});
+
+describe("inWindow", () => {
+  const { rows } = deadlineData([], [], all, today);
+
+  it("lists the deadlines this week, this month or in 3 months, soonest first", () => {
+    expect(slugs(inWindow(rows, "week"))).toEqual(["soon"]);
+    expect(slugs(inWindow(rows, "month"))).toEqual(["soon", "jan"]);
+    expect(slugs(inWindow(rows, "quarter"))).toEqual([
+      "soon",
+      "jan",
+      "feb",
+      "mar",
+    ]);
+  });
+
+  it("lists all upcoming deadlines", () => {
+    expect(slugs(inWindow(rows, "upcoming"))).toEqual([
+      "soon",
+      "jan",
+      "feb",
+      "mar",
+      "may",
+    ]);
+  });
+
+  it("lists passed deadlines, most recent first", () => {
+    expect(slugs(inWindow(rows, "passed"))).toEqual(["past", "older"]);
+  });
+});
+
+describe("mySchools", () => {
+  const { rows } = deadlineData(
+    [
+      application(jan, { submitted: true }), // saved and applied
+      application(older, { submitted: true }),
+      application(feb), // tracked, not applied
+    ],
+    [jan, may, none, past],
+    all,
+    today,
+  );
+
+  it("lists every saved school: upcoming, then passed, then no date", () => {
+    expect(slugs(mySchools(rows, "saved"))).toEqual([
+      "jan",
+      "may",
+      "past",
+      "none",
+    ]);
+  });
+
+  it("lists every applied school, even when its deadline has passed", () => {
+    expect(slugs(mySchools(rows, "applied"))).toEqual(["jan", "older"]);
+  });
+});
+
+describe("urgentDeadlines", () => {
+  it("warns about the user's own schools closing within 2 weeks, not applied to yet", () => {
+    const close = school("close", "2026-12-20"); // 6 days
+    const { rows } = deadlineData(
+      [application(soon), application(close, { submitted: true })],
+      [jan, feb, school("tomorrow", "2026-12-15")],
+      [...all, close],
+      today,
+    );
+    // soon: tracked, 4 days. tomorrow: saved, 1 day. close: applied. jan: saved, 27 days.
+    expect(slugs(urgentDeadlines(rows))).toEqual(["tomorrow", "soon"]);
+  });
+
+  it("is empty when the user has no schools closing soon", () => {
+    const { rows } = deadlineData([], [], all, today);
+    expect(urgentDeadlines(rows)).toEqual([]);
   });
 });
 

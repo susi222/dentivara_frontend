@@ -167,17 +167,20 @@ function Fact({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 gap-2.5 sm:px-5 sm:first:pl-0">
-      <Icon
-        aria-hidden="true"
-        className="text-aqua-600 mt-0.5 size-[18px] shrink-0"
-      />
-      <div className="min-w-0">
-        <dt className="text-ink-600 text-xs font-medium">{label}</dt>
-        <dd className="text-ink-950 mt-0.5 text-[15px] font-semibold">
-          {children}
-        </dd>
-      </div>
+    // dt and dd sit straight in the div (as a list of terms needs); the icon is in the dt,
+    // placed in the left gutter. Clicks pass through the dt (positioned, so it would otherwise
+    // cover the card's link) to open the school.
+    <div className="min-w-0 sm:px-5 sm:first:pl-0">
+      <dt className="text-ink-600 pointer-events-none relative pl-7 text-xs font-medium">
+        <Icon
+          aria-hidden="true"
+          className="text-aqua-600 absolute top-0.5 left-0 size-[18px]"
+        />
+        {label}
+      </dt>
+      <dd className="text-ink-950 mt-0.5 pl-7 text-[15px] font-semibold">
+        {children}
+      </dd>
     </div>
   );
 }

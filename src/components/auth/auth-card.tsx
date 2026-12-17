@@ -38,7 +38,7 @@ export function AuthCard({
           {switchTo.prompt}{" "}
           <Link
             href={switchTo.href}
-            className="group text-aqua-700 hover:text-ink-900 inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
+            className="group text-aqua-700 hover:text-ink-900 inline-flex min-h-6 items-center gap-1 font-semibold underline-offset-4 hover:underline"
           >
             {switchTo.label}
             <ArrowRight

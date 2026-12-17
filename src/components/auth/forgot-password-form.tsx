@@ -164,7 +164,7 @@ export function ForgotPasswordForm() {
           Remembered it?{" "}
           <Link
             href="/login"
-            className="group text-aqua-700 hover:text-ink-900 inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
+            className="group text-aqua-700 hover:text-ink-900 inline-flex min-h-6 items-center gap-1 font-semibold underline-offset-4 hover:underline"
           >
             Back to log in
             <ArrowRight

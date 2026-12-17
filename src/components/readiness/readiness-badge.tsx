@@ -69,9 +69,10 @@ export function SidebarReadiness() {
   }
 
   return (
+    // No aria-label: what it says (the ring's "0%", "Your readiness", the status) is its name,
+    // so voice users can say the words they see.
     <Link
       href="/preparation"
-      aria-label={`Your readiness: ${percent}%, ${readinessStatus(percent)}. Open My Requirements.`}
       className="group border-aqua-100 mx-4 mb-6 flex items-center gap-3 rounded-2xl border bg-white/80 p-3 transition-colors hover:bg-white"
     >
       <ReadinessRing percent={percent} size={64} label="" />

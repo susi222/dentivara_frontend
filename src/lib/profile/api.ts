@@ -16,13 +16,15 @@ export class ApiError extends Error {
 /**
  * Calls a JSON API route. A 401 (session ended) sends the user to the login page; other
  * failures throw an ApiError, carrying field errors for 400 responses. Reads are tried again
- * while the server is busy (see lib/load.ts); changes are sent once.
+ * while the server is busy (see lib/load.ts); changes are sent once, and finish even if the user
+ * refreshes or leaves the page straight after (a tick shown at once must not be lost).
  */
 export async function api<T = void>(
   path: string,
   init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
   const method = init.method ?? "GET";
+  const body = init.body === undefined ? undefined : JSON.stringify(init.body);
   const res =
     method === "GET"
       ? await load(path, { signal: init.signal, cache: "no-store" })
@@ -30,11 +32,13 @@ export async function api<T = void>(
           method,
           signal: init.signal,
           cache: "no-store",
+          // Browsers allow up to 64 KB of such requests in flight; changes are far smaller.
+          keepalive: (body?.length ?? 0) < 32_000,
           headers:
-            init.body === undefined
+            body === undefined
               ? undefined
               : { "Content-Type": "application/json" },
-          body: init.body === undefined ? undefined : JSON.stringify(init.body),
+          body,
         });
   if (res.status === 401) {
     redirectToLogin();

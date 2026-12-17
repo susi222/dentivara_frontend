@@ -485,6 +485,12 @@ export default function PrivacyPage() {
               "Until you show it again or clear your browser",
             ],
             [
+              "Dashboard deadlines view",
+              "Browser storage",
+              "Remembers which deadlines you last chose to see (for example 1 week, or your saved schools)",
+              "Until you clear your browser",
+            ],
+            [
               "Compare list and back link",
               "Browser tab storage",
               "Remembers schools you picked to compare and your place in the school list",

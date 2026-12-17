@@ -67,7 +67,11 @@ async function toggle(school: SchoolSummary): Promise<boolean> {
     // The list updates at once, but requests go to the server one at a time, in click order:
     // two quick saves could otherwise be stored in the wrong order ("most recent first").
     const request = pending.then(() =>
-      fetch(`/api/saved/${school.slug}`, { method: saved ? "DELETE" : "PUT" }),
+      fetch(`/api/saved/${school.slug}`, {
+        method: saved ? "DELETE" : "PUT",
+        // Finishes even if the user refreshes or leaves right after clicking.
+        keepalive: true,
+      }),
     );
     pending = request.catch(() => undefined);
     const res = await request;
