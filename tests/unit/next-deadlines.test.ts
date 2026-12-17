@@ -111,6 +111,10 @@ describe("mySchools", () => {
     ]);
   });
 
+  it("lists every school in Apply & Track, applied or not", () => {
+    expect(slugs(mySchools(rows, "tracked"))).toEqual(["jan", "feb", "older"]);
+  });
+
   it("lists every applied school, even when its deadline has passed", () => {
     expect(slugs(mySchools(rows, "applied"))).toEqual(["jan", "older"]);
   });

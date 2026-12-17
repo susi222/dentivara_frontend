@@ -56,7 +56,9 @@ function readTab(): DeadlineWindow {
 /** The schools picked last time, or all of them. */
 function readScope(): SchoolScope {
   const saved = read(SCOPE_KEY);
-  return saved === "saved" || saved === "applied" ? saved : "all";
+  return saved === "saved" || saved === "tracked" || saved === "applied"
+    ? saved
+    : "all";
 }
 
 /** Everything under the scores: the deadlines, then the Get started guide. */
@@ -210,6 +212,7 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
   const shown = showAll ? list : list.slice(0, ROWS_SHOWN);
   const counts = {
     saved: rows.filter((r) => r.saved).length,
+    tracked: rows.filter((r) => r.tracked).length,
     applied: rows.filter((r) => r.applied).length,
   };
 
@@ -229,7 +232,9 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
       ? `${list.length === 1 ? "school" : "schools"} ${phrase(tab)}`
       : scope === "saved"
         ? `saved ${list.length === 1 ? "school" : "schools"}`
-        : `${list.length === 1 ? "school" : "schools"} applied to`;
+        : scope === "tracked"
+          ? `${list.length === 1 ? "school" : "schools"} in Apply & Track`
+          : `${list.length === 1 ? "school" : "schools"} applied to`;
 
   return (
     <section
@@ -258,16 +263,21 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
             </div>
           </div>
 
-          {/* Which schools: all, or the user's saved or applied ones, with how many. */}
+          {/* Which schools: all, or the user's saved, tracked or applied ones, with how many. */}
           <div
             role="group"
             aria-label="Which schools"
-            className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:gap-2"
+            className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:gap-2"
           >
             {(
               [
                 { id: "all", label: "All schools", count: null },
                 { id: "saved", label: "Saved", count: counts.saved },
+                {
+                  id: "tracked",
+                  label: "Apply & Track",
+                  count: counts.tracked,
+                },
                 { id: "applied", label: "Applied", count: counts.applied },
               ] as const
             ).map(({ id, label, count }) => {
@@ -364,13 +374,7 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
                       <DeadlineItem
                         key={row.school.slug}
                         row={row}
-                        hideTag={
-                          scope === "saved"
-                            ? "Saved"
-                            : scope === "applied"
-                              ? "Applied"
-                              : null
-                        }
+                        tag={tagFor(row, scope)}
                       />
                     ))}
                   </ul>
@@ -419,15 +423,17 @@ function Empty({
       <p className="text-ink-950 mt-3 font-semibold">
         {scope === "saved"
           ? "You haven't saved any schools yet"
-          : scope === "applied"
-            ? "No schools marked as applied yet"
-            : `No deadlines ${phrase(tab)}`}
+          : scope === "tracked"
+            ? "No schools in Apply & Track yet"
+            : scope === "applied"
+              ? "No schools marked as applied yet"
+              : `No deadlines ${phrase(tab)}`}
       </p>
       {scope === "saved" ? (
         <Link href="/schools" className={link}>
           Find schools to save
         </Link>
-      ) : scope === "applied" ? (
+      ) : scope === "tracked" || scope === "applied" ? (
         <Link href="/applications" className={link}>
           Open Apply & Track
         </Link>
@@ -443,15 +449,18 @@ function Empty({
   );
 }
 
-function DeadlineItem({
-  row,
-  hideTag,
-}: {
-  row: DeadlineRow;
-  /** A tag not worth showing because the whole list is of it. */
-  hideTag: DeadlineRow["tag"];
-}) {
-  const { school, deadline: d, tag, daysAgo } = row;
+/** A row's tag shown beside the school: what's not already said by the list it's in. */
+type ShownTag = NonNullable<DeadlineRow["tag"]> | "Not applied yet" | null;
+
+function tagFor(row: DeadlineRow, scope: SchoolScope): ShownTag {
+  if (scope === "tracked") return row.applied ? "Applied" : "Not applied yet";
+  if (scope === "applied") return null;
+  if (scope === "saved" && row.tag === "Saved") return null;
+  return row.tag;
+}
+
+function DeadlineItem({ row, tag }: { row: DeadlineRow; tag: ShownTag }) {
+  const { school, deadline: d, daysAgo } = row;
   const tone = urgency(row);
   const days =
     d.status === "passed" ? daysAgo : d.status === "upcoming" ? d.daysLeft : 0;
@@ -493,7 +502,7 @@ function DeadlineItem({
           <span>
             {school.city}, {school.state}
           </span>
-          {tag && tag !== hideTag && <Tag tag={tag} />}
+          {tag && <Tag tag={tag} />}
         </p>
       </div>
 
@@ -525,13 +534,15 @@ function DeadlineItem({
   );
 }
 
-function Tag({ tag }: { tag: NonNullable<DeadlineRow["tag"]> }) {
+function Tag({ tag }: { tag: NonNullable<ShownTag> }) {
   const style =
     tag === "Applied"
       ? "bg-emerald-50 text-emerald-700"
       : tag === "Saved"
         ? "bg-aqua-50 text-aqua-700"
-        : "bg-violet-50 text-violet-700";
+        : tag === "Not applied yet"
+          ? "bg-amber-50 text-amber-800"
+          : "bg-violet-50 text-violet-700";
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2 py-px text-xs font-semibold ${style}`}

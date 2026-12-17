@@ -273,7 +273,7 @@ export function SchoolBrowser() {
               {PROGRAM_OPTIONS.map((option) => (
                 <label
                   key={option.value}
-                  className="border-ink-200 text-ink-800 hover:border-aqua-500 has-[:checked]:border-aqua-700 has-[:checked]:bg-aqua-700 has-[:focus-visible]:ring-aqua-300 inline-flex min-h-9 cursor-pointer items-center rounded-full border bg-white px-4 text-sm font-semibold has-[:checked]:text-white has-[:focus-visible]:ring-2"
+                  className="border-ink-200 text-ink-800 hover:border-aqua-500 has-[:checked]:border-aqua-700 has-[:checked]:bg-aqua-700 has-[:focus-visible]:ring-aqua-500 inline-flex min-h-9 cursor-pointer items-center rounded-full border bg-white px-4 text-sm font-semibold has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2"
                 >
                   <input
                     type="radio"

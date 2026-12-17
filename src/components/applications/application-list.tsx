@@ -18,6 +18,7 @@ import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { SchoolBadge } from "@/components/schools/school-badge";
 import { StatTiles } from "@/components/ui/stat-tiles";
 import { api } from "@/lib/profile/api";
+import { SaveIndicator } from "@/components/status/save-indicator";
 import {
   DECISION_LABELS,
   type Application,
@@ -35,6 +36,8 @@ export function ApplicationList() {
   const [state, setState] = useState<State>({ status: "loading" });
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  // At least one change saved on this visit (for "All changes saved").
+  const [saved, setSaved] = useState(false);
 
   /** Reloads after a change, so every percentage is recalculated by the server. */
   async function reload() {
@@ -86,6 +89,7 @@ export function ApplicationList() {
     }
     try {
       await request();
+      setSaved(true);
     } catch (error) {
       console.error(error);
       setFailed(true);
@@ -145,16 +149,21 @@ export function ApplicationList() {
         </Notice>
       )}
       <ApplicationTiles applications={state.applications} />
-      <h2
-        className="font-display text-ink-950 pt-2 text-2xl font-semibold tracking-tight"
-        aria-live="polite"
-      >
-        Your applications
-        <span className="sr-only">
-          : {state.applications.length}{" "}
-          {state.applications.length === 1 ? "school" : "schools"}
-        </span>
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-2">
+        <h2
+          className="font-display text-ink-950 text-2xl font-semibold tracking-tight"
+          aria-live="polite"
+        >
+          Your applications
+          <span className="sr-only">
+            : {state.applications.length}{" "}
+            {state.applications.length === 1 ? "school" : "schools"}
+          </span>
+        </h2>
+        <SaveIndicator
+          state={busy ? "saving" : saved && !failed ? "saved" : "idle"}
+        />
+      </div>
       <ul className="space-y-4">
         {state.applications.map((item) => (
           <ApplicationCard

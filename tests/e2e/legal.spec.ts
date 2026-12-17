@@ -56,6 +56,45 @@ for (const [path, title, other] of [
   });
 }
 
+test("the About page says who runs DentiVara and is linked from the footer", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "About us" })
+    .click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "About us" }),
+  ).toBeVisible();
+  for (const heading of [
+    "Who runs DentiVara",
+    "What DentiVara does",
+    "Contact us",
+  ]) {
+    await expect(
+      page.getByRole("heading", { level: 2, name: new RegExp(`${heading}$`) }),
+    ).toBeVisible();
+  }
+  await expect(page.getByText("Postal address:")).toBeVisible();
+
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(
+    violations
+      .filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
+      .map((v) => v.id),
+  ).toEqual([]);
+});
+
 test("the privacy policy describes the app's real data features", async ({
   page,
 }) => {

@@ -36,7 +36,8 @@ export function SchoolMap({
           src={embed}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="h-full w-full border-0"
+          // Keyboard users can tab into the map: show where focus is.
+          className="focus:outline-aqua-500 h-full w-full border-0 focus:outline-3 focus:-outline-offset-3"
         />
         <a
           href={openInMaps}

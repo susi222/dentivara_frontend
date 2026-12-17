@@ -11,6 +11,8 @@ export type DeadlineRow = {
   tag: SchoolTag;
   /** On the user's Saved list (whether or not applied to). */
   saved: boolean;
+  /** In Apply & Track (whether or not marked as applied). */
+  tracked: boolean;
   /** Marked as applied in Apply & Track, or decided. */
   applied: boolean;
   /** Days since a passed deadline (0 otherwise). */
@@ -69,6 +71,7 @@ export function deadlineData(
             ? "In Apply & Track"
             : null,
       saved: savedSlugs.has(school.slug),
+      tracked: applied !== undefined,
       applied: applied === true,
       daysAgo:
         d.status === "passed"
@@ -115,18 +118,21 @@ export function inWindow(
 const daysLeft = (r: DeadlineRow) =>
   r.deadline.status === "upcoming" ? r.deadline.daysLeft : 0;
 
-/** Which schools the deadlines list shows: all of them, or the user's saved or applied ones. */
-export type SchoolScope = "all" | "saved" | "applied";
+/**
+ * Which schools the deadlines list shows: all of them, or the user's saved ones, the ones in
+ * Apply & Track, or only those marked as applied.
+ */
+export type SchoolScope = "all" | "saved" | "tracked" | "applied";
 
 /**
- * All of the user's saved or applied schools with their deadlines: upcoming ones soonest
- * first, then passed ones most recent first, then those without a date.
+ * All of the user's saved, tracked or applied schools with their deadlines: upcoming ones
+ * soonest first, then passed ones most recent first, then those without a date.
  */
 export function mySchools(
   rows: DeadlineRow[],
   scope: Exclude<SchoolScope, "all">,
 ): DeadlineRow[] {
-  const mine = rows.filter((r) => (scope === "saved" ? r.saved : r.applied));
+  const mine = rows.filter((r) => r[scope]);
   return [
     ...inWindow(mine, "upcoming"),
     ...inWindow(mine, "passed"),

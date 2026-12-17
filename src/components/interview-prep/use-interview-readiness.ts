@@ -7,6 +7,7 @@ import {
   type BenchItemId,
   type QuestionTypeId,
 } from "@/content/interview-prep";
+import type { SaveState } from "@/components/status/save-indicator";
 import { api } from "@/lib/profile/api";
 
 type Checklist<Id extends string> = {
@@ -71,6 +72,9 @@ export function useInterviewReadiness() {
   const [readiness, setReadiness] = useState<InterviewReadiness | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  // Saves still on their way, and whether one has been saved on this visit.
+  const [pending, setPending] = useState(0);
+  const [savedOnce, setSavedOnce] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -97,18 +101,25 @@ export function useInterviewReadiness() {
     apply(ready);
     setSaveFailed(false);
     const save = ++latestSave.current;
+    setPending((n) => n + 1);
     try {
       const saved = await api<InterviewReadiness>(`/api/interview-prep/${id}`, {
         method: "PUT",
         body: { ready },
       });
       if (save === latestSave.current) setReadiness(saved);
+      setSavedOnce(true);
     } catch (error) {
       console.error(error);
       apply(!ready);
       setSaveFailed(true);
+    } finally {
+      setPending((n) => n - 1);
     }
   }
 
-  return { readiness, loadFailed, saveFailed, setReady };
+  const saveState: SaveState =
+    pending > 0 ? "saving" : savedOnce && !saveFailed ? "saved" : "idle";
+
+  return { readiness, loadFailed, saveFailed, saveState, setReady };
 }

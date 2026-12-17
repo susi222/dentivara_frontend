@@ -20,9 +20,9 @@ export function legalSections<K extends string>(titles: Record<K, string>) {
 }
 
 /**
- * Privacy Policy and Terms of Service: open to everyone, signed in or not. A plain reading
- * page with the logo, a way home, a short summary, a numbered contents list, the other legal
- * page and the site footer.
+ * Privacy Policy, Terms of Service and About: open to everyone, signed in or not. A plain
+ * reading page with the logo, a way home, a short summary, a numbered contents list, another
+ * page to read and the site footer.
  */
 export function LegalPage({
   title,
@@ -30,6 +30,7 @@ export function LegalPage({
   summary,
   sections,
   other,
+  showUpdated = true,
   children,
 }: {
   title: string;
@@ -38,6 +39,8 @@ export function LegalPage({
   summary: ReactNode[];
   sections: Record<string, LegalHeading>;
   other: { href: string; label: string };
+  /** "Last updated" under the title (the legal pages' date). */
+  showUpdated?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -69,9 +72,11 @@ export function LegalPage({
           <h1 className="font-display text-ink-950 text-4xl font-semibold tracking-tight sm:text-5xl">
             {title}
           </h1>
-          <p className="text-ink-600 mt-3 text-sm">
-            Last updated: {legal.lastUpdated}
-          </p>
+          {showUpdated && (
+            <p className="text-ink-600 mt-3 text-sm">
+              Last updated: {legal.lastUpdated}
+            </p>
+          )}
           <div className="text-ink-900 mt-6 text-lg">{intro}</div>
 
           <section

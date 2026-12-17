@@ -30,7 +30,7 @@ export function DashboardTiles() {
       percent: readiness?.percent ?? 0,
       note: readiness
         ? `${done} of ${readiness.steps.length} requirements done`
-        : " ",
+        : " ",
       href: "/preparation",
       colors: ["#38bdf8", "#0369a1"] as [string, string],
       glow: "bg-sky-300/60",

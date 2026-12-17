@@ -1171,7 +1171,7 @@ function Segmented({
           return (
             <label
               key={optionValue}
-              className={`has-[:focus-visible]:ring-aqua-100 relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors has-[:focus-visible]:ring-4 ${
+              className={`has-[:focus-visible]:ring-aqua-500 relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2 ${
                 selected
                   ? "border-aqua-700 bg-aqua-700 text-white"
                   : "border-ink-200 text-ink-800 hover:border-ink-900 bg-white"
@@ -1280,7 +1280,7 @@ function Switch({
         />
         <span
           aria-hidden="true"
-          className="bg-ink-300 peer-checked:bg-aqua-700 peer-focus-visible:ring-aqua-100 h-6 w-11 rounded-full transition-colors peer-focus-visible:ring-4"
+          className="bg-ink-300 peer-checked:bg-aqua-700 peer-focus-visible:ring-aqua-500 h-6 w-11 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2"
         />
         <span
           aria-hidden="true"

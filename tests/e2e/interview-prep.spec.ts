@@ -38,6 +38,8 @@ test("interview readiness is a checklist of question types", async ({
     score.getByRole("img", { name: "33% ready" }),
   ).toBeVisible();
   await expect(score.getByText("2 of 6 question types ready")).toBeVisible();
+  // The page says when every tick has been saved.
+  await afterSubmit(page.getByText("All changes saved")).toBeVisible();
 
   // Saved for the user: still ticked after a reload; unticking takes it off again.
   await page.reload();
@@ -160,6 +162,7 @@ test("a school's assessments and the invited prompt", async ({
   await expect(prompt).toHaveCount(0);
   await card.getByLabel("Interview invite received").check();
   await afterSubmit(prompt).toBeVisible();
+  await afterSubmit(page.getByText("All changes saved")).toBeVisible();
   await card.getByRole("link", { name: "Interview Prep" }).click();
   await expect(page).toHaveURL(/\/interview-prep$/);
 });

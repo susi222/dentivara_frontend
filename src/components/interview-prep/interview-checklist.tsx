@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadError } from "@/components/status/load-error";
+import { SaveIndicator } from "@/components/status/save-indicator";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import {
   BENCH_ITEMS,
@@ -19,15 +20,17 @@ import {
  * guides and the practice tool are kept for a later paid plan.
  */
 export function InterviewChecklist() {
-  const { readiness, loadFailed, saveFailed, setReady } =
+  const { readiness, loadFailed, saveFailed, saveState, setReady } =
     useInterviewReadiness();
   return (
     <div className="space-y-5">
       {loadFailed && <LoadError what="your interview checklist" />}
-      {saveFailed && (
+      {saveFailed ? (
         <p role="alert" className="text-coral-700 text-sm font-semibold">
           That change wasn&apos;t saved. Please try again.
         </p>
+      ) : (
+        <SaveIndicator state={saveState} className="sm:text-right" />
       )}
       <div className="grid gap-5 lg:grid-cols-2">
         <Checklist

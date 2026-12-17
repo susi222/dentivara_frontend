@@ -1,5 +1,6 @@
 /**
- * Details shown on the Privacy Policy (/privacy) and Terms of Service (/terms) pages.
+ * Details shown on the Privacy Policy (/privacy), Terms of Service (/terms) and About (/about)
+ * pages.
  *
  * Values in [square brackets] are not decided yet. The two @example.com addresses are
  * temporary stand-ins (example.com never receives mail): replace them with the real
@@ -22,6 +23,8 @@ export const legal = {
     "They explain how to download your data or delete your account at any time.",
   ],
   companyName: "DentiVara",
+  /** Who runs DentiVara (the person or registered company), shown on the About page. */
+  operator: "[owner or company name]",
   address: "[registered address]",
   privacyEmail: "privacy@example.com",
   supportEmail: "support@example.com",

@@ -2,7 +2,14 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/env";
 
 /** Pages anyone can open without an account. */
-const PUBLIC_PAGES = ["/", "/register", "/login", "/privacy", "/terms"];
+const PUBLIC_PAGES = [
+  "/",
+  "/register",
+  "/login",
+  "/about",
+  "/privacy",
+  "/terms",
+];
 
 /** /sitemap.xml: the pages search engines should list. */
 export default function sitemap(): MetadataRoute.Sitemap {

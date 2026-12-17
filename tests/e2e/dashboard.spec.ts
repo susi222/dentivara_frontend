@@ -85,6 +85,16 @@ test("the dashboard follows what the user saves, tracks and applies to", async (
   await expect(
     rows.filter({ has: page.locator(`a[href$="/${slugs[0]}"]`) }),
   ).toHaveCount(1);
+  // Apply & Track lists every tracked school, saying which are applied to.
+  await expect(scope("Apply & Track")).toContainText("2");
+  await scope("Apply & Track").click();
+  await expect(rows).toHaveCount(2);
+  await expect(
+    rows.filter({ has: page.locator(`a[href$="/${slugs[1]}"]`) }),
+  ).toContainText("Not applied yet");
+  await expect(
+    rows.filter({ has: page.locator(`a[href$="/${slugs[2]}"]`) }),
+  ).toContainText("Applied");
   await scope("Applied").click();
   await expect(rows).toHaveCount(1);
   await expect(

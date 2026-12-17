@@ -18,6 +18,10 @@ import {
 } from "@/content/interview-prep";
 import { prepHref } from "./prep-pages";
 import {
+  SaveIndicator,
+  type SaveState,
+} from "@/components/status/save-indicator";
+import {
   useInterviewReadiness,
   type InterviewReadiness,
 } from "./use-interview-readiness";
@@ -27,11 +31,13 @@ const ANSWER_SECONDS = 120;
 
 /** The Interview questions page: the six types as a checklist, with the readiness score. */
 export function InterviewQuestions() {
-  const { readiness, saveFailed, setReady } = useInterviewReadiness();
+  const { readiness, saveFailed, saveState, setReady } =
+    useInterviewReadiness();
   return (
     <QuestionTypes
       readiness={readiness}
       saveFailed={saveFailed}
+      saveState={saveState}
       onReady={setReady}
     />
   );
@@ -69,11 +75,13 @@ export function PracticeSession({
 function QuestionTypes({
   readiness,
   saveFailed,
+  saveState,
   onReady,
 }: {
   /** Null while loading: the ticks are disabled. */
   readiness: InterviewReadiness | null;
   saveFailed: boolean;
+  saveState: SaveState;
   onReady: (id: QuestionTypeId, ready: boolean) => void;
 }) {
   const [open, setOpen] = useState<QuestionTypeId | null>(null);
@@ -110,10 +118,12 @@ function QuestionTypes({
           </p>
         </div>
       </section>
-      {saveFailed && (
+      {saveFailed ? (
         <p role="alert" className="text-coral-700 mt-3 text-sm font-semibold">
           That change wasn&apos;t saved. Please try again.
         </p>
+      ) : (
+        <SaveIndicator state={saveState} className="mt-3" />
       )}
 
       <ul aria-label="Question types" className="mt-4 space-y-2">

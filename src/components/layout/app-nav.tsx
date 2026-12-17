@@ -132,11 +132,12 @@ export function SidebarLinks({
                 aria-current={current ? "page" : undefined}
                 className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[15px] transition-colors ${
                   current
-                    ? "text-ink-950 bg-white/70 font-bold"
-                    : "text-ink-700 hover:text-ink-950 font-medium hover:bg-white/70"
+                    ? "text-ink-950 bg-white font-bold shadow-[0_6px_18px_-10px_rgb(11_53_80/0.45)]"
+                    : "text-ink-700 hover:text-ink-950 font-medium hover:bg-white/60"
                 }`}
               >
-                {/* The current page: bold dark text and a thin line, not a block of colour. */}
+                {/* The current page: a white card with bold dark text and a thin line, not a block of
+                    colour (hovering another link only tints it). */}
                 {current && (
                   <span
                     aria-hidden="true"
