@@ -2,7 +2,7 @@ import { ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { isAdminRole, type Role } from "@/lib/admin/types";
+import { homeFor, isAdminRole, type Role } from "@/lib/admin/types";
 import { getCurrentUser } from "@/lib/auth/session";
 
 /**
@@ -29,10 +29,10 @@ export async function AdminGate({
           You don&apos;t have access to this page.
         </p>
         <Link
-          href="/dashboard"
+          href={homeFor(user.role)}
           className="bg-aqua-700 hover:bg-ink-900 mt-5 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold text-white"
         >
-          Go to your dashboard
+          Go to your home page
         </Link>
       </div>
     );

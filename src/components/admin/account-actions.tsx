@@ -6,8 +6,6 @@ import {
   LockKeyhole,
   LockKeyholeOpen,
   RotateCcw,
-  ShieldCheck,
-  ShieldMinus,
   Trash2,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -35,8 +33,6 @@ export function AccountActions({
   onUnlocked,
   allowDelete = true,
   compact = false,
-  makeRole,
-  onRoleChanged,
 }: {
   account: Account;
   /** After a suspend or reactivate: the new state. */
@@ -45,10 +41,6 @@ export function AccountActions({
   /** After an unlock, or a new password (which also unlocks). */
   onUnlocked?: () => void;
   allowDelete?: boolean;
-  /** Shows "Make admin" (for an applicant) or "Make regular user" (for an admin). */
-  makeRole?: "admin" | "user";
-  /** After the role changed. */
-  onRoleChanged?: () => void;
   /** Smaller buttons, for a row in a list. */
   compact?: boolean;
 }) {
@@ -127,23 +119,6 @@ export function AccountActions({
     }, `${who}'s account was deleted.`);
   }
 
-  function changeRole(role: "admin" | "user") {
-    const question =
-      role === "admin"
-        ? `Make ${who} an admin? They will be able to see every applicant's profile. They'll be signed out and will use the admin area from their next sign-in. Their own profile and applications are kept.`
-        : `Make ${who} a regular user again? They lose access to the admin area and are signed out. Their account and data are kept.`;
-    if (!window.confirm(question)) return;
-    void run(
-      async () => {
-        await call("/role", "POST", { role });
-        onRoleChanged?.();
-      },
-      role === "admin"
-        ? `${who} is now an admin.`
-        : `${who} is now a regular user.`,
-    );
-  }
-
   async function resetPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -205,28 +180,6 @@ export function AccountActions({
           <KeyRound aria-hidden="true" className="size-4" />
           Reset password
         </button>
-        {makeRole === "admin" && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => changeRole("admin")}
-            className={`${button} border-aqua-300 bg-aqua-50 text-aqua-700 hover:bg-aqua-100 border`}
-          >
-            <ShieldCheck aria-hidden="true" className="size-4" />
-            Make admin
-          </button>
-        )}
-        {makeRole === "user" && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => changeRole("user")}
-            className={`${button} border-ink-200 text-ink-900 hover:border-aqua-600 border bg-white`}
-          >
-            <ShieldMinus aria-hidden="true" className="size-4" />
-            Make regular user
-          </button>
-        )}
         {allowDelete && (
           <button
             type="button"

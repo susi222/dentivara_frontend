@@ -21,8 +21,11 @@ import { ProfileMenu } from "./profile-menu";
  * words stand out rather than the colour) with the sections and the
  * account menu. Phones and tablets: a top bar (menu, logo, account) and a tab bar along the
  * bottom. globals.css makes room for the sidebar and the tab bar next to the page content.
+ * The dashboard shows the requirements score itself, so it passes showReadiness={false}.
  */
-export function AppHeader() {
+export function AppHeader({
+  showReadiness = true,
+}: { showReadiness?: boolean } = {}) {
   return (
     <>
       <aside
@@ -32,9 +35,11 @@ export function AppHeader() {
         <div className="relative px-6 pt-7 pb-6">
           <Logo />
         </div>
-        <div className="relative">
-          <SidebarReadiness />
-        </div>
+        {showReadiness && (
+          <div className="relative">
+            <SidebarReadiness />
+          </div>
+        )}
         <div className="relative flex-1 overflow-y-auto">
           {/* The current URL isn't known while pages with dynamic params are prerendered. */}
           <Suspense fallback={<SidebarLinks />}>
@@ -62,7 +67,7 @@ export function AppHeader() {
             <Logo />
           </div>
           <div className="flex shrink-0 items-center gap-x-3">
-            <HeaderReadiness />
+            {showReadiness && <HeaderReadiness />}
             <Suspense
               fallback={<span className="bg-ink-100 size-9 rounded-full" />}
             >

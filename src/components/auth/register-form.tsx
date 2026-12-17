@@ -62,8 +62,8 @@ export function RegisterForm() {
     return (
       <div className="space-y-4">
         <Notice tone="success">
-          Your account was created. We&apos;ve emailed you a code to confirm
-          your email address…
+          We&apos;ve emailed you a code. Enter it to confirm your email and
+          create your account…
         </Notice>
         <a
           href="/verify-email"

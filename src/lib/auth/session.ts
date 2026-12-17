@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { BACKEND_URL } from "@/lib/backend";
-import { SESSION_COOKIE } from "./constants";
+import { SESSION_COOKIE, SIGNUP_COOKIE } from "./constants";
 
 export type CurrentUser = {
   id: string;
@@ -53,3 +53,21 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const data: { user: CurrentUser } = await res.json();
   return data.user;
 });
+
+/**
+ * The email of the sign-up waiting for its code in this browser (GET /api/auth/signup), or
+ * null when there is none: no sign-up cookie, or it expired or was replaced.
+ */
+export async function pendingSignupEmail(): Promise<string | null> {
+  const token = (await cookies()).get(SIGNUP_COOKIE)?.value;
+  if (!token) return null;
+  const res = await fetch(`${BACKEND_URL}/api/auth/signup`, {
+    headers: { cookie: `${SIGNUP_COOKIE}=${token}` },
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (!res.ok)
+    throw new Error(`Backend /api/auth/signup failed (${res.status})`);
+  const data: { email: string } = await res.json();
+  return data.email;
+}

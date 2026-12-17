@@ -10,8 +10,8 @@ import {
 } from "react";
 import { useSavedSchools } from "@/components/schools/saved-schools";
 import {
-  nextDeadlines,
-  type NextDeadline,
+  deadlineGroups,
+  type DeadlineGroups,
 } from "@/lib/dashboard/next-deadlines";
 import { api } from "@/lib/profile/api";
 import type { Application, Profile, Readiness } from "@/lib/profile/types";
@@ -22,7 +22,7 @@ export type DashboardData = {
   readiness: Readiness;
   applications: Application[];
   saved: SchoolSummary[];
-  deadlines: { yours: NextDeadline[]; others: NextDeadline[] };
+  deadlines: DeadlineGroups;
 };
 
 type State =
@@ -60,7 +60,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         signal,
       }),
       api<{ applications: Application[] }>("/api/applications", { signal }),
-      // Only used to fill up the deadlines, so the dashboard works without it.
+      // Only used for the "Not saved" deadlines, so the dashboard works without it.
       api<{ schools: SchoolSummary[] }>("/api/schools", { signal }).catch(
         () => ({ schools: [] }),
       ),
@@ -87,7 +87,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       data: {
         ...rest,
         saved: saved.schools,
-        deadlines: nextDeadlines(loaded.applications, saved.schools, schools),
+        deadlines: deadlineGroups(loaded.applications, saved.schools, schools),
       },
     };
   }, [failed, loaded, saved.status, saved.schools]);

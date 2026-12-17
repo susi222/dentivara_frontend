@@ -15,10 +15,18 @@ const RESEND_WAIT = 60;
 
 /**
  * Right after sign-up: the applicant enters the 6-digit code emailed to them
- * (POST /api/auth/verify-email), then their dashboard opens. They can ask for a new code
- * (POST /api/auth/resend-verification), or log out if they used the wrong email.
+ * (POST /api/auth/verify-email); that makes their account and opens their dashboard. They can
+ * ask for a new code (POST /api/auth/resend-verification), or start again if they used the
+ * wrong email. `pending`: no account exists yet (the usual case); otherwise it's an older
+ * account, made before sign-up waited for the code, that is signed in but unconfirmed.
  */
-export function VerifyEmailForm({ email }: { email: string }) {
+export function VerifyEmailForm({
+  email,
+  pending: noAccountYet = false,
+}: {
+  email: string;
+  pending?: boolean;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | undefined>();
   const [message, setMessage] = useState<{
@@ -98,7 +106,9 @@ export function VerifyEmailForm({ email }: { email: string }) {
   async function useAnotherEmail() {
     setPending(true);
     try {
-      await logOut();
+      // Cancels the sign-up waiting for its code, or signs out of the unconfirmed account.
+      if (noAccountYet) await fetch("/api/auth/signup", { method: "DELETE" });
+      else await logOut();
     } catch {
       setMessage({ tone: "error", text: OFFLINE });
       setPending(false);

@@ -1,15 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE } from "@/lib/auth/constants";
+import { homeFor, isAdminRole, isInstructorRole } from "@/lib/admin/types";
+import { SESSION_COOKIE, SIGNUP_COOKIE } from "@/lib/auth/constants";
 import { BACKEND_URL } from "@/lib/backend";
 import { isCrossSiteChange } from "@/lib/same-origin";
 
 /** Pages for signed-out visitors; signed-in users are sent to their dashboard instead. */
 const GUEST_PAGES = new Set(["/", "/login", "/register"]);
-
-/** Admin and super admin accounts work in the admin area, not the applicant pages. */
-function isAdminRole(role: string | undefined) {
-  return role === "admin" || role === "super_admin";
-}
 
 /**
  * Runs before the matched pages render.
@@ -19,8 +15,12 @@ function isAdminRole(role: string | undefined) {
  *   cleared and the page is shown normally.
  * - Protected pages: visitors without a valid session are sent to /login?next=<the page>, so
  *   logging in brings them back to it. If the backend can't answer, the page itself checks.
- * - Applicants who signed up but haven't confirmed their email yet only get /verify-email;
- *   every other page sends them there. Once confirmed, /verify-email sends them on.
+ * - Sign-up makes no account until the emailed code is entered: while a sign-up waits for
+ *   its code (sign-up cookie, no session), protected pages send them to /verify-email. Older
+ *   accounts still unconfirmed only get /verify-email too. Once confirmed, it sends them on.
+ * - Each role has its own pages: admins the admin area (/admin), doctor and general
+ *   instructors /instructor, applicants the rest. Opening another role's page sends them to
+ *   their own home (homeFor).
  */
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -36,16 +36,16 @@ export async function proxy(request: NextRequest) {
 
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const adminArea = path === "/admin" || path.startsWith("/admin/");
+  const instructorArea =
+    path === "/instructor" || path.startsWith("/instructor/");
   const verifyPage = new URL("/verify-email", request.url);
 
   if (path === "/verify-email") {
-    if (!token) {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
+    // No account yet: the page shows the sign-up waiting for its code, or sends them to sign up.
+    if (!token) return NextResponse.next();
     const session = await checkSession(token);
     if (session.status === "valid" && session.emailVerified) {
-      const home = isAdminRole(session.role) ? "/admin" : "/dashboard";
-      return NextResponse.redirect(new URL(home, request.url));
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
     }
     if (session.status === "invalid") {
       const response = NextResponse.redirect(new URL("/login", request.url));
@@ -62,9 +62,7 @@ export async function proxy(request: NextRequest) {
     if (session.status === "valid") {
       const home = !session.emailVerified
         ? "/verify-email"
-        : isAdminRole(session.role)
-          ? "/admin"
-          : "/dashboard";
+        : homeFor(session.role);
       return NextResponse.redirect(new URL(home, request.url));
     }
     const response = NextResponse.next();
@@ -78,13 +76,24 @@ export async function proxy(request: NextRequest) {
   if (path !== "/admin/login") {
     login.searchParams.set("next", `${path}${request.nextUrl.search}`);
   }
-  if (!token) return NextResponse.redirect(login);
+  if (!token) {
+    // Signed up but the emailed code isn't entered yet (no account exists): finish that first.
+    if (request.cookies.get(SIGNUP_COOKIE)?.value) {
+      return NextResponse.redirect(verifyPage);
+    }
+    return NextResponse.redirect(login);
+  }
 
-  // Admins opening an applicant page go to the admin area instead.
+  // Admins opening an applicant or instructor page go to the admin area instead; instructors
+  // opening an applicant page go to their home, and applicants opening /instructor to theirs.
   if (!adminArea) {
     const session = await checkSession(token);
-    if (session.status === "valid" && isAdminRole(session.role)) {
-      return NextResponse.redirect(new URL("/admin", request.url));
+    if (
+      session.status === "valid" &&
+      (isAdminRole(session.role) ||
+        isInstructorRole(session.role) !== instructorArea)
+    ) {
+      return NextResponse.redirect(new URL(homeFor(session.role), request.url));
     }
     if (session.status === "valid" && !session.emailVerified) {
       return NextResponse.redirect(verifyPage);
@@ -145,6 +154,7 @@ export const config = {
     "/applications/:path*",
     "/interview-prep/:path*",
     "/admin/:path*",
+    "/instructor/:path*",
     // Browsers send Origin with every change, so plain reads skip this step.
     { source: "/api/:path*", has: [{ type: "header", key: "origin" }] },
   ],

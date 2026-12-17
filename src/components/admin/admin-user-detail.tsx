@@ -18,7 +18,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Notice } from "@/components/auth/notice";
 import { StatusPill } from "@/components/applications/application-list";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
-import type { AdminUserDetail } from "@/lib/admin/types";
+import type { AdminUserDetail, AssignableRole } from "@/lib/admin/types";
 import {
   DOCUMENT_STATUS_LABELS,
   EVALUATION_STATUS_LABELS,
@@ -30,6 +30,7 @@ import { AccountActions } from "./account-actions";
 import { UserActivity } from "./activity-log";
 import { Avatar, RolePill } from "./admin-user-list";
 import { displayName, formatDate, timeAgo } from "./format";
+import { RoleSelect } from "./role-select";
 
 type State =
   | { status: "loading" }
@@ -138,7 +139,18 @@ export function AdminUserDetailView({
             })
           }
           onDeleted={() => setState({ status: "deleted" })}
-          onPromoted={(name) => setState({ status: "promoted", name })}
+          onRoleChanged={(role, name) =>
+            role === "admin"
+              ? // Admins are listed on the Admins page, not here.
+                setState({ status: "promoted", name })
+              : setState({
+                  status: "ready",
+                  detail: {
+                    ...state.detail,
+                    user: { ...state.detail.user, role },
+                  },
+                })
+          }
         />
       )}
     </div>
@@ -151,14 +163,14 @@ function Detail({
   onSuspendedChange,
   onUnlocked,
   onDeleted,
-  onPromoted,
+  onRoleChanged,
 }: {
   detail: AdminUserDetail;
   superAdmin: boolean;
   onSuspendedChange: (suspended: boolean) => void;
   onUnlocked: () => void;
   onDeleted: () => void;
-  onPromoted: (name: string) => void;
+  onRoleChanged: (role: AssignableRole, name: string) => void;
 }) {
   const { user, applications } = detail;
   const p = user.profile;
@@ -227,6 +239,15 @@ function Detail({
           className="border-ink-100 rounded-2xl border bg-white px-5 py-4"
         >
           <h2 className="text-ink-950 mb-3 font-semibold">Account</h2>
+          <div className="mb-4">
+            <RoleSelect
+              // A new key resets the dropdown if the page shows another person.
+              key={user.id}
+              role={user.role as AssignableRole}
+              account={{ id: user.id, name, email: p.email }}
+              onChanged={(role) => onRoleChanged(role, name || p.email)}
+            />
+          </div>
           <AccountActions
             account={{
               id: user.id,
@@ -238,8 +259,6 @@ function Detail({
             onChange={onSuspendedChange}
             onUnlocked={onUnlocked}
             onDeleted={onDeleted}
-            makeRole="admin"
-            onRoleChanged={() => onPromoted(name || p.email)}
           />
         </section>
       )}

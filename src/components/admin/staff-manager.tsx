@@ -10,11 +10,12 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Notice } from "@/components/auth/notice";
-import { ROLE_LABELS, type Role } from "@/lib/admin/types";
+import { ROLE_LABELS, type AssignableRole, type Role } from "@/lib/admin/types";
 import { api } from "@/lib/profile/api";
 import { AccountActions } from "./account-actions";
 import { Avatar, SuspendedPill } from "./admin-user-list";
 import { displayName, formatDate } from "./format";
+import { RoleSelect } from "./role-select";
 
 type StaffMember = {
   id: string;
@@ -36,8 +37,11 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
   const [staff, setStaff] = useState<StaffMember[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
-  // Who was just made a regular user (they leave this list, so the note is shown here).
-  const [demoted, setDemoted] = useState<string | null>(null);
+  // Who just got a non-admin role (they leave this list, so the note is shown here).
+  const [demoted, setDemoted] = useState<{
+    name: string;
+    role: AssignableRole;
+  } | null>(null);
 
   async function load() {
     try {
@@ -66,7 +70,7 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
   async function remove(member: StaffMember) {
     if (
       !window.confirm(
-        `Remove ${displayName(member) || member.email} as an admin? Their whole account will be deleted, with any profile and applications. To keep their account, use "Make regular user" instead.`,
+        `Remove ${displayName(member) || member.email} as an admin? Their whole account will be deleted, with any profile and applications. To keep their account, change their role instead.`,
       )
     )
       return;
@@ -94,8 +98,9 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
         </h2>
         <p className="text-ink-600 mt-1 text-sm">
           Admins can see every applicant&apos;s profile. Only super admins can
-          add or remove admins. To make someone who already has an account an
-          admin, open them under Users and choose Make admin.
+          add or remove admins, or change anyone&apos;s role. To make someone
+          who already has an account an admin, find them under Users and pick
+          Admin in the Role dropdown.
         </p>
         {failed && (
           <div className="mt-4">
@@ -115,8 +120,9 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
         {demoted && (
           <div className="mt-4">
             <Notice tone="success">
-              {demoted} is now a regular user. They&apos;ve been signed out;
-              their account and data are kept.
+              {demoted.name} is now a {ROLE_LABELS[demoted.role].toLowerCase()}{" "}
+              and is listed under Users. They&apos;ve been signed out; their
+              account and data are kept.
             </Notice>
           </div>
         )}
@@ -158,19 +164,23 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
                       {member.email} · added {formatDate(member.createdAt)}
                     </p>
                     {canRemove && (
-                      <div className="mt-2">
-                        <AccountActions
+                      <div className="mt-2 space-y-2">
+                        <RoleSelect
                           compact
-                          allowDelete={false}
-                          makeRole="user"
-                          onRoleChanged={() => {
+                          role="admin"
+                          account={{ id: member.id, name, email: member.email }}
+                          onChanged={(role) => {
                             setAdded(null);
-                            setDemoted(name || member.email);
-                            // They leave this list (they are a regular user now).
+                            setDemoted({ name: name || member.email, role });
+                            // They leave this list: they are not an admin any more.
                             setStaff((list) =>
                               (list ?? []).filter((m) => m.id !== member.id),
                             );
                           }}
+                        />
+                        <AccountActions
+                          compact
+                          allowDelete={false}
                           account={{
                             id: member.id,
                             name,

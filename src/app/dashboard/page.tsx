@@ -1,6 +1,4 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Notice } from "@/components/auth/notice";
 import { DashboardProvider } from "@/components/dashboard/dashboard-data";
@@ -15,7 +13,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** The user's own overview: readiness, deadlines, applications and what to do next. */
+/** The user's own overview: their three scores and their deadlines. */
 export default function DashboardPage({
   searchParams,
 }: {
@@ -23,7 +21,7 @@ export default function DashboardPage({
 }) {
   return (
     <>
-      <AppHeader />
+      <AppHeader showReadiness={false} />
       <main id="main" className="bg-enamel flex-1">
         <DashboardProvider>
           <PageHero
@@ -43,14 +41,7 @@ export default function DashboardPage({
             art={<DashboardArt className="w-full" />}
             tiles={<DashboardTiles />}
           >
-            <p>Your readiness, deadlines and applications in one place.</p>
-            <Link
-              href="/schools"
-              className="bg-aqua-700 hover:bg-ink-900 mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm whitespace-nowrap max-[359px]:px-4 font-semibold text-white"
-            >
-              Explore schools
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
+            <p>Your scores and deadlines in one place.</p>
           </PageHero>
           <div className="mx-auto w-full max-w-6xl space-y-5 px-5 pt-1 pb-8 sm:px-8">
             <Suspense>

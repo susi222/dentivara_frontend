@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { afterSubmit, appNav, registerUser, uniqueEmail } from "./helpers";
 
-// The dashboard: the user's own readiness, next four deadlines, applications and saved schools.
+// The dashboard: three scores, the user's schools in numbers, and three boxes of deadlines
+// (saved, applied to, not saved) that open to list the schools.
 
 test("the dashboard follows what the user saves, tracks and applies to", async ({
   page,
@@ -9,22 +10,40 @@ test("the dashboard follows what the user saves, tracks and applies to", async (
   await registerUser(page, "Dash Tester", uniqueEmail(testInfo.project.name));
   await afterSubmit(page).toHaveURL(/\/dashboard/);
 
-  // A new user: nothing applied to yet, and the next four deadlines of any school.
-  const tiles = page.getByRole("list", { name: "Your dashboard at a glance" });
-  const tile = (name: RegExp) => tiles.getByRole("link", { name });
-  await expect(tile(/0%\s*Readiness score/)).toBeVisible({ timeout: 15_000 });
-  await expect(tile(/0\s*Schools applied to\s*0 in/)).toBeVisible();
-  const deadlines = page.getByTestId("deadline-row");
-  await expect(deadlines).toHaveCount(4);
-  const applications = page.getByRole("region", { name: "My applications" });
-  await expect(applications).toContainText("aren't tracking any");
+  // A new user: scores at 0 and no schools of their own yet.
+  const scores = page.getByRole("list", { name: "Your scores" });
+  const schools = page.getByRole("list", { name: "Your schools" });
+  await expect(
+    scores.getByRole("link", { name: /0%\s*Requirements score/ }),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(
+    scores.getByRole("link", { name: /–\s*Application readiness/ }),
+  ).toBeVisible();
+  await expect(
+    scores.getByRole("link", { name: /0%\s*Interview\s*0%\s*Bench test/ }),
+  ).toBeVisible();
+  await expect(schools).toContainText(
+    /0\s*Saved schools.*0\s*In Apply & Track.*0\s*Applied/,
+  );
+
+  // Each box opens to list its schools.
+  const box = (id: string) => page.getByTestId(`deadlines-${id}`);
+  const rows = (id: string) => box(id).getByTestId("deadline-row");
+  const open = (id: string) => box(id).locator("summary").click();
+  await open("saved");
+  await expect(box("saved")).toContainText("haven't saved any schools");
+  await open("not-saved");
+  await expect(rows("not-saved").first()).toBeVisible();
+  await expect(rows("not-saved").first()).toContainText(
+    /days left|Today|Tomorrow/,
+  );
 
   // Save one school, track another, and apply to a third.
-  const slugs = await deadlines
-    .getByRole("link")
-    .evaluateAll((links) =>
-      links.map((a) => a.getAttribute("href")!.split("/").pop()!),
-    );
+  const slugs = (
+    (await (await page.request.get("/api/schools")).json()) as {
+      schools: { slug: string }[];
+    }
+  ).schools.map((s) => s.slug);
   const headers = { origin: new URL(page.url()).origin };
   const ok = async (method: string, path: string, data?: object) => {
     const res = await page.request.fetch(path, { method, data, headers });
@@ -36,27 +55,24 @@ test("the dashboard follows what the user saves, tracks and applies to", async (
   await ok("PATCH", `/api/applications/${slugs[2]}`, { submitted: true });
 
   await page.reload();
-  await expect(tile(/1\s*School applied to\s*2 in/)).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(tile(/1\s*Saved school/)).toBeVisible();
-  await expect(applications.getByRole("listitem")).toHaveCount(2);
-  // The user's own schools come first; the one applied to is no longer listed.
-  await expect(deadlines).toHaveCount(4);
-  // (Schools can share a date, so the two may come in either order.)
-  const row = (slug: string) =>
-    deadlines.filter({ has: page.locator(`a[href$="/${slug}"]`) });
-  await expect(row(slugs[0])).toContainText("Saved");
-  await expect(row(slugs[1])).toContainText("In Apply & Track");
-  const firstTwo = await deadlines
-    .getByRole("link")
-    .evaluateAll((links) =>
-      links.slice(0, 2).map((a) => a.getAttribute("href")!.split("/").pop()),
-    );
-  expect(firstTwo.sort()).toEqual([slugs[0], slugs[1]].sort());
+  await expect(schools).toContainText(
+    /1\s*Saved schools.*2\s*In Apply & Track.*1\s*Applied/,
+    { timeout: 15_000 },
+  );
   await expect(
-    page.locator(`[data-testid="deadline-row"] a[href$="/${slugs[2]}"]`),
-  ).toHaveCount(0);
+    page.getByRole("list", { name: "Your deadlines" }),
+  ).toContainText(/1\s*Completed.*Closed/);
+  // Each school is in exactly one box.
+  const row = (id: string, slug: string) =>
+    rows(id).filter({ has: page.locator(`a[href$="/${slug}"]`) });
+  for (const id of ["saved", "applied", "not-saved"]) await open(id);
+  await expect(rows("saved")).toHaveCount(1);
+  await expect(row("saved", slugs[0])).toBeVisible();
+  await expect(rows("applied")).toHaveCount(1);
+  await expect(row("applied", slugs[2])).toContainText("Applied");
+  await expect(row("not-saved", slugs[1])).toContainText("In Apply & Track");
+  await expect(row("not-saved", slugs[0])).toHaveCount(0);
+  await expect(row("not-saved", slugs[2])).toHaveCount(0);
 
   // The school list has its own page, and old dashboard links with filters open it.
   await (

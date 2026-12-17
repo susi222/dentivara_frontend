@@ -191,7 +191,7 @@ test("sign-up needs a phone number with its country code", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("new accounts confirm their email with a code before using the app", async ({
+test("no account is made until the emailed code is entered", async ({
   page,
 }, testInfo) => {
   const email = uniqueEmail(testInfo.project.name);
@@ -202,14 +202,18 @@ test("new accounts confirm their email with a code before using the app", async 
   ).toBeVisible();
   await expect(page.getByText(email)).toBeVisible();
 
-  // Nothing else opens until the email is confirmed, and the API says why.
-  for (const path of ["/dashboard", "/profile", "/login", "/"]) {
+  // No account exists yet: nobody is signed in, and the app's pages lead back to the code.
+  for (const path of ["/dashboard", "/profile"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/verify-email$/);
   }
-  const api = await page.request.get("/api/schools");
-  expect(api.status()).toBe(403);
-  expect((await api.json()).code).toBe("email_unverified");
+  expect((await page.request.get("/api/auth/me")).status()).toBe(401);
+  expect((await page.request.get("/api/schools")).status()).toBe(401);
+  // Logging in with the new email and password also leads back to the code.
+  await page.goto("/login");
+  await logIn(page, email);
+  await afterSubmit(page).toHaveURL(/\/verify-email$/);
+  await expect(page.getByText(email)).toBeVisible();
 
   // A wrong code is refused.
   await page

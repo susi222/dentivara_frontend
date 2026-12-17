@@ -8,6 +8,7 @@ import {
   X,
   ClipboardList,
   Gauge,
+  GraduationCap,
   LogIn,
   Search,
   ShieldCheck,
@@ -21,9 +22,11 @@ import { initials } from "@/components/layout/profile-menu";
 import { Pagination } from "@/components/schools/pagination";
 import { StatTiles } from "@/components/ui/stat-tiles";
 import {
+  isInstructorRole,
   ROLE_LABELS,
   type AdminUser,
   type AdminUserPage,
+  type AssignableRole,
 } from "@/lib/admin/types";
 import { api } from "@/lib/profile/api";
 import {
@@ -32,6 +35,7 @@ import {
   TIME_ZONE_LABELS,
 } from "@/lib/profile/types";
 import { displayName, formatDate, timeAgo } from "./format";
+import { RoleSelect } from "./role-select";
 
 const SEARCH_DELAY_MS = 250;
 
@@ -41,6 +45,15 @@ const EXAM_OPTIONS = Object.entries(EXAM_STATUS_LABELS).map(
 
 /** The filters, as their URL names, with the choices for each ("" = any). */
 const FILTERS = [
+  {
+    key: "role",
+    label: "Role",
+    options: [
+      { value: "user", label: ROLE_LABELS.user },
+      { value: "doctor_instructor", label: ROLE_LABELS.doctor_instructor },
+      { value: "general_instructor", label: ROLE_LABELS.general_instructor },
+    ],
+  },
   {
     key: "state",
     label: "State",
@@ -110,13 +123,14 @@ function filtersFromUrl(params: URLSearchParams): Filters {
 }
 
 /**
- * The admin's list of applicants: search by name or email, filter by state, readiness, exams,
- * applying and joined date, sort, 20 to a page. The choices are kept in the address bar.
+ * The admin's list of users (applicants and instructors): search by name or email, filter by
+ * role, state, readiness, exams, applying and joined date, sort, 20 to a page. Super admins
+ * can change each person's role from the list. The choices are kept in the address bar.
  */
 export function AdminUserList({
   superAdmin = false,
 }: {
-  /** Super admins can download the list as CSV. */
+  /** Super admins can download the list as CSV and change roles. */
   superAdmin?: boolean;
 }) {
   const searchParams = useSearchParams();
@@ -135,6 +149,18 @@ export function AdminUserList({
   });
   const [data, setData] = useState<AdminUserPage | null>(null);
   const [failed, setFailed] = useState(false);
+
+  // A role changed from the list: the row shows the new role (and its confirmation) until the
+  // list next loads; someone made an admin then moves to the Admins page.
+  function roleChanged(id: string, role: AssignableRole) {
+    setData(
+      (current) =>
+        current && {
+          ...current,
+          users: current.users.map((u) => (u.id === id ? { ...u, role } : u)),
+        },
+    );
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query.trim()), SEARCH_DELAY_MS);
@@ -325,8 +351,9 @@ export function AdminUserList({
         </p>
       ) : (
         <>
-          {/* Wide screens: a table */}
-          <div className="border-ink-100 hidden overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] lg:block">
+          {/* Wide screens: a table. If it is wider than the screen it scrolls sideways (nothing
+              is cut off), and the open arrow stays pinned to the right edge. */}
+          <div className="border-ink-100 hidden overflow-x-auto rounded-3xl border bg-white shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] lg:block">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
                 Users and their profile details
@@ -335,10 +362,10 @@ export function AdminUserList({
                 <tr>
                   {[
                     "User",
+                    "Role",
                     "Phone",
                     "Location",
-                    "iNBDE",
-                    "TOEFL",
+                    "Exams",
                     "Readiness",
                     "Schools",
                     "Last active",
@@ -346,19 +373,27 @@ export function AdminUserList({
                     <th
                       key={heading}
                       scope="col"
-                      className="px-4 py-3.5 font-semibold"
+                      className="px-3 py-3.5 font-semibold whitespace-nowrap first:pl-5"
                     >
                       {heading}
                     </th>
                   ))}
-                  <th scope="col" className="w-10 px-2">
+                  <th
+                    scope="col"
+                    className="from-aqua-50 to-aqua-100 sticky right-0 w-14 bg-gradient-to-r px-3"
+                  >
                     <span className="sr-only">Open</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {data.users.map((user) => (
-                  <UserRow key={user.id} user={user} />
+                  <UserRow
+                    key={user.id}
+                    user={user}
+                    superAdmin={superAdmin}
+                    onRoleChanged={roleChanged}
+                  />
                 ))}
               </tbody>
             </table>
@@ -368,7 +403,11 @@ export function AdminUserList({
           <ul className="space-y-3 lg:hidden">
             {data.users.map((user) => (
               <li key={user.id}>
-                <UserCard user={user} />
+                <UserCard
+                  user={user}
+                  superAdmin={superAdmin}
+                  onRoleChanged={roleChanged}
+                />
               </li>
             ))}
           </ul>
@@ -389,29 +428,64 @@ function href(user: AdminUser) {
   return `/admin/users/${user.id}`;
 }
 
-function UserRow({ user }: { user: AdminUser }) {
+type RowProps = {
+  user: AdminUser;
+  superAdmin: boolean;
+  onRoleChanged: (id: string, role: AssignableRole) => void;
+};
+
+/** The role: a dropdown for super admins, a label for admins. */
+function RoleCell({ user, superAdmin, onRoleChanged }: RowProps) {
+  if (!superAdmin) {
+    return <span className="text-ink-800">{ROLE_LABELS[user.role]}</span>;
+  }
+  return (
+    // Above the link that makes the whole row clickable.
+    <div className="relative z-10">
+      <RoleSelect
+        compact
+        role={user.role as AssignableRole}
+        account={{
+          id: user.id,
+          name: displayName(user.profile),
+          email: user.profile.email,
+        }}
+        onChanged={(role) => onRoleChanged(user.id, role)}
+      />
+    </div>
+  );
+}
+
+function UserRow(props: RowProps) {
+  const { user } = props;
   const { profile } = user;
   return (
     <tr className="border-ink-100 hover:bg-aqua-50/60 group relative border-t even:bg-[#f7fbfe]">
-      <td className="px-4 py-3">
+      <td className="py-3 pr-3 pl-5">
         <Link
           href={href(user)}
           className="flex items-center gap-3 after:absolute after:inset-0"
         >
           <Avatar name={displayName(profile)} />
-          <span className="min-w-0">
+          <span className="max-w-56 min-w-0 xl:max-w-72">
             <span className="text-ink-950 flex items-center gap-2 font-semibold group-hover:underline">
               {displayName(profile) || "No name yet"}
-              <RolePill role={user.role} />
               {user.suspendedAt && <SuspendedPill />}
               {user.deleteOn && <DeletingPill on={user.deleteOn} />}
             </span>
-            <span className="text-ink-600 block truncate">{profile.email}</span>
+            <span title={profile.email} className="text-ink-600 block truncate">
+              {profile.email}
+            </span>
           </span>
         </Link>
       </td>
-      <td className="text-ink-800 px-4 py-3">{profile.phone || <Muted />}</td>
-      <td className="text-ink-800 px-4 py-3">
+      <td className="px-3 py-3">
+        <RoleCell {...props} />
+      </td>
+      <td className="text-ink-800 px-3 py-3 whitespace-nowrap">
+        {profile.phone || <Muted />}
+      </td>
+      <td className="text-ink-800 px-3 py-3">
         {profile.state || <Muted />}
         {profile.timeZone && (
           <span className="text-ink-600 block text-xs">
@@ -419,51 +493,69 @@ function UserRow({ user }: { user: AdminUser }) {
           </span>
         )}
       </td>
-      <td className="text-ink-800 px-4 py-3">
-        {EXAM_STATUS_LABELS[profile.inbdeStatus]}
+      <td className="text-ink-800 px-3 py-3 whitespace-nowrap">
+        <span className="block">
+          <span className="text-ink-600 text-xs">iNBDE </span>
+          {EXAM_STATUS_LABELS[profile.inbdeStatus]}
+        </span>
+        <span className="block">
+          <span className="text-ink-600 text-xs">TOEFL </span>
+          {EXAM_STATUS_LABELS[profile.toeflStatus]}
+          {profile.toeflIbtScore !== null && (
+            <span className="text-ink-600 text-xs">
+              {" "}
+              (iBT {profile.toeflIbtScore})
+            </span>
+          )}
+        </span>
       </td>
-      <td className="text-ink-800 px-4 py-3">
-        {EXAM_STATUS_LABELS[profile.toeflStatus]}
-        {profile.toeflIbtScore !== null && (
-          <span className="text-ink-600 block text-xs">
-            iBT {profile.toeflIbtScore}
-          </span>
-        )}
-      </td>
-      <td className="px-4 py-3">
+      <td className="px-3 py-3 whitespace-nowrap">
         <ReadinessBar percent={user.readiness.percent} />
       </td>
-      <td className="text-ink-800 px-4 py-3 tabular-nums">
+      <td className="text-ink-800 px-3 py-3 whitespace-nowrap tabular-nums">
         {user.applicationCount} applying
         <span className="text-ink-600 block text-xs">
           {user.savedCount} saved
         </span>
       </td>
-      <td className="text-ink-800 px-4 py-3 whitespace-nowrap">
+      <td className="text-ink-800 px-3 py-3 whitespace-nowrap">
         <LastActive iso={user.lastLoginAt} />
         <span className="text-ink-600 block text-xs">
           Joined {formatDate(user.createdAt)}
         </span>
       </td>
-      <td className="px-2 py-3">
-        <ChevronRight aria-hidden="true" className="text-ink-600 size-4" />
+      {/* Pinned to the right edge, so it is always in view: opens the user's details. */}
+      <td className="group-hover:bg-aqua-50 sticky right-0 z-10 bg-white px-3 py-3 group-even:bg-[#f7fbfe] group-even:group-hover:bg-aqua-50">
+        <Link
+          href={href(user)}
+          tabIndex={-1}
+          aria-hidden="true"
+          title="Open user details"
+          className="bg-aqua-50 text-aqua-700 group-hover:bg-aqua-700 inline-flex size-9 items-center justify-center rounded-full transition-colors group-hover:text-white"
+        >
+          <ChevronRight className="size-5" />
+        </Link>
       </td>
     </tr>
   );
 }
 
-function UserCard({ user }: { user: AdminUser }) {
+function UserCard(props: RowProps) {
+  const { user, superAdmin } = props;
   const { profile } = user;
   return (
-    <Link
-      href={href(user)}
-      className="border-ink-100 hover:border-aqua-300 flex items-center gap-3 rounded-2xl border bg-white p-4 shadow-[0_12px_30px_-20px_rgb(11_53_80/0.5)]"
-    >
+    <div className="border-ink-100 hover:border-aqua-300 relative flex items-center gap-3 rounded-2xl border bg-white p-4 shadow-[0_12px_30px_-20px_rgb(11_53_80/0.5)]">
       <Avatar name={displayName(profile)} />
       <span className="min-w-0 flex-1">
         <span className="text-ink-950 flex flex-wrap items-center gap-2 font-semibold">
-          {displayName(profile) || "No name yet"}
-          <RolePill role={user.role} />
+          {/* The whole card opens the user; the role dropdown sits above this link. */}
+          <Link
+            href={href(user)}
+            className="after:absolute after:inset-0 after:rounded-2xl"
+          >
+            {displayName(profile) || "No name yet"}
+          </Link>
+          {!superAdmin && <RolePill role={user.role} />}
           {user.suspendedAt && <SuspendedPill />}
           {user.deleteOn && <DeletingPill on={user.deleteOn} />}
         </span>
@@ -476,12 +568,17 @@ function UserCard({ user }: { user: AdminUser }) {
             Active: <LastActive iso={user.lastLoginAt} />
           </span>
         </span>
+        {superAdmin && (
+          <span className="mt-3 block">
+            <RoleCell {...props} />
+          </span>
+        )}
       </span>
       <ChevronRight
         aria-hidden="true"
         className="text-ink-600 size-5 shrink-0"
       />
-    </Link>
+    </div>
   );
 }
 
@@ -506,15 +603,19 @@ export function Avatar({
 
 export function RolePill({ role }: { role: AdminUser["role"] }) {
   if (role === "user") return null;
+  const instructor = isInstructorRole(role);
+  const Icon = instructor ? GraduationCap : ShieldCheck;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-sans text-[11px] font-semibold tracking-normal ${
         role === "super_admin"
           ? "bg-amber-100 text-amber-800"
-          : "bg-sky-50 text-sky-700"
+          : instructor
+            ? "bg-violet-50 text-violet-700"
+            : "bg-sky-50 text-sky-700"
       }`}
     >
-      <ShieldCheck aria-hidden="true" className="size-3" />
+      <Icon aria-hidden="true" className="size-3" />
       {ROLE_LABELS[role]}
     </span>
   );

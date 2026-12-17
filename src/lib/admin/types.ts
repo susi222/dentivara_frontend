@@ -1,12 +1,46 @@
 import type { Application, Profile, Readiness } from "@/lib/profile/types";
 
-export type Role = "user" | "admin" | "super_admin";
+export type Role =
+  "user" | "admin" | "super_admin" | "doctor_instructor" | "general_instructor";
 
 export const ROLE_LABELS: Record<Role, string> = {
-  user: "Applicant",
+  user: "User",
   admin: "Admin",
   super_admin: "Super admin",
+  doctor_instructor: "Doctor instructor",
+  general_instructor: "General instructor",
 };
+
+/** The roles a super admin can give with the role dropdown, in its order. */
+export const ASSIGNABLE_ROLES = [
+  "user",
+  "admin",
+  "doctor_instructor",
+  "general_instructor",
+] as const satisfies readonly Role[];
+export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
+
+/** What a role gets, for the "are you sure" question before changing it. */
+export const ROLE_ACCESS: Record<AssignableRole, string> = {
+  user: "They will use the applicant pages (dashboard, schools, applications).",
+  admin: "They will use the admin area and can see every user's profile.",
+  doctor_instructor: "They will see the doctor instructor home page.",
+  general_instructor: "They will see the general instructor home page.",
+};
+
+/** Doctor and general instructors have their own home page, /instructor. */
+export function isInstructorRole(role: string | undefined | null): boolean {
+  return role === "doctor_instructor" || role === "general_instructor";
+}
+
+/** Where an account starts after signing in. */
+export function homeFor(role: string | undefined | null): string {
+  return isAdminRole(role)
+    ? "/admin"
+    : isInstructorRole(role)
+      ? "/instructor"
+      : "/dashboard";
+}
 
 /** Admins and super admins can open the admin pages. */
 export function isAdminRole(role: string | undefined | null): boolean {

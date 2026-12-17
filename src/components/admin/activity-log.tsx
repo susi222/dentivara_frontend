@@ -23,6 +23,7 @@ import {
   Trash2,
   ShieldAlert,
   UserCheck,
+  UserCog,
   UserMinus,
   UserPlus,
   type LucideIcon,
@@ -43,6 +44,7 @@ type Action =
   | "admin_removed"
   | "admin_promoted"
   | "admin_demoted"
+  | "role_changed"
   | "password_changed"
   | "account_suspended"
   | "account_reactivated"
@@ -133,12 +135,13 @@ const FILTERS: { label: string; actions: Action[] }[] = [
   },
   { label: "Profile views", actions: ["user_viewed"] },
   {
-    label: "Admin changes",
+    label: "Admin and role changes",
     actions: [
       "admin_added",
       "admin_removed",
       "admin_promoted",
       "admin_demoted",
+      "role_changed",
     ],
   },
   {
@@ -178,6 +181,7 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   admin_removed: { icon: UserMinus, tone: "bg-amber-50 text-amber-700" },
   admin_promoted: { icon: UserPlus, tone: "bg-aqua-50 text-aqua-700" },
   admin_demoted: { icon: UserMinus, tone: "bg-amber-50 text-amber-700" },
+  role_changed: { icon: UserCog, tone: "bg-violet-50 text-violet-700" },
   account_suspended: { icon: Ban, tone: "bg-amber-50 text-amber-700" },
   account_reactivated: {
     icon: RotateCcw,
@@ -298,6 +302,13 @@ function describe(entry: Entry): ReactNode {
       return (
         <>
           {actor} made {target} an admin
+        </>
+      );
+    case "role_changed":
+      // The detail chip says from which role to which.
+      return (
+        <>
+          {actor} changed {target}&apos;s role
         </>
       );
     case "admin_demoted":

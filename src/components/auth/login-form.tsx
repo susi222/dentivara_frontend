@@ -22,6 +22,11 @@ export function LoginForm({ notice }: { notice?: ReactNode }) {
   const [state, action, pending] = useActionState<AuthFormState, FormData>(
     async (_previous, formData) => {
       const error = await submitAuthForm("/api/auth/login", formData);
+      // They signed up but never entered the emailed code: no account yet, so back to it.
+      if (error?.code === "verify_email") {
+        router.push("/verify-email");
+        return {};
+      }
       if (error) return error;
       // Back to the page they were sent here from (?next=), if it's a page on this site;
       // otherwise the dashboard. Every account signs in here; the proxy sends admins on to

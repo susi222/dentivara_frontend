@@ -21,9 +21,9 @@ export default function AdminPage() {
             {(viewer) => (
               <>
                 <PageHero title="Users" art={<ProfileArt className="w-full" />}>
-                  Every applicant who has signed up, with the details from their
-                  profile. Open a user to see their full profile and the schools
-                  they&apos;re applying to.
+                  Everyone who has signed up (applicants and instructors), with
+                  the details from their profile. Open a user to see their full
+                  profile and the schools they&apos;re applying to.
                 </PageHero>
                 <div className="mx-auto w-full max-w-6xl px-5 pt-2 pb-10 sm:px-8">
                   <AdminUserList superAdmin={viewer.role === "super_admin"} />

@@ -5,6 +5,7 @@ import {
   test,
   type APIRequestContext,
   type Browser,
+  type Locator,
   type Page,
 } from "@playwright/test";
 import { afterSubmit, logIn, logOut, password, registerUser } from "./helpers";
@@ -28,6 +29,10 @@ import { afterSubmit, logIn, logOut, password, registerUser } from "./helpers";
 
 const ID = `team-${process.env.E2E_RUN_ID}`;
 const email = (who: string) => `${ID}-${who}@example.com`;
+// The tests after the "25 users" group use their own prefix, so the group's counts (which
+// search for ID) never include their accounts, whatever order the tests run in.
+const SOLO = `solo-${process.env.E2E_RUN_ID}-`;
+const soloEmail = (who: string) => `${SOLO}${who}@example.com`;
 
 // ---------------------------------------------------------------- the accounts
 
@@ -279,10 +284,12 @@ type ApiUser = {
 };
 
 /** This run's applicants as the admin list shows them (all pages). */
-async function listed(api: APIRequestContext, query = "") {
+async function listed(api: APIRequestContext, query = "", prefix = `${ID}-`) {
   const users: ApiUser[] = [];
   for (let page = 1; ; page++) {
-    const res = await api.get(`/api/admin/users?q=${ID}-&page=${page}${query}`);
+    const res = await api.get(
+      `/api/admin/users?q=${prefix}&page=${page}${query}`,
+    );
     await ok(res, "admin users");
     const data = await res.json();
     users.push(...data.users);
@@ -781,7 +788,11 @@ test.describe("25 users, mixed roles and statuses", () => {
       (r) => r.length > 1,
     );
     const action = header.findIndex((h) => /action/i.test(h));
-    const mine = rows.filter((r) => r.join(",").includes(`${ID}-`));
+    // This group's entries; not the later tests', even when one of these admins did them.
+    const mine = rows.filter((r) => {
+      const line = r.join(",");
+      return line.includes(`${ID}-`) && !line.includes(SOLO);
+    });
     const count = (name: string) =>
       mine.filter((r) => r[action] === name).length;
 
@@ -918,78 +929,136 @@ test.describe("25 users, mixed roles and statuses", () => {
   });
 });
 
-test("super admin: makes an existing user an admin, then a regular user again", async ({
+test("super admin: the Role dropdown moves a user through every role, and each role gets its own pages", async ({
   page,
   browser,
 }) => {
-  test.setTimeout(120_000);
-  const mail = email("promoted");
+  test.setTimeout(180_000);
+  const mail = soloEmail("promoted");
   const name = "Promo Person";
 
-  // Someone signs up as a normal applicant and confirms their email.
+  // Someone signs up as a normal user and confirms their email.
   const ctx = await browser.newContext();
   const person = await ctx.newPage();
   await registerUser(person, name, mail);
+  // A user can't open the instructor home.
+  await person.goto("/instructor");
+  await expect(person).toHaveURL(/\/dashboard/);
 
-  // A super admin opens them under Users and chooses Make admin.
+  /** Signs the person in again (a role change signs them out) and checks where they land. */
+  async function signsInTo(url: RegExp) {
+    await person.context().clearCookies();
+    await person.goto("/login");
+    await logIn(person, mail, password);
+    await afterSubmit(person).toHaveURL(url);
+  }
+  /** Picks a role in a Role dropdown and accepts the "are you sure" question. */
+  async function pick(select: Locator, role: string) {
+    page.once("dialog", (d) => void d.accept());
+    await select.selectOption({ label: role });
+  }
+
+  // 1. User -> Doctor instructor, on the user's page.
   await asSuper(page);
-  const { users } = await listed(page.request);
+  const { users } = await listed(page.request, "", SOLO);
   const id = users.find((u) => u.profile.email === mail)?.id;
   expect(id, `${mail} in the admin list`).toBeTruthy();
   await page.goto(`/admin/users/${id}`);
-  page.once("dialog", (d) => void d.accept());
-  await page.getByRole("button", { name: "Make admin" }).click();
+  const roleOnPage = page.getByLabel("Role", { exact: true });
+  await expect(roleOnPage).toHaveValue("user");
+  await pick(roleOnPage, "Doctor instructor");
+  await expect(
+    page.getByText(`${name} is now a doctor instructor.`),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(roleOnPage).toHaveValue("doctor_instructor");
+
+  // They were signed out; next time they get the doctor instructor home, and only that.
+  await signsInTo(/\/instructor$/);
+  await expect(
+    person.getByRole("heading", { name: "Doctor instructor home" }),
+  ).toBeVisible();
+  await person.goto("/dashboard");
+  await expect(person).toHaveURL(/\/instructor$/);
+  await person.goto("/schools");
+  await expect(person).toHaveURL(/\/instructor$/);
+
+  // 2. Doctor instructor -> General instructor, from the Users list.
+  await page.goto(
+    `/admin?role=doctor_instructor&q=${encodeURIComponent(mail)}`,
+  );
+  const roleInList = page
+    .getByLabel(`Role of ${name}`)
+    .filter({ visible: true });
+  await expect(roleInList).toHaveValue("doctor_instructor");
+  await pick(roleInList, "General instructor");
+  await expect(
+    page.getByText("Role saved.").filter({ visible: true }),
+  ).toBeVisible({ timeout: 15_000 });
+  expect(
+    (await listed(page.request, "&role=general_instructor", SOLO)).users.some(
+      (u) => u.profile.email === mail,
+    ),
+  ).toBe(true);
+  await signsInTo(/\/instructor$/);
+  await expect(
+    person.getByRole("heading", { name: "General instructor home" }),
+  ).toBeVisible();
+
+  // 3. General instructor -> Admin: they move to the Admins page and get the admin area.
+  await page.goto(`/admin/users/${id}`);
+  await pick(page.getByLabel("Role", { exact: true }), "Admin");
   await expect(page.getByText(`${name} is now an admin.`)).toBeVisible({
     timeout: 15_000,
   });
   expect(
     (await staffList(page.request)).find((s) => s.email === mail)?.role,
   ).toBe("admin");
-  // They're no longer in the applicant list.
   expect(
-    (await listed(page.request)).users.some((u) => u.profile.email === mail),
+    (await listed(page.request, "", SOLO)).users.some(
+      (u) => u.profile.email === mail,
+    ),
   ).toBe(false);
+  await signsInTo(/\/admin$/);
+  await person.goto("/instructor");
+  await expect(person).toHaveURL(/\/admin$/);
 
-  // They were signed out; their next sign-in opens the admin area.
-  await person.context().clearCookies();
-  await person.goto("/login");
-  await logIn(person, mail, password);
-  await afterSubmit(person).toHaveURL(/\/admin$/);
-
-  // Back to a regular user from the Admin accounts page.
+  // 4. Admin -> User, from the Admins page: back to their own dashboard, data intact.
   await page.goto("/admin/staff");
-  page.once("dialog", (d) => void d.accept());
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: mail })
-    .getByRole("button", { name: "Make regular user" })
-    .click();
-  await expect(page.getByText(`${name} is now a regular user.`)).toBeVisible({
-    timeout: 15_000,
-  });
+  await pick(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: mail })
+      .getByLabel(`Role of ${name}`),
+    "User",
+  );
+  await expect(
+    page.getByText(`${name} is now a user and is listed under Users.`),
+  ).toBeVisible({ timeout: 15_000 });
   expect((await staffList(page.request)).some((s) => s.email === mail)).toBe(
     false,
   );
+  await signsInTo(/\/dashboard/);
 
-  // Signed out again; next time they land on their own dashboard, data intact.
-  await person.context().clearCookies();
-  await person.goto("/login");
-  await logIn(person, mail, password);
-  await afterSubmit(person).toHaveURL(/\/dashboard/);
-
-  // Both changes are in the activity log.
+  // Every change is in the activity log, with from which role to which.
   const log = await page.request.get(
-    "/api/admin/activity?actions=admin_promoted,admin_demoted",
+    "/api/admin/activity?actions=role_changed",
   );
   await ok(log, "activity");
   const entries = (await log.json()).entries as {
     action: string;
     targetEmail: string;
+    detail: string | null;
   }[];
-  const mine = entries.filter((e) => e.targetEmail === mail);
-  expect(mine.map((e) => e.action).sort()).toEqual([
-    "admin_demoted",
-    "admin_promoted",
+  expect(
+    entries
+      .filter((e) => e.targetEmail === mail)
+      .map((e) => e.detail)
+      .reverse(),
+  ).toEqual([
+    "from User to Doctor instructor",
+    "from Doctor instructor to General instructor",
+    "from General instructor to Admin",
+    "from Admin to User",
   ]);
   await ctx.close();
 });
@@ -999,7 +1068,7 @@ test("every applicant action shows in their activity: admins see it, super admin
   browser,
 }) => {
   test.setTimeout(150_000);
-  const mail = email("tracked");
+  const mail = soloEmail("tracked");
   const name = "Tracked Person";
   const school = "university-of-california-los-angeles-school-of-dentistry";
   const schoolName =
@@ -1033,7 +1102,7 @@ test("every applicant action shows in their activity: admins see it, super admin
   const admin = {
     first: "Tracking",
     last: "Admin",
-    email: email("tracking-admin"),
+    email: soloEmail("tracking-admin"),
   };
   const created = await page.request.post("/api/admin/staff", {
     data: {
@@ -1044,7 +1113,7 @@ test("every applicant action shows in their activity: admins see it, super admin
     },
   });
   expect([201, 409]).toContain(created.status());
-  const { users } = await listed(page.request);
+  const { users } = await listed(page.request, "", SOLO);
   const id = users.find((u) => u.profile.email === mail)?.id;
   expect(id, `${mail} in the admin list`).toBeTruthy();
 
@@ -1061,7 +1130,7 @@ test("every applicant action shows in their activity: admins see it, super admin
     "updated their profile",
     "time zone",
     "removed a school from their saved list",
-    "confirmed their email",
+    // The account is only made once the email is confirmed, so one line says both.
     "signed up",
   ]) {
     await expect(activity.getByText(line).first()).toBeVisible({
