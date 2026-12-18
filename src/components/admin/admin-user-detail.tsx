@@ -179,9 +179,10 @@ function Detail({
   return (
     <>
       {/* Header: who this is */}
-      <header className="border-ink-100 flex flex-wrap items-center gap-5 rounded-3xl border bg-white bg-[radial-gradient(ellipse_at_right,#dff1fc,transparent_55%)] p-5 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-6">
+      {/* On phones the avatar and ring share the first row and the details get the full width. */}
+      <header className="border-ink-100 flex flex-wrap items-center justify-between gap-5 rounded-3xl border bg-white bg-[radial-gradient(ellipse_at_right,#dff1fc,transparent_55%)] p-5 shadow-[0_16px_40px_-24px_rgb(11_53_80/0.5)] sm:p-6">
         <Avatar name={name} large />
-        <div className="min-w-0 flex-1">
+        <div className="order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-0">
           <h1 className="font-display text-ink-950 flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
             {name || "No name yet"}
             <RolePill role={user.role} />
@@ -189,7 +190,7 @@ function Detail({
           <p className="text-ink-600 mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Mail aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate">{p.email}</span>
+              <span className="wrap-anywhere">{p.email}</span>
             </span>
             <span>Joined {formatDate(user.createdAt)}</span>
             <span>Last signed in: {timeAgo(user.lastLoginAt)}</span>
