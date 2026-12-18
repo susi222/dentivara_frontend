@@ -3,6 +3,7 @@
 import {
   startTransition,
   useCallback,
+  useRef,
   useState,
   type ChangeEvent,
   type FocusEvent,
@@ -14,7 +15,9 @@ import type { AuthField, AuthFormState } from "@/lib/auth/validation";
 type FieldErrors = Partial<Record<AuthField, string[]>>;
 
 function fieldName(target: EventTarget): AuthField | null {
-  return target instanceof HTMLInputElement && target.name
+  return (target instanceof HTMLInputElement ||
+    target instanceof HTMLSelectElement) &&
+    target.name
     ? (target.name as AuthField)
     : null;
 }
@@ -64,12 +67,21 @@ export function useLiveValidation(
   // Before the page's JavaScript has loaded, typing changes the fields without telling React.
   // When the form is attached (just after loading), treat whatever is already there as typed,
   // so the checks catch up straight away instead of at the next key press.
+  const formRef = useRef<HTMLFormElement | null>(null);
   const catchUp = useCallback((form: HTMLFormElement | null) => {
+    formRef.current = form;
     if (!form) return;
     const typed = Array.from(form.elements)
-      .filter((el): el is HTMLInputElement => el instanceof HTMLInputElement)
       .filter(
-        (el) => el.name && (el.type === "checkbox" ? el.checked : el.value),
+        (el): el is HTMLInputElement | HTMLSelectElement =>
+          el instanceof HTMLInputElement || el instanceof HTMLSelectElement,
+      )
+      .filter(
+        (el) =>
+          el.name &&
+          (el instanceof HTMLInputElement && el.type === "checkbox"
+            ? el.checked
+            : el.value),
       )
       .map((el) => el.name as AuthField);
     if (typed.length === 0) return;
@@ -105,6 +117,18 @@ export function useLiveValidation(
       // Calling the action ourselves (instead of the native submit) keeps what the user typed.
       const formData = new FormData(form);
       startTransition(() => action(formData));
+    },
+    /**
+     * For fields set without typing (e.g. the phone's Country list): checks the form again,
+     * once the new value is on the page, and shows that field's messages.
+     */
+    touch(name: AuthField) {
+      setTimeout(() => {
+        if (!formRef.current) return;
+        activate(name);
+        setEditedAfter((current) => ({ ...current, [name]: serverState }));
+        validate(formRef.current);
+      }, 0);
     },
     /** Latest typed value of a field (for live UI such as the password checklist). */
     valueOf(name: AuthField): string {

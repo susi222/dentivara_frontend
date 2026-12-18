@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phoneProblem } from "./phone";
 
 /** Longest email address allowed (the standard's limit), and longest part before the @. */
 export const EMAIL_MAX = 254;
@@ -144,34 +145,8 @@ export const personName = (label: string) =>
         }),
     );
 
-/** Phone number messages, the same as the backend's (backend/src/auth/phone.ts). */
-export const PHONE_REQUIRED = "Enter your phone number.";
-export const PHONE_FORMAT =
-  "Enter your phone number with its country code, e.g. +1 555 123 4567 or +91 98765 43210.";
-export const PHONE_MAX = 30;
-
-/**
- * A phone number with its country code: starts with +, then digits with optional spaces,
- * brackets, dots or hyphens; 8 to 15 digits in all. Each number may belong to one account only
- * (the backend checks that, ignoring how it is spaced).
- */
-export const phoneNumber = z
-  .string({ error: PHONE_REQUIRED })
-  .trim()
-  // One message at a time, as one check: a stopping check here (abort) would also skip the
-  // form's other checks, such as "Passwords do not match".
-  .superRefine((value, ctx) => {
-    const problem = phoneProblem(value);
-    if (problem) ctx.addIssue({ code: "custom", message: problem });
-  });
-
-function phoneProblem(value: string): string | null {
-  if (!value) return PHONE_REQUIRED;
-  if (value.length > PHONE_MAX) return "Phone number is too long.";
-  if (!/^\+[\d\s().-]+$/.test(value)) return PHONE_FORMAT;
-  const digits = value.replace(/\D/g, "").length;
-  return digits >= 8 && digits <= 15 ? null : PHONE_FORMAT;
-}
+/** Phone number rules, by country: see ./phone.ts. */
+export { PHONE_MAX, PHONE_REQUIRED } from "./phone";
 
 /** The sign-up consent box. The browser form sends "true"; JSON clients may send true. */
 export const TERMS_ERROR =
@@ -185,7 +160,9 @@ export const registerSchema = z
     firstName: personName("First name"),
     lastName: personName("Last name"),
     email,
-    phone: phoneNumber,
+    // The country code (from the list) and the number typed next to it, checked together below.
+    phoneCountry: z.string().optional(),
+    phone: z.string().optional(),
     password: newPassword,
     confirmPassword: z
       .string()
@@ -206,6 +183,21 @@ export const registerSchema = z
       );
     },
   })
+  // One message at a time, on the list or the number box. `when` runs it even while other
+  // fields are still invalid, so it shows while the user types.
+  .superRefine(
+    (data, ctx) => {
+      const problem = phoneProblem(data.phoneCountry, data.phone);
+      if (problem) {
+        ctx.addIssue({
+          code: "custom",
+          message: problem.message,
+          path: [problem.field],
+        });
+      }
+    },
+    { when: () => true },
+  )
   .refine((data) => !passwordHasEmail(data.password, data.email), {
     error: PASSWORD_HAS_EMAIL,
     path: ["password"],
@@ -233,6 +225,7 @@ export type AuthField =
   | "firstName"
   | "lastName"
   | "email"
+  | "phoneCountry"
   | "phone"
   | "password"
   | "confirmPassword"
@@ -254,6 +247,7 @@ export type AuthFormState = {
     firstName?: string;
     lastName?: string;
     email?: string;
+    phoneCountry?: string;
     phone?: string;
   };
 };

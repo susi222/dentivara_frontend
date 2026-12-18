@@ -42,6 +42,8 @@ import {
   type ProfileUpdate,
   type Readiness,
 } from "@/lib/profile/types";
+import { PhoneFields } from "@/components/auth/phone-fields";
+import { internationalPhone, phoneProblem, splitPhone } from "@/lib/auth/phone";
 import { YourData } from "./your-data";
 
 type Editable = keyof ProfileUpdate;
@@ -58,8 +60,6 @@ const NUMBER_FIELDS = new Set<Editable>([
   "lettersCount",
 ]);
 const NULLABLE_TEXT = new Set<Editable>(["state", "gender", "timeZone"]);
-/** Required: it can be changed but not cleared. */
-const PHONE_REQUIRED = "Enter your phone number.";
 
 /** Autosave waits this long after the last change (typing a score, a name…). */
 const SAVE_DELAY_MS = 700;
@@ -202,7 +202,12 @@ export function ProfileEditor({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [showSteps, setShowSteps] = useState(false);
-  const [phoneTouched, setPhoneTouched] = useState(false);
+  /**
+   * The phone as its two boxes (country code, number). A valid number goes into the draft and
+   * saves; while it isn't valid, the saved number stays and the boxes say what's wrong.
+   */
+  const [phoneParts, setPhoneParts] = useState({ country: "", number: "" });
+  const [phoneEdited, setPhoneEdited] = useState(false);
   /**
    * Values the server refused (e.g. an invalid phone number). They are left out of the next
    * save, so the user's other changes still save, until the user edits that field again.
@@ -217,6 +222,7 @@ export function ProfileEditor({
       .then((data) => {
         setLoaded(data);
         setDraft(toDraft(data.profile));
+        setPhoneParts(splitPhone(data.profile.phone));
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -341,6 +347,15 @@ export function ProfileEditor({
     }
   }
 
+  function changePhone(country: string, number: string) {
+    setPhoneParts({ country, number });
+    setPhoneEdited(true);
+    // A message from the server (e.g. "already used") is about the number before this edit.
+    setErrors((e) => ({ ...e, phone: undefined }));
+    const international = internationalPhone(country, number);
+    if (international) set("phone", international);
+  }
+
   function retry() {
     failedKey.current = null;
     setSaveState("idle");
@@ -365,17 +380,19 @@ export function ProfileEditor({
           return check && draft[check] !== true;
         })
       : SECTIONS.find((s) => s.step === nextKey);
-  const phoneCleared = Boolean(profile.phone) && text("phone").trim() === "";
+  const phoneIssue = phoneEdited
+    ? phoneProblem(phoneParts.country, phoneParts.number)
+    : null;
   // What the header shows. Unsaved edits count as "saving" (autosave is on its way) unless the
   // last attempt failed; with nothing left to save, only a refused
-  // value or a cleared phone number still needs the user.
+  // value or a phone number that isn't valid yet still needs the user.
   const status: SaveState = dirty
     ? saveState === "invalid" || saveState === "error"
       ? saveState
       : "saving"
     : saveState === "saving"
       ? "saving"
-      : hasRefused || phoneCleared
+      : hasRefused || phoneIssue
         ? "invalid"
         : "saved";
 
@@ -574,24 +591,21 @@ export function ProfileEditor({
                     readOnly
                     hint="Your sign-in email can't be changed here."
                   />
-                  <TextInput
-                    {...field("phone")}
-                    errors={
-                      errors.phone ??
-                      (text("phone").trim() === "" &&
-                      (phoneTouched || profile.phone)
-                        ? [PHONE_REQUIRED]
-                        : undefined)
-                    }
-                    hint="Required, with your country code (e.g. +1 or +91), so schools and mentors can reach you."
-                    onBlur={() => setPhoneTouched(true)}
-                    required
+                  <PhoneFields
+                    id="profile-phone"
+                    look="profile"
                     label="Phone"
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+1 555 123 4567"
-                    value={text("phone")}
-                    onChange={(v) => set("phone", v)}
+                    required
+                    country={phoneParts.country}
+                    number={phoneParts.number}
+                    onCountryChange={(c) => changePhone(c, phoneParts.number)}
+                    onNumberChange={(n) => changePhone(phoneParts.country, n)}
+                    error={
+                      errors.phone
+                        ? { field: "phone", message: errors.phone[0] }
+                        : phoneIssue
+                    }
+                    hint="Required, so schools and mentors can reach you. Choose the country code, then type your mobile number."
                   />
                   <Select
                     {...field("state")}

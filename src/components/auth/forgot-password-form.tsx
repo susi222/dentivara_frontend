@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { EMAIL_MAX, PASSWORD_RULES } from "@/lib/auth/validation";
+import { CodeInput } from "./code-input";
 import { FormField } from "./form-field";
 import { Notice } from "./notice";
 import { PasswordChecklist } from "./password-checklist";
@@ -198,14 +199,7 @@ export function ForgotPasswordForm() {
       </div>
       {message && <Notice tone="error">{message}</Notice>}
       {resent && <Notice tone="success">We&apos;ve sent a new code.</Notice>}
-      <FormField
-        id="code"
-        label="6-digit code"
-        autoComplete="one-time-code"
-        inputMode="numeric"
-        maxLength={7}
-        errors={errors.code}
-      />
+      <CodeInput id="code" errors={errors.code} />
       {/* Laid out like sign-up: the two passwords side by side, the rules on one line. */}
       <div className="space-y-2">
         <div className="grid gap-4 sm:grid-cols-2">

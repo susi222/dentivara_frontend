@@ -54,8 +54,9 @@ describe("VerifyEmailForm", () => {
   it("opens the dashboard once the code is right", async () => {
     fetchMock.mockReturnValueOnce(respond(200, { user: {} }));
     render(<VerifyEmailForm email="priya@example.com" />);
+    // No button press: the code is checked as soon as the sixth digit is in.
     await userEvent.type(codeInput(), "482 913");
-    await confirm();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/auth/verify-email");
     expect(JSON.parse(init.body)).toEqual({ code: "482913" });
@@ -73,10 +74,30 @@ describe("VerifyEmailForm", () => {
     );
     render(<VerifyEmailForm email="priya@example.com" />);
     await userEvent.type(codeInput(), "111111");
-    await confirm();
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(codeInput()).toHaveAttribute("aria-invalid", "true");
     expect(push).not.toHaveBeenCalled();
+    // The button still sends it again (e.g. after a new code was emailed).
+    fetchMock.mockReturnValueOnce(respond(200, { user: {} }));
+    await confirm();
+    await vi.waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/dashboard?welcome=1"),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("pasting the code from the email checks it straight away", async () => {
+    fetchMock.mockReturnValueOnce(respond(200, { user: {} }));
+    render(<VerifyEmailForm email="priya@example.com" />);
+    await userEvent.click(codeInput());
+    await userEvent.paste("287387");
+    await vi.waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/dashboard?welcome=1"),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      code: "287387",
+    });
   });
 
   it("lets them ask for a new code after a minute", async () => {

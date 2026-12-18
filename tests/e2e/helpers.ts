@@ -25,11 +25,20 @@ export const confirmInput = (page: Page) =>
 export const emailCode = () => process.env.E2E_EMAIL_CODE ?? "246810";
 
 let phones = 0;
-/** A phone number no other test account uses: +1 and 10 digits. */
+/** A mobile number no other test account uses: an India one, "+91 98xxx xxxxx". */
 export function uniquePhone() {
-  const digits = `${Date.now() % 1e7}`.padStart(7, "0");
-  phones = (phones + 1) % 100;
-  return `+1 ${`${phones}`.padStart(2, "0")}${process.pid % 10} ${digits}`;
+  const time = `${Date.now() % 1e6}`.padStart(6, "0");
+  phones = (phones + 1) % 10;
+  const digits = `98${phones}${process.pid % 10}${time}`;
+  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+}
+
+/**
+ * Fills the sign-up's phone box with an international number ("+91 98765 43210"): typed with
+ * its + code, the number picks its country by itself, as when someone pastes it.
+ */
+export async function fillPhone(page: Page, phone: string) {
+  await page.getByLabel("Phone number").fill(phone);
 }
 
 /**
@@ -48,7 +57,7 @@ export async function registerUser(
   await page.getByLabel("First name").fill(firstName);
   await page.getByLabel("Last name").fill(rest.join(" "));
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Phone number").fill(phone);
+  await fillPhone(page, phone);
   await passwordInput(page).fill(password);
   await confirmInput(page).fill(password);
   await termsBox(page).check();
@@ -56,11 +65,10 @@ export async function registerUser(
   if (confirm) await confirmEmail(page);
 }
 
-/** On /verify-email: enters the emailed code, then waits for the dashboard. */
+/** On /verify-email: enters the emailed code (checked as soon as it's in), then waits for the dashboard. */
 export async function confirmEmail(page: Page) {
   await afterSubmit(page).toHaveURL(/\/verify-email$/);
   await page.getByLabel("6-digit code").fill(emailCode());
-  await page.getByRole("button", { name: "Confirm email" }).click();
   await afterSubmit(page).toHaveURL(/\/dashboard/);
 }
 

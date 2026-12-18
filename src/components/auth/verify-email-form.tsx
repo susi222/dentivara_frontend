@@ -4,7 +4,7 @@ import { MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { logOut, redirectToLogin } from "@/lib/auth/client";
-import { FormField } from "./form-field";
+import { CodeInput } from "./code-input";
 import { Notice } from "./notice";
 import { SubmitButton } from "./submit-button";
 
@@ -46,10 +46,18 @@ export function VerifyEmailForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    await check(
+      String(new FormData(event.currentTarget).get("code") ?? "").replace(
+        /\s+/g,
+        "",
+      ),
+    );
+  }
+
+  /** Checks the code: from the button, or on its own as soon as all six boxes are filled. */
+  async function check(code: string) {
+    if (pending) return;
     setMessage(null);
-    const code = String(
-      new FormData(event.currentTarget).get("code") ?? "",
-    ).replace(/\s+/g, "");
     if (!code) return setError("Enter the code from the email.");
     if (!/^\d{6}$/.test(code)) return setError("The code is 6 digits.");
     setError(undefined);
@@ -152,14 +160,10 @@ export function VerifyEmailForm({
         </div>
       </div>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
-      <FormField
+      <CodeInput
         id="code"
-        label="6-digit code"
-        autoComplete="one-time-code"
-        inputMode="numeric"
-        autoCapitalize="none"
-        maxLength={7}
         errors={error ? [error] : undefined}
+        onComplete={(code) => void check(code)}
       />
       <SubmitButton
         pending={pending}

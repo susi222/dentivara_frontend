@@ -161,7 +161,8 @@ function makePersona(i: number): Persona {
         ? "Featherstonehaugh-Montgomery"
         : `${last} ${String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26))}`,
     // Every account has a phone number (asked at sign-up), each one different.
-    phone: `+1 (555) 01${String(i).padStart(2, "0")}-2000`,
+    // Written as the site stores it (the standard international form), so the pages show it as is.
+    phone: `+1 202 555 ${1000 + i}`,
     state,
     timeZone: state && i % 2 === 0 ? ZONE[state] : null,
     gender: GENDERS[i % GENDERS.length],

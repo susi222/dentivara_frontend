@@ -4,17 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { submitAuthForm } from "@/lib/auth/client";
+import { internationalPhone } from "@/lib/auth/phone";
 import {
   EMAIL_MAX,
   NAME_MAX,
   PASSWORD_RULES,
-  PHONE_MAX,
   registerSchema,
   type AuthFormState,
 } from "@/lib/auth/validation";
 import { FormField } from "./form-field";
 import { Notice } from "./notice";
 import { PasswordChecklist } from "./password-checklist";
+import { PhoneFields } from "./phone-fields";
 import { SubmitButton } from "./submit-button";
 import { useLiveValidation } from "./use-live-validation";
 
@@ -27,8 +28,23 @@ export function RegisterForm() {
   const [created, setCreated] = useState(false);
   const [state, action, pending] = useActionState<AuthFormState, FormData>(
     async (_previous, formData) => {
-      const error = await submitAuthForm("/api/auth/register", formData);
-      if (error) return error;
+      // The server gets one international number ("+91 98765 43210") built from the country
+      // code and the number typed next to it.
+      const country = String(formData.get("phoneCountry") ?? "");
+      const number = String(formData.get("phone") ?? "");
+      const body = new FormData();
+      for (const [key, value] of formData) {
+        if (key !== "phoneCountry") body.append(key, value);
+      }
+      body.set("phone", internationalPhone(country, number) ?? number);
+      const error = await submitAuthForm("/api/auth/register", body);
+      // Re-filled as they typed them (the number without its country code).
+      if (error) {
+        return {
+          ...error,
+          values: { ...error.values, phoneCountry: country, phone: number },
+        };
+      }
       // Next they enter the code emailed to them. Until that page opens (or if the connection
       // drops on the way), the form says so with a way to continue.
       setCreated(true);
@@ -38,6 +54,12 @@ export function RegisterForm() {
     {},
   );
   const { catchUp, ...form } = useLiveValidation(registerSchema, state, action);
+  const [phoneCountry, setPhoneCountry] = useState(
+    state.values?.phoneCountry ?? "",
+  );
+  const [phone, setPhone] = useState(state.values?.phone ?? "");
+  const countryError = form.errorsFor("phoneCountry")?.[0];
+  const phoneError = form.errorsFor("phone")?.[0];
   const passwordErrors = form.errorsFor("password");
   const termsError = form.errorsFor("acceptTerms")?.[0];
   // The password rules appear once they start on the password (or try to submit).
@@ -126,16 +148,22 @@ export function RegisterForm() {
         defaultValue={state.values?.email}
         errors={form.errorsFor("email")}
       />
-      <FormField
+      <PhoneFields
         id="phone"
-        label="Phone number"
-        type="tel"
-        autoComplete="tel"
-        inputMode="tel"
-        maxLength={PHONE_MAX}
-        defaultValue={state.values?.phone}
-        hint="With your country code, e.g. +1 555 123 4567 or +91 98765 43210."
-        errors={form.errorsFor("phone")}
+        country={phoneCountry}
+        number={phone}
+        onCountryChange={(code) => {
+          setPhoneCountry(code);
+          form.touch("phoneCountry");
+        }}
+        onNumberChange={setPhone}
+        error={
+          countryError
+            ? { field: "phoneCountry", message: countryError }
+            : phoneError
+              ? { field: "phone", message: phoneError }
+              : null
+        }
       />
       <div className="space-y-2">
         <div className="grid gap-4 sm:grid-cols-2">

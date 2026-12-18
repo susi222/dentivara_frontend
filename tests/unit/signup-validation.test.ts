@@ -2,9 +2,6 @@
 // The same cases as the backend's tests/signup-validation.test.ts: both copies must agree.
 import { describe, expect, it } from "vitest";
 import {
-  PHONE_FORMAT,
-  PHONE_REQUIRED,
-  phoneNumber,
   email,
   newPassword,
   personName,
@@ -174,7 +171,8 @@ describe("sign-up form", () => {
     firstName: "Priya",
     lastName: "Sharma",
     email: "priya.sharma@example.com",
-    phone: "+91 98765 43210",
+    phoneCountry: "IN",
+    phone: "98765 43210",
     password: "dental2026",
     confirmPassword: "dental2026",
     acceptTerms: "true",
@@ -231,28 +229,37 @@ describe("sign-up form", () => {
   });
 });
 
-describe("phone number", () => {
-  it.each(["+1 555 123 4567", "+91 98765 43210", "+44 (20) 7946-0958"])(
-    "accepts %j",
-    (value) => {
-      expect(phoneNumber.safeParse(value).success).toBe(true);
-    },
-  );
+describe("phone number (country code + number)", () => {
+  const valid = {
+    firstName: "Priya",
+    lastName: "Sharma",
+    email: "priya.sharma@example.com",
+    password: "dental2026",
+    confirmPassword: "dental2026",
+    acceptTerms: "true",
+  };
+  const withPhone = (phoneCountry: string, phone: string) =>
+    registerSchema.safeParse({ ...valid, phoneCountry, phone });
+  const phoneMessage = (phoneCountry: string, phone: string) =>
+    withPhone(phoneCountry, phone).error?.issues.find(
+      (i) => i.path[0] === "phone" || i.path[0] === "phoneCountry",
+    );
 
-  it.each([
-    ["", PHONE_REQUIRED],
-    ["   ", PHONE_REQUIRED],
-    ["98765 43210", PHONE_FORMAT],
-    ["call me", PHONE_FORMAT],
-    ["+1 23", PHONE_FORMAT],
-    ["+1234567890123456", PHONE_FORMAT],
-  ])("refuses %j", (value, message) => {
-    expect(phoneNumber.safeParse(value).error?.issues[0].message).toBe(message);
+  it("accepts a valid mobile number for the chosen country", () => {
+    expect(withPhone("IN", "98765 43210").success).toBe(true);
+    expect(withPhone("US", "(202) 555-0123").success).toBe(true);
   });
 
-  it("uses the backend's wording", () => {
-    expect(PHONE_FORMAT).toBe(
-      "Enter your phone number with its country code, e.g. +1 555 123 4567 or +91 98765 43210.",
+  it("asks for the country code first", () => {
+    expect(phoneMessage("", "98765 43210")).toMatchObject({
+      path: ["phoneCountry"],
+      message: "Choose your country.",
+    });
+  });
+
+  it("says how many digits a mobile number has there", () => {
+    expect(phoneMessage("IN", "98765")?.message).toBe(
+      "India mobile numbers have 10 digits, e.g. 81234 56789.",
     );
   });
 });
@@ -262,6 +269,7 @@ it("still says the passwords don't match while the phone box is empty", () => {
     firstName: "Priya",
     lastName: "Sharma",
     email: "priya.sharma@example.com",
+    phoneCountry: "IN",
     phone: "",
     password: "dental2026",
     confirmPassword: "dental2027",

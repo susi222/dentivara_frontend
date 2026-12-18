@@ -175,24 +175,91 @@ test("a phone number can belong to one account only", async ({
     "aria-invalid",
     "true",
   );
+  // What they typed is still there: the country and the number.
+  await expect(
+    page.getByRole("button", { name: /^Country: India/ }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/register$/);
   await page.getByRole("link", { name: "Log in instead" }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test("sign-up needs a phone number with its country code", async ({ page }) => {
+test("sign-up: the Country button and number box check the number for that country", async ({
+  page,
+}) => {
   await page.goto("/register");
+  const countryButton = page.getByRole("button", { name: /^Country:/ });
   const phone = page.getByLabel("Phone number");
   await expect(phone).toHaveAttribute("type", "tel");
-  await expect(phone).toHaveAttribute("autocomplete", "tel");
+  // No country is chosen for them.
+  await expect(countryButton).toHaveAccessibleName(
+    "Country: choose your country",
+  );
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("Enter your phone number.")).toBeVisible();
-  await phone.fill("98765 43210");
+  await expect(page.getByText("Choose your country.")).toBeVisible();
+  await expect(countryButton).toHaveAttribute("aria-invalid", "true");
+
+  // The list opens with a search box: typing "ind" finds India; Enter picks the first match.
+  await countryButton.click();
+  const search = page.getByRole("combobox", { name: "Search country" });
+  await expect(search).toBeFocused();
+  await search.fill("ind");
+  await expect(page.getByRole("option").first()).toHaveText(/India\s*\+91/);
+  await search.press("Enter");
+  await expect(countryButton).toHaveAccessibleName(
+    "Country: India (+91). Change",
+  );
+  await expect(phone).toBeFocused();
+  await expect(page.getByText("Choose your country.")).toHaveCount(0);
+  await expect(phone).toHaveAttribute("placeholder", "81234 56789");
+
+  // The number is formatted as it is typed, and checked for India: 10 digits, a mobile.
+  await phone.pressSequentially("98765");
+  await expect(phone).toHaveValue("98765");
+  await page.getByLabel("Email").click();
+  await expect(
+    page.getByText("India mobile numbers have 10 digits, e.g. 81234 56789."),
+  ).toBeVisible();
+  await phone.click();
+  await phone.press("End");
+  await phone.pressSequentially("43210");
+  await expect(phone).toHaveValue("98765 43210");
+  await expect(
+    page.getByText(/mobile numbers have|Enter a mobile/),
+  ).toHaveCount(0);
+  await expect(phone).not.toHaveAttribute("aria-invalid", "true");
+  await phone.fill("12345 67890");
   await expect(
     page.getByText(
-      "Enter your phone number with its country code, e.g. +1 555 123 4567 or +91 98765 43210.",
+      "Enter a mobile number. That one looks like a landline or service number.",
     ),
   ).toBeVisible();
+
+  // Searching by code works too, and changing the country re-formats and re-checks the number.
+  await phone.fill("2025550123");
+  await countryButton.click();
+  await search.fill("+1");
+  await page.getByRole("option", { name: /United States/ }).click();
+  await expect(countryButton).toHaveAccessibleName(
+    "Country: United States (+1). Change",
+  );
+  await expect(phone).toHaveValue("202 555 0123");
+  await expect(
+    page.getByText(/valid United States|mobile numbers have/),
+  ).toHaveCount(0);
+
+  // Pasting a number with its + code picks the country by itself.
+  await phone.fill("+44 7400 123456");
+  await expect(countryButton).toHaveAccessibleName(
+    "Country: United Kingdom (+44). Change",
+  );
+  await expect(phone).toHaveValue("7400 123456");
+
+  // Escape closes the list and goes back to the button.
+  await countryButton.click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(countryButton).toBeFocused();
 });
 
 test("no account is made until the emailed code is entered", async ({
@@ -219,18 +286,16 @@ test("no account is made until the emailed code is entered", async ({
   await afterSubmit(page).toHaveURL(/\/verify-email$/);
   await expect(page.getByText(email)).toBeVisible();
 
-  // A wrong code is refused.
+  // A wrong code is refused: it's checked as soon as all six digits are in, no button press.
   await page
     .getByLabel("6-digit code")
     .fill(emailCode() === "111111" ? "222222" : "111111");
-  await page.getByRole("button", { name: "Confirm email" }).click();
   await afterSubmit(
     page.getByText("That code is wrong or has expired."),
   ).toBeVisible();
 
   // The right one opens the dashboard; the page isn't needed after that.
   await page.getByLabel("6-digit code").fill(emailCode());
-  await page.getByRole("button", { name: "Confirm email" }).click();
   await afterSubmit(page).toHaveURL(/\/dashboard/);
   await afterSubmit(
     page.getByText("Your account has been created"),

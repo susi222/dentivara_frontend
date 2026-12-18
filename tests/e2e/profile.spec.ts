@@ -39,7 +39,20 @@ test("a user can edit their profile and track readiness for a school", async ({
   await expect(details.getByLabel("First name")).toHaveValue("Readiness");
   await expect(details.getByLabel("Last name")).toHaveValue("Tester");
   await expect(details.getByLabel("TOEFL status")).toHaveCount(0);
-  await details.getByLabel("Phone").fill(uniquePhone());
+  // The phone from sign-up shows as its country code and number.
+  const phone = details.getByLabel("Phone", { exact: true });
+  await expect(
+    details.getByRole("button", { name: "Country: India (+91). Change" }),
+  ).toBeVisible();
+  await expect(phone).toHaveValue(/^98\d{3} \d{5}$/);
+  // A number that isn't valid for the country isn't saved: the page says why.
+  await phone.fill("98765");
+  await expect(
+    details.getByText("India mobile numbers have 10 digits, e.g. 81234 56789."),
+  ).toBeVisible();
+  await expect(page.getByText("All changes saved")).toHaveCount(0);
+  // A valid one saves itself.
+  await phone.fill(uniquePhone().replace("+91 ", ""));
   await details.getByLabel("State of residence").selectOption("Texas");
   // Choosing a state fills in its time zone.
   await expect(details.getByLabel("Time zone")).toHaveValue("CT");
