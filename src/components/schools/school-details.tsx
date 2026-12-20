@@ -34,7 +34,7 @@ import {
   splitList,
 } from "@/lib/schools/format";
 import {
-  classStartFor,
+  forClassLine,
   deadline,
   formatDeadline,
   SOON_DAYS,
@@ -350,12 +350,12 @@ function DeadlineChip({ value }: { value: string }) {
 /** Which class the deadline is for, worked out from a yearly date too ("May 2028"). */
 function ClassStart({ school }: { school: SchoolDetail }) {
   const d = deadline(school.deadlineDate);
-  const forClass = classStartFor(school.classStart, d);
-  if (!forClass) return null;
+  const line = forClassLine(school.classStart, d);
+  if (!line) return null;
   return (
     <p className="text-ink-800 mt-1 text-sm font-semibold">
-      Class starts {forClass}
-      {/\d{4}/.exec(forClass) && ` (${/\d{4}/.exec(forClass)?.[0]} cycle)`}
+      This deadline is {line.charAt(0).toLowerCase()}
+      {line.slice(1)}
     </p>
   );
 }

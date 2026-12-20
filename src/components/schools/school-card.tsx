@@ -11,7 +11,13 @@ import {
 import Link from "next/link";
 import { CampusArt } from "@/components/illustrations/hero-art";
 import type { ReactNode } from "react";
-import { deadline, formatDeadline, SOON_DAYS } from "@/lib/schools/deadline";
+import {
+  classStartFor,
+  deadline,
+  type Deadline,
+  formatDeadline,
+  SOON_DAYS,
+} from "@/lib/schools/deadline";
 import {
   firstPart,
   idpStatus,
@@ -110,7 +116,10 @@ export function SchoolCard({
             <TuitionSummary text={school.tuitionFees} />
           </Fact>
           <Fact label="Deadline" icon={CalendarClock}>
-            <DeadlineSummary value={school.deadlineDate} />
+            <DeadlineSummary
+              value={school.deadlineDate}
+              classStart={school.classStart}
+            />
           </Fact>
         </dl>
 
@@ -207,7 +216,30 @@ function TuitionSummary({ text }: { text: string }) {
   );
 }
 
-function DeadlineSummary({ value }: { value: string }) {
+/** Which class the deadline is for, short enough for the card: "For Jan 2027 class". */
+function ForClass({ classStart, d }: { classStart?: string; d: Deadline }) {
+  const when = classStartFor(classStart, d);
+  const year = when?.match(/\d{4}/)?.[0];
+  if (!year) return null;
+  const month =
+    /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* /.exec(
+      when ?? "",
+    )?.[1];
+  return (
+    <span className="text-ink-800 block text-xs font-semibold">
+      For {month ? `${month} ` : ""}
+      {year} class
+    </span>
+  );
+}
+
+function DeadlineSummary({
+  value,
+  classStart,
+}: {
+  value: string;
+  classStart?: string;
+}) {
   const d = deadline(value);
   if (d.status === "none") return <Muted>Not published</Muted>;
   if (d.status === "passed") {
@@ -217,6 +249,7 @@ function DeadlineSummary({ value }: { value: string }) {
         <span className="text-coral-700 block text-xs font-semibold">
           Closed
         </span>
+        <ForClass classStart={classStart} d={d} />
       </>
     );
   }
@@ -236,6 +269,7 @@ function DeadlineSummary({ value }: { value: string }) {
             ? "Today"
             : `${d.daysLeft} days left`}
       </span>
+      <ForClass classStart={classStart} d={d} />
     </>
   );
 }

@@ -21,7 +21,7 @@ import {
   type DeadlineWindow,
   type SchoolScope,
 } from "@/lib/dashboard/next-deadlines";
-import { classStartFor } from "@/lib/schools/deadline";
+import { classStartFor, forClassLine } from "@/lib/schools/deadline";
 import { useDashboard } from "./dashboard-data";
 import { GetStarted } from "./get-started";
 
@@ -501,10 +501,9 @@ function Empty({
 function DeadlineNotes({ row }: { row: DeadlineRow }) {
   const d = row.deadline;
   if (d.status === "none") return null;
-  const forClass = classStartFor(row.school.classStart, d);
-  const which = forClass
-    ? `Class starts ${forClass}`
-    : "Class start not stated by the school";
+  const which =
+    forClassLine(row.school.classStart, d) ??
+    "Class start not stated by the school";
   const sureness =
     d.status === "passed"
       ? "Next deadline not announced yet"
@@ -525,8 +524,8 @@ function DeadlineNotes({ row }: { row: DeadlineRow }) {
 }
 
 /**
- * The cycle a deadline belongs to, named by the year its class starts ("2027 cycle"), so a
- * deadline in 2026 for a class starting in 2027 reads as the 2027 cycle at a glance.
+ * The class a deadline is for, by the year it starts ("For 2027 class"), so a deadline in 2026
+ * for a class starting in 2027 reads as being for the 2027 class at a glance.
  */
 function CycleBadge({ row }: { row: DeadlineRow }) {
   const year = classStartFor(row.school.classStart, row.deadline)?.match(
@@ -535,7 +534,7 @@ function CycleBadge({ row }: { row: DeadlineRow }) {
   if (!year) return null;
   return (
     <span className="border-ink-200 text-ink-900 rounded-full border px-2 py-0.5 text-xs font-bold">
-      {year} cycle
+      For {year} class
     </span>
   );
 }

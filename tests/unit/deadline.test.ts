@@ -3,6 +3,7 @@ import { withinDeadline } from "@/components/schools/school-browser";
 import {
   classStartFor,
   deadline,
+  forClassLine,
   formatDeadline,
 } from "@/lib/schools/deadline";
 import type { SchoolSummary } from "@/lib/schools/types";
@@ -129,5 +130,18 @@ describe("classStartFor: which class a deadline is for", () => {
     expect(classStartFor("", deadline("2026-06-30", today))).toBeNull();
     expect(classStartFor(undefined, deadline("2026-06-30", today))).toBeNull();
     expect(classStartFor("May 2027", deadline("", today))).toBeNull();
+  });
+});
+
+describe("forClassLine: the class in plain words", () => {
+  const today = new Date(2026, 11, 20);
+  it("names the class a 2026 deadline is for", () => {
+    expect(forClassLine("January 2027", deadline("2026-05-05", today))).toBe(
+      "For the class starting January 2027",
+    );
+    expect(forClassLine("2027", deadline("2026-06-09", today))).toBe(
+      "For the class starting in 2027",
+    );
+    expect(forClassLine("", deadline("2026-05-23", today))).toBeNull();
   });
 });

@@ -92,3 +92,16 @@ export function classStartFor(
   if (when === "year") return String(year);
   return `${when.charAt(0).toUpperCase()}${when.slice(1)} ${year}`;
 }
+
+/**
+ * A deadline's class in plain words, for anyone reading it: "For the class starting January
+ * 2027" ("starting in 2027" when only the year is known). Null when the school doesn't say.
+ */
+export function forClassLine(
+  classStart: string | undefined,
+  d: Deadline,
+): string | null {
+  const when = classStartFor(classStart, d);
+  if (!when) return null;
+  return `For the class starting ${/^\d/.test(when) ? "in " : ""}${when}`;
+}
