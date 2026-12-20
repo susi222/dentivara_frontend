@@ -12,9 +12,9 @@ import Link from "next/link";
 import { CampusArt } from "@/components/illustrations/hero-art";
 import type { ReactNode } from "react";
 import {
-  classStartFor,
   deadline,
   type Deadline,
+  forClassTag,
   formatDeadline,
   SOON_DAYS,
 } from "@/lib/schools/deadline";
@@ -218,18 +218,10 @@ function TuitionSummary({ text }: { text: string }) {
 
 /** Which class the deadline is for, short enough for the card: "For Jan 2027 class". */
 function ForClass({ classStart, d }: { classStart?: string; d: Deadline }) {
-  const when = classStartFor(classStart, d);
-  const year = when?.match(/\d{4}/)?.[0];
-  if (!year) return null;
-  const month =
-    /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* /.exec(
-      when ?? "",
-    )?.[1];
+  const tag = forClassTag(classStart, d);
+  if (!tag) return null;
   return (
-    <span className="text-ink-800 block text-xs font-semibold">
-      For {month ? `${month} ` : ""}
-      {year} class
-    </span>
+    <span className="text-ink-800 block text-xs font-semibold">{tag}</span>
   );
 }
 

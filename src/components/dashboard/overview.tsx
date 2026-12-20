@@ -21,7 +21,7 @@ import {
   type DeadlineWindow,
   type SchoolScope,
 } from "@/lib/dashboard/next-deadlines";
-import { classStartFor, forClassLine } from "@/lib/schools/deadline";
+import { forClassTag } from "@/lib/schools/deadline";
 import { useDashboard } from "./dashboard-data";
 import { GetStarted } from "./get-started";
 
@@ -399,6 +399,12 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
                   {SECTION_TITLES[section.id]}
                 </h3>
               )}
+              {section.id === "passed" && (
+                // Said once for the whole list, not on every row.
+                <p className="text-ink-600 mt-1 text-xs">
+                  These schools haven&apos;t announced their next deadlines yet.
+                </p>
+              )}
               {section.months.map(({ month, rows: inMonth }) => (
                 <div key={month || "none"} className="mt-2">
                   {month && (
@@ -495,46 +501,15 @@ function Empty({
 }
 
 /**
- * Under a deadline: which class it is for, and how sure the date is: published by the school
- * for this cycle, only expected from its yearly date, or over with no new date yet.
+ * The class a deadline is for ("For Jan 2027 class"), so a deadline in 2026 for a class
+ * starting in 2027 reads as being for the 2027 class at a glance.
  */
-function DeadlineNotes({ row }: { row: DeadlineRow }) {
-  const d = row.deadline;
-  if (d.status === "none") return null;
-  const which =
-    forClassLine(row.school.classStart, d) ??
-    "Class start not stated by the school";
-  const sureness =
-    d.status === "passed"
-      ? "Next deadline not announced yet"
-      : d.yearly
-        ? "Expected date, not confirmed yet"
-        : "Confirmed by the school";
-  return (
-    <p className="text-ink-600 mt-0.5 text-xs">
-      {which && (
-        <span className="text-ink-800 font-semibold">
-          {which}
-          {" · "}
-        </span>
-      )}
-      {sureness}
-    </p>
-  );
-}
-
-/**
- * The class a deadline is for, by the year it starts ("For 2027 class"), so a deadline in 2026
- * for a class starting in 2027 reads as being for the 2027 class at a glance.
- */
-function CycleBadge({ row }: { row: DeadlineRow }) {
-  const year = classStartFor(row.school.classStart, row.deadline)?.match(
-    /\d{4}/,
-  )?.[0];
-  if (!year) return null;
+function ClassTag({ row }: { row: DeadlineRow }) {
+  const tag = forClassTag(row.school.classStart, row.deadline);
+  if (!tag) return null;
   return (
     <span className="border-ink-200 text-ink-900 rounded-full border px-2 py-0.5 text-xs font-bold">
-      For {year} class
+      {tag}
     </span>
   );
 }
@@ -599,10 +574,9 @@ function DeadlineItem({ row, tag }: { row: DeadlineRow; tag: ShownTag }) {
               {tone.word}
             </span>
           )}
-          <CycleBadge row={row} />
+          <ClassTag row={row} />
           {tag && <Tag tag={tag} />}
         </p>
-        <DeadlineNotes row={row} />
       </div>
 
       <span className={`shrink-0 text-right ${tone.text}`}>

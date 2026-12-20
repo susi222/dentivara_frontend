@@ -4,6 +4,7 @@ import {
   classStartFor,
   deadline,
   forClassLine,
+  forClassTag,
   formatDeadline,
 } from "@/lib/schools/deadline";
 import type { SchoolSummary } from "@/lib/schools/types";
@@ -143,5 +144,21 @@ describe("forClassLine: the class in plain words", () => {
       "For the class starting in 2027",
     );
     expect(forClassLine("", deadline("2026-05-23", today))).toBeNull();
+  });
+});
+
+describe("forClassTag: the class as a short tag", () => {
+  const today = new Date(2026, 11, 20);
+  it("shortens the month and keeps the year", () => {
+    expect(forClassTag("June 2027", deadline("2026-10-31", today))).toBe(
+      "For Jun 2027 class",
+    );
+    expect(forClassTag("spring 2027", deadline("2026-06-30", today))).toBe(
+      "For 2027 class",
+    );
+    expect(
+      forClassTag("the following January", deadline("--04-30", today)),
+    ).toBe("For Jan 2028 class");
+    expect(forClassTag("", deadline("2026-05-23", today))).toBeNull();
   });
 });

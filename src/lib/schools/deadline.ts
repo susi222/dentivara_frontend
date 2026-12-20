@@ -94,6 +94,22 @@ export function classStartFor(
 }
 
 /**
+ * A deadline's class as a short tag: "For Jan 2027 class", or "For 2027 class" when the
+ * school gives no month. Null when the school doesn't say.
+ */
+export function forClassTag(
+  classStart: string | undefined,
+  d: Deadline,
+): string | null {
+  const when = classStartFor(classStart, d);
+  const year = when?.match(/\d{4}/)?.[0];
+  if (!when || !year) return null;
+  const month =
+    /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* /.exec(when)?.[1];
+  return `For ${month ? `${month} ` : ""}${year} class`;
+}
+
+/**
  * A deadline's class in plain words, for anyone reading it: "For the class starting January
  * 2027" ("starting in 2027" when only the year is known). Null when the school doesn't say.
  */
