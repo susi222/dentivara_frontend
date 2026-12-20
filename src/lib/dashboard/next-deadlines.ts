@@ -87,8 +87,8 @@ export const WINDOWS = {
   week: { label: "1 week", short: "1 week", days: 7 },
   month: { label: "1 month", short: "1 month", days: 30 },
   quarter: { label: "3 months", short: "3 months", days: 90 },
-  upcoming: { label: "All upcoming", short: "All", days: Infinity },
-  passed: { label: "Passed", short: "Passed", days: null },
+  upcoming: { label: "All open", short: "All", days: Infinity },
+  passed: { label: "Closed", short: "Closed", days: null },
 } as const;
 export type DeadlineWindow = keyof typeof WINDOWS;
 

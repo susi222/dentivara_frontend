@@ -73,3 +73,22 @@ export function formatDeadline(
     ...(d.status === "upcoming" && d.yearly ? {} : { year: "numeric" }),
   });
 }
+
+/**
+ * Which class a deadline is for, as a month and year: "May 2027", "Spring 2028" or "2027".
+ * The school data states it as "July 2027", or for a yearly date relative to it ("the
+ * following May": the year after the deadline shown). Null when the school doesn't say.
+ */
+export function classStartFor(
+  classStart: string | undefined,
+  d: Deadline,
+): string | null {
+  const text = classStart?.trim();
+  if (!text || d.status === "none") return null;
+  const relative = /^the following (.+)$/i.exec(text);
+  if (!relative) return text.charAt(0).toUpperCase() + text.slice(1);
+  const year = d.date.getFullYear() + 1;
+  const when = relative[1].toLowerCase();
+  if (when === "year") return String(year);
+  return `${when.charAt(0).toUpperCase()}${when.slice(1)} ${year}`;
+}

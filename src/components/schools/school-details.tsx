@@ -33,7 +33,12 @@ import {
   siteName,
   splitList,
 } from "@/lib/schools/format";
-import { deadline, formatDeadline, SOON_DAYS } from "@/lib/schools/deadline";
+import {
+  classStartFor,
+  deadline,
+  formatDeadline,
+  SOON_DAYS,
+} from "@/lib/schools/deadline";
 import type { SchoolDetail } from "@/lib/schools/types";
 import { BackToList } from "./back-to-list";
 import { VisaBadge } from "./badges";
@@ -315,28 +320,43 @@ function Hero({ school }: { school: SchoolDetail }) {
   );
 }
 
-/** The next deadline at a glance: "Deadline Jun 1 · every year", "… · 45 days left" or passed. */
+/** The next deadline at a glance: "Deadline Jun 1 · every year", "… · 45 days left" or closed. */
 function DeadlineChip({ value }: { value: string }) {
   const d = deadline(value);
   if (d.status === "none") return null;
   const soon = d.status === "upcoming" && !d.yearly && d.daysLeft <= SOON_DAYS;
   const detail =
     d.status === "passed"
-      ? "passed"
+      ? "closed"
       : d.yearly
-        ? "every year"
+        ? "expected, from its yearly date"
         : d.daysLeft === 0
           ? "today"
           : `${d.daysLeft} days left`;
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-        soon ? "bg-coral-100 text-coral-700" : "text-ink-800 bg-white"
+        soon || d.status === "passed"
+          ? "bg-coral-100 text-coral-700"
+          : "text-ink-800 bg-white"
       }`}
     >
       <CalendarClock aria-hidden="true" className="size-3.5" />
       Deadline {formatDeadline(d)} · {detail}
     </span>
+  );
+}
+
+/** Which class the deadline is for, worked out from a yearly date too ("May 2028"). */
+function ClassStart({ school }: { school: SchoolDetail }) {
+  const d = deadline(school.deadlineDate);
+  const forClass = classStartFor(school.classStart, d);
+  if (!forClass) return null;
+  return (
+    <p className="text-ink-800 mt-1 text-sm font-semibold">
+      Class starts {forClass}
+      {/\d{4}/.exec(forClass) && ` (${/\d{4}/.exec(forClass)?.[0]} cycle)`}
+    </p>
   );
 }
 
@@ -369,6 +389,7 @@ function GlanceCard({ school }: { school: SchoolDetail }) {
           </Fact>
           <Fact icon={CalendarClock} label="Application deadline">
             <Lines text={school.applicationDeadline} />
+            <ClassStart school={school} />
           </Fact>
         </dl>
       </div>

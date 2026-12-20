@@ -72,17 +72,51 @@ test("interview readiness is a checklist of question types", async ({
   await tasks.getByLabel("Posterior crown preparation").check();
   await tasks.getByLabel("Rubber dam isolation").check();
   await saves;
+  // 2 of 8 parts: the required course counts as two tasks.
   await afterSubmit(
-    bench.getByRole("img", { name: "33% ready" }),
+    bench.getByRole("img", { name: "25% ready" }),
   ).toBeVisible();
-  await expect(bench.getByText("2 of 6 tasks practised")).toBeVisible();
+  await expect(
+    bench.getByText("Course not done · 2 of 6 tasks practised"),
+  ).toBeVisible();
   // ...without changing the interview score.
   await expect(score.getByRole("img", { name: "17% ready" })).toBeVisible();
+
+  // The required bench test prep course: Not done, In progress (half) or Done (full).
+  const course = bench.getByRole("group", {
+    name: "Bench test prep course (required)",
+  });
+  await expect(course.getByRole("radio", { name: "Not done" })).toBeChecked();
+  await course.getByText("In progress", { exact: true }).click();
+  await afterSubmit(
+    bench.getByRole("img", { name: "38% ready" }),
+  ).toBeVisible();
+  await expect(
+    bench.getByText("Course in progress · 2 of 6 tasks practised"),
+  ).toBeVisible();
   await page.reload();
   await afterSubmit(
-    bench.getByRole("img", { name: "33% ready" }),
+    bench.getByRole("img", { name: "38% ready" }),
   ).toBeVisible();
   await expect(tasks.getByLabel("Rubber dam isolation")).toBeChecked();
+  await expect(
+    course.getByRole("radio", { name: "In progress" }),
+  ).toBeChecked();
+  await course.getByText("Done", { exact: true }).click();
+  await afterSubmit(
+    bench.getByRole("img", { name: "50% ready" }),
+  ).toBeVisible();
+  await page.reload();
+  await afterSubmit(
+    bench.getByRole("img", { name: "50% ready" }),
+  ).toBeVisible();
+  await expect(
+    course.getByRole("radio", { name: "Done", exact: true }),
+  ).toBeChecked();
+  await course.getByText("Not done", { exact: true }).click();
+  await afterSubmit(
+    bench.getByRole("img", { name: "25% ready" }),
+  ).toBeVisible();
 
   // Two lines each on Kira, Casper and written tests.
   const other = page.getByRole("region", {

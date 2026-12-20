@@ -3,10 +3,13 @@
 import { LoadError } from "@/components/status/load-error";
 import { SaveIndicator } from "@/components/status/save-indicator";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
+import type { ReactNode } from "react";
 import {
+  BENCH_COURSE_STATUSES,
   BENCH_ITEMS,
   OTHER_TESTS,
   QUESTION_TYPES,
+  type BenchCourseStatus,
 } from "@/content/interview-prep";
 import { GUIDE_ICONS } from "./prep-pages";
 import {
@@ -20,8 +23,9 @@ import {
  * guides and the practice tool are kept for a later paid plan.
  */
 export function InterviewChecklist() {
-  const { readiness, loadFailed, saveFailed, saveState, setReady } =
+  const { readiness, loadFailed, saveFailed, saveState, setReady, setCourse } =
     useInterviewReadiness();
+  const course = readiness?.bench.course ?? "not_done";
   return (
     <div className="space-y-5">
       {loadFailed && <LoadError what="your interview checklist" />}
@@ -47,11 +51,14 @@ export function InterviewChecklist() {
           id="bench-readiness"
           title="Bench Test Prep"
           legend="Bench test tasks"
-          summary={(done, total) => `${done} of ${total} tasks practised`}
+          summary={(done, total) =>
+            `Course ${COURSE_WORDS[course]} · ${done} of ${total} tasks practised`
+          }
           note="Tick each task once you can do it on a typodont within the time. Not every school has a bench test."
           items={BENCH_ITEMS}
           state={readiness?.bench ?? null}
           onReady={setReady}
+          lead={<BenchCourse value={course} onChange={setCourse} />}
         />
       </div>
       <OtherTests />
@@ -68,6 +75,7 @@ function Checklist({
   items,
   state,
   onReady,
+  lead,
 }: {
   id: string;
   title: string;
@@ -78,6 +86,8 @@ function Checklist({
   /** Null while loading: the ticks are disabled. */
   state: { percent: number; ready: readonly string[]; total: number } | null;
   onReady: (id: PrepItemId, ready: boolean) => void;
+  /** Shown above the tick boxes (the bench test prep course). */
+  lead?: ReactNode;
 }) {
   return (
     <section
@@ -114,6 +124,7 @@ function Checklist({
         <p className="text-ink-600 mb-2 text-sm leading-5 lg:min-h-10">
           {note}
         </p>
+        {lead}
         <ul className="grid gap-y-1">
           {items.map((item) => {
             const ready = state?.ready.includes(item.id) ?? false;
@@ -136,6 +147,58 @@ function Checklist({
         </ul>
       </fieldset>
     </section>
+  );
+}
+
+const COURSE_WORDS: Record<BenchCourseStatus, string> = {
+  not_done: "not done",
+  in_progress: "in progress",
+  done: "done",
+};
+
+/** The selected status's colours: grey not done, amber in progress, green done. */
+const COURSE_TONES: Record<BenchCourseStatus, string> = {
+  not_done: "has-checked:bg-ink-700 has-checked:text-white",
+  in_progress: "has-checked:bg-amber-600 has-checked:text-white",
+  done: "has-checked:bg-emerald-700 has-checked:text-white",
+};
+
+/**
+ * The required bench test prep course: Not done / In progress / Done, as three radio buttons
+ * styled as one switch. It counts double in the bench test score.
+ */
+function BenchCourse({
+  value,
+  onChange,
+}: {
+  value: BenchCourseStatus;
+  onChange: (status: BenchCourseStatus) => void;
+}) {
+  return (
+    <fieldset className="border-ink-100 bg-enamel mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border px-3 py-2">
+      <legend className="sr-only">Bench test prep course (required)</legend>
+      <span aria-hidden="true" className="text-ink-950 text-sm font-semibold">
+        Prep course <span className="text-ink-600 font-normal">(required)</span>
+      </span>
+      <div className="ring-ink-100 grid grid-cols-3 gap-0.5 rounded-full bg-white p-0.5 ring-1 max-sm:w-full">
+        {BENCH_COURSE_STATUSES.map((status) => (
+          <label
+            key={status.id}
+            className={`text-ink-700 hover:text-ink-950 has-focus-visible:ring-aqua-500 flex min-h-8 cursor-pointer items-center justify-center rounded-full px-2 text-center text-xs whitespace-nowrap sm:px-3 font-semibold transition-colors has-focus-visible:ring-2 ${COURSE_TONES[status.id]}`}
+          >
+            <input
+              type="radio"
+              name="bench-course"
+              value={status.id}
+              checked={value === status.id}
+              onChange={() => onChange(status.id)}
+              className="sr-only"
+            />
+            {status.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

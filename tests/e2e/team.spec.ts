@@ -562,7 +562,6 @@ test.describe("25 users, mixed roles and statuses", () => {
       for (const [method, url] of [
         ["get", "/api/admin/staff"],
         ["get", "/api/admin/activity"],
-        ["get", "/api/admin/users/export"],
         ["post", `/api/admin/accounts/${id}/suspend`],
         ["post", `/api/admin/accounts/${id}/password`],
         ["delete", `/api/admin/accounts/${id}`],

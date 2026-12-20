@@ -886,7 +886,8 @@ test("admin: a plain admin can view but not change accounts or download", async 
   expect((await api.get(`/api/admin/users/${personas[2].id}`)).status()).toBe(
     200,
   );
-  expect((await api.get(`/api/admin/users/export`)).status()).toBe(403);
+  // Admins can download the users list (it is logged in Activity).
+  expect((await api.get(`/api/admin/users/export`)).status()).toBe(200);
   expect((await api.get(`/api/admin/activity`)).status()).toBe(403);
   expect(
     (await api.post(`/api/admin/accounts/${personas[2].id}/suspend`)).status(),
@@ -895,5 +896,5 @@ test("admin: a plain admin can view but not change accounts or download", async 
     (await api.delete(`/api/admin/accounts/${personas[2].id}`)).status(),
   ).toBe(403);
   await expect(page.getByRole("link", { name: "Admins" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Download CSV" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Download CSV" })).toBeVisible();
 });

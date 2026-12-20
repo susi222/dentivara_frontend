@@ -184,12 +184,12 @@ test("filters by who can apply and sorts by the next deadline", async ({
   const deadlineFilter = page.getByRole("group", { name: "Deadline" });
   await deadlineFilter.getByRole("radio", { name: "Within 12 months" }).check();
   await expect(page).toHaveURL(/due=365/);
-  // Each card shows its deadline as a date ("Jan 29, 2027"), never "Passed" or "Not published".
+  // Each card shows its deadline as a date ("Jan 29, 2027"), never "Closed" or "Not published".
   const cardDeadline = (card: typeof cards) =>
     card.getByRole("definition").nth(2); // duration, tuition, deadline
   await expect(cardDeadline(cards.first())).toContainText(/^[A-Z][a-z]{2} \d/);
   for (const card of await cards.all()) {
-    await expect(cardDeadline(card)).not.toContainText("Passed");
+    await expect(cardDeadline(card)).not.toContainText("Closed");
     await expect(cardDeadline(card)).not.toContainText("Not published");
   }
   // One control: there is no separate sort

@@ -572,6 +572,19 @@ export const BENCH_ITEMS = [
 
 export type BenchItemId = (typeof BENCH_ITEMS)[number]["id"];
 
+/**
+ * The required bench test prep course, above the tasks. It counts double in the bench score:
+ * done is full, in progress half. Must match BENCH_COURSE_STATUSES in the backend.
+ */
+export const BENCH_COURSE_STATUSES = [
+  { id: "not_done", name: "Not done" },
+  { id: "in_progress", name: "In progress" },
+  { id: "done", name: "Done" },
+] as const;
+export type BenchCourseStatus = (typeof BENCH_COURSE_STATUSES)[number]["id"];
+/** How many tasks the course weighs as. */
+export const BENCH_COURSE_WEIGHT = 2;
+
 /** Two lines on each of the other tests some schools use: what it's like if you take it. */
 export const OTHER_TESTS: { id: GuideId; name: string; about: string }[] = [
   {

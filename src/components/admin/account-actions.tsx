@@ -123,6 +123,13 @@ export function AccountActions({
     event.preventDefault();
     const form = event.currentTarget;
     const password = String(new FormData(form).get("password") ?? "");
+    if (
+      password &&
+      !window.confirm(
+        `Set a new password for ${who}? Their current password stops working and they are signed out everywhere. You will need to share the new password with them.`,
+      )
+    )
+      return;
     await run(async () => {
       await call("/password", "POST", { password });
       form.reset();

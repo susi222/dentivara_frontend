@@ -23,6 +23,11 @@ export type SchoolSummary = {
   /** "2027-01-29", "--07-31" (yearly) or "": see lib/schools/deadline.ts. */
   deadlineDate: string;
   /**
+   * Which class that deadline is for, as the school states it: "July 2027", "spring 2028", or
+   * for a yearly date "the following May". Empty (or missing, from an older server) when unknown.
+   */
+  classStart?: string;
+  /**
    * "; "-separated abbreviations the school is known by, e.g. "UB; UBSDM; SUNY Buffalo".
    * The first is shown on its badge; search matches all of them.
    */

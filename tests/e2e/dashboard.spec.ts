@@ -24,7 +24,7 @@ test("the dashboard follows what the user saves, tracks and applies to", async (
   await expect(tab("3 months")).toHaveAttribute("aria-selected", "true");
   await tab("3 months").click();
   await expect(rows.first()).toContainText(/days? left|Today/);
-  await tab("Passed").click();
+  await tab("Closed").click();
   await expect(rows.first()).toContainText(/days? ago/);
   await expect(rows.filter({ hasText: /Saved|Applied|Tracking/ })).toHaveCount(
     0,
@@ -51,7 +51,7 @@ test("the dashboard follows what the user saves, tracks and applies to", async (
 
   // Each school appears once, in one of the tabs, with its tag.
   const findRow = async (slug: string) => {
-    for (const name of ["1 month", "3 months", "Passed"]) {
+    for (const name of ["1 month", "3 months", "Closed"]) {
       await tab(name).click();
       const more = page.getByRole("button", { name: /^Show all/ });
       if (await more.isVisible()) await more.click();
@@ -122,9 +122,9 @@ test("the dashboard follows what the user saves, tracks and applies to", async (
 test("the dashboard warns when the user's own schools close within two weeks", async ({
   page,
 }, testInfo) => {
-  // A week before two yearly January 1 deadlines.
+  // A week before the yearly June 1 deadlines (several schools share it).
   await page.clock.install({
-    time: new Date(new Date().getFullYear(), 11, 25),
+    time: new Date(new Date().getFullYear(), 4, 25),
   });
   await registerUser(page, "Alert Tester", uniqueEmail(testInfo.project.name));
   await afterSubmit(page).toHaveURL(/\/dashboard/);
@@ -135,35 +135,35 @@ test("the dashboard warns when the user's own schools close within two weeks", a
   // No schools of their own yet: no warning, even though other schools close soon.
   await expect(alert).toHaveCount(0);
 
-  const january = (
+  const june = (
     (await (await page.request.get("/api/schools")).json()) as {
       schools: { slug: string; name: string; deadlineDate: string }[];
     }
-  ).schools.filter((s) => s.deadlineDate === "--01-01");
-  expect(january.length).toBeGreaterThanOrEqual(2);
+  ).schools.filter((s) => s.deadlineDate === "--06-01");
+  expect(june.length).toBeGreaterThanOrEqual(2);
   const headers = { origin: new URL(page.url()).origin };
   const ok = async (method: string, path: string, data?: object) => {
     const res = await page.request.fetch(path, { method, data, headers });
     expect(res.ok(), `${method} ${path}`).toBe(true);
   };
-  await ok("PUT", `/api/saved/${january[0].slug}`);
-  await ok("PUT", `/api/applications/${january[1].slug}`);
+  await ok("PUT", `/api/saved/${june[0].slug}`);
+  await ok("PUT", `/api/applications/${june[1].slug}`);
   await page.reload();
   await expect(alert).toBeVisible({ timeout: 15_000 });
   await expect(alert).toContainText("2 of your schools close within 14 days");
-  await expect(alert).toContainText(january[0].name);
-  await expect(alert).toContainText(january[1].name);
+  await expect(alert).toContainText(june[0].name);
+  await expect(alert).toContainText(june[1].name);
   await expect(alert).toContainText("7 days left");
 
   // Once applied to, a school no longer needs a warning.
-  await ok("PATCH", `/api/applications/${january[1].slug}`, {
+  await ok("PATCH", `/api/applications/${june[1].slug}`, {
     submitted: true,
   });
   await page.reload();
   await expect(alert).toContainText("One of your schools closes soon", {
     timeout: 15_000,
   });
-  await expect(alert).not.toContainText(january[1].name);
+  await expect(alert).not.toContainText(june[1].name);
 });
 
 test("the dashboard remembers the deadlines tab the user picked", async ({
@@ -180,9 +180,9 @@ test("the dashboard remembers the deadlines tab the user picked", async ({
   await expect(tab("1 week")).toHaveAttribute("aria-selected", "true", {
     timeout: 15_000,
   });
-  await tab("Passed").click();
+  await tab("Closed").click();
   await page.reload();
-  await expect(tab("Passed")).toHaveAttribute("aria-selected", "true", {
+  await expect(tab("Closed")).toHaveAttribute("aria-selected", "true", {
     timeout: 15_000,
   });
 });

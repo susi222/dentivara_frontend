@@ -214,7 +214,9 @@ function DeadlineSummary({ value }: { value: string }) {
     return (
       <>
         <span className="text-ink-700">{formatDeadline(d)}</span>
-        <span className="text-ink-600 block text-xs font-normal">Passed</span>
+        <span className="text-coral-700 block text-xs font-semibold">
+          Closed
+        </span>
       </>
     );
   }
@@ -229,7 +231,7 @@ function DeadlineSummary({ value }: { value: string }) {
         }`}
       >
         {d.yearly
-          ? "Every year"
+          ? "Expected (yearly date)"
           : d.daysLeft === 0
             ? "Today"
             : `${d.daysLeft} days left`}

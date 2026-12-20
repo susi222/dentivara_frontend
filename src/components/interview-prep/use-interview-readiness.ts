@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  BENCH_COURSE_WEIGHT,
   BENCH_ITEMS,
   QUESTION_TYPES,
+  type BenchCourseStatus,
   type BenchItemId,
   type QuestionTypeId,
 } from "@/content/interview-prep";
@@ -21,18 +23,33 @@ type Checklist<Id extends string> = {
  * test checklist and its own score under `bench`, all worked out by the server.
  */
 export type InterviewReadiness = Checklist<QuestionTypeId> & {
-  bench: Checklist<BenchItemId>;
+  /** The tasks ticked and the required course; percent counts both (as the server does). */
+  bench: Checklist<BenchItemId> & { course: BenchCourseStatus };
 };
+
+/** The bench score: the tasks ticked plus the course, which counts double (in progress: half). */
+function benchPercent(tasksReady: number, course: BenchCourseStatus): number {
+  const courseScore =
+    course === "done"
+      ? BENCH_COURSE_WEIGHT
+      : course === "in_progress"
+        ? BENCH_COURSE_WEIGHT / 2
+        : 0;
+  return Math.round(
+    ((tasksReady + courseScore) / (BENCH_ITEMS.length + BENCH_COURSE_WEIGHT)) *
+      100,
+  );
+}
 
 export type PrepItemId = QuestionTypeId | BenchItemId;
 
 /** The checklist with one item ticked or unticked (unchanged if the item isn't in it). */
-function toggled<Id extends string>(
-  list: Checklist<Id>,
+function toggled<Id extends string, List extends Checklist<Id>>(
+  list: List,
   ids: readonly Id[],
   id: string,
   ready: boolean,
-): Checklist<Id> {
+): List {
   if (!(ids as readonly string[]).includes(id)) return list;
   const items = ids.filter((t) => (t === id ? ready : list.ready.includes(t)));
   return {
@@ -48,6 +65,12 @@ function withItem(
   id: PrepItemId,
   ready: boolean,
 ): InterviewReadiness {
+  const bench = toggled(
+    current.bench,
+    BENCH_ITEMS.map((t) => t.id),
+    id,
+    ready,
+  );
   return {
     ...toggled(
       current,
@@ -55,12 +78,25 @@ function withItem(
       id,
       ready,
     ),
-    bench: toggled(
-      current.bench,
-      BENCH_ITEMS.map((t) => t.id),
-      id,
-      ready,
-    ),
+    bench: {
+      ...bench,
+      percent: benchPercent(bench.ready.length, bench.course),
+    },
+  };
+}
+
+/** The readiness with the course set to a status. */
+function withCourse(
+  current: InterviewReadiness,
+  course: BenchCourseStatus,
+): InterviewReadiness {
+  return {
+    ...current,
+    bench: {
+      ...current.bench,
+      course,
+      percent: benchPercent(current.bench.ready.length, course),
+    },
   };
 }
 
@@ -118,8 +154,31 @@ export function useInterviewReadiness() {
     }
   }
 
+  async function setCourse(course: BenchCourseStatus) {
+    if (!readiness) return;
+    const before = readiness.bench.course;
+    setReadiness((current) => current && withCourse(current, course));
+    setSaveFailed(false);
+    const save = ++latestSave.current;
+    setPending((n) => n + 1);
+    try {
+      const saved = await api<InterviewReadiness>(
+        "/api/interview-prep/bench-course",
+        { method: "PUT", body: { status: course } },
+      );
+      if (save === latestSave.current) setReadiness(saved);
+      setSavedOnce(true);
+    } catch (error) {
+      console.error(error);
+      setReadiness((current) => current && withCourse(current, before));
+      setSaveFailed(true);
+    } finally {
+      setPending((n) => n - 1);
+    }
+  }
+
   const saveState: SaveState =
     pending > 0 ? "saving" : savedOnce && !saveFailed ? "saved" : "idle";
 
-  return { readiness, loadFailed, saveFailed, saveState, setReady };
+  return { readiness, loadFailed, saveFailed, saveState, setReady, setCourse };
 }

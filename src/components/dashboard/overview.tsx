@@ -21,6 +21,7 @@ import {
   type DeadlineWindow,
   type SchoolScope,
 } from "@/lib/dashboard/next-deadlines";
+import { classStartFor } from "@/lib/schools/deadline";
 import { useDashboard } from "./dashboard-data";
 import { GetStarted } from "./get-started";
 
@@ -154,26 +155,55 @@ function DeadlineAlert({ rows }: { rows: DeadlineRow[] }) {
   );
 }
 
-/** "in the next 3 months", "that have passed"… */
+/** "in the next 3 months", "that have closed"… */
 function phrase(tab: DeadlineWindow): string {
-  if (tab === "passed") return "that have passed";
+  if (tab === "passed") return "that have closed";
   if (tab === "upcoming") return "coming up";
   return `in the next ${WINDOWS[tab].label.replace(/^1 /, "")}`;
 }
 
-/** The urgency of a deadline: its colours on the calendar badge and the days left. */
+/**
+ * A deadline's status, as traffic-light colours with a word (so it doesn't rely on colour):
+ * red Closed, amber Closing soon (30 days or less), green Open; grey Expected for a yearly date
+ * the school hasn't confirmed for this cycle (never green: nobody should rely on a guess), and
+ * grey with no word when no date is published.
+ */
 function urgency(row: DeadlineRow) {
   const d = row.deadline;
-  if (d.status !== "upcoming")
-    return { bar: "bg-ink-600", text: "text-ink-600" };
-  if (d.daysLeft <= 7) return { bar: "bg-coral-700", text: "text-coral-700" };
-  if (d.daysLeft <= 30) return { bar: "bg-amber-700", text: "text-amber-700" };
-  return { bar: "bg-aqua-700", text: "text-aqua-700" };
+  if (d.status === "upcoming" && d.yearly)
+    return {
+      bar: "bg-ink-600",
+      text: "text-ink-600",
+      word: "Expected",
+      pill: "bg-ink-100 text-ink-700",
+    };
+  if (d.status === "passed")
+    return {
+      bar: "bg-coral-700",
+      text: "text-coral-700",
+      word: "Closed",
+      pill: "bg-coral-100 text-coral-700",
+    };
+  if (d.status === "none")
+    return { bar: "bg-ink-600", text: "text-ink-600", word: null, pill: "" };
+  if (d.daysLeft <= 30)
+    return {
+      bar: "bg-amber-700",
+      text: "text-amber-700",
+      word: "Closing soon",
+      pill: "bg-amber-50 text-amber-800",
+    };
+  return {
+    bar: "bg-emerald-700",
+    text: "text-emerald-700",
+    word: "Open",
+    pill: "bg-emerald-50 text-emerald-800",
+  };
 }
 
 const SECTION_TITLES = {
-  upcoming: "Upcoming",
-  passed: "Passed",
+  upcoming: "Open",
+  passed: "Closed",
   none: "No date yet",
 } as const;
 
@@ -236,10 +266,14 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
           ? `${list.length === 1 ? "school" : "schools"} in Apply & Track`
           : `${list.length === 1 ? "school" : "schools"} applied to`;
 
+  // Months sit under the section headings (h3), or straight under "Deadlines" (h2) for All schools.
+  const MonthHeading = scope === "all" ? "h3" : "h4";
+
   return (
     <section
       aria-labelledby="deadlines-title"
-      className="border-ink-100 overflow-hidden rounded-3xl border bg-white shadow-[0_16px_40px_-28px_rgb(11_53_80/0.6)]"
+      // overflow-clip (not hidden) keeps the rounded corners without stopping the sticky bars.
+      className="border-ink-100 overflow-clip rounded-3xl border bg-white shadow-[0_16px_40px_-28px_rgb(11_53_80/0.6)]"
     >
       <div className="from-aqua-50/80 bg-gradient-to-b to-white px-4 pt-5 pb-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -309,12 +343,15 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
             })}
           </div>
         </div>
+      </div>
 
-        {scope === "all" && (
+      {scope === "all" && (
+        // Stays at the top while the list scrolls (below the phone top bar, 65px high).
+        <div className="sticky top-[65px] z-20 bg-white/95 px-4 py-2 backdrop-blur sm:px-6 lg:top-0">
           <div
             role="tablist"
             aria-label="Show deadlines"
-            className="bg-ink-100/60 mt-4 grid grid-cols-5 gap-1 rounded-full p-1"
+            className="bg-ink-100/60 grid grid-cols-5 gap-1 rounded-full p-1"
           >
             {(Object.keys(WINDOWS) as DeadlineWindow[]).map((id) => {
               const active = id === tab;
@@ -339,8 +376,8 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div
         id="deadline-list"
@@ -365,9 +402,17 @@ function Deadlines({ rows }: { rows: DeadlineRow[] }) {
               {section.months.map(({ month, rows: inMonth }) => (
                 <div key={month || "none"} className="mt-2">
                   {month && (
-                    <h4 className="text-ink-600 text-xs font-bold tracking-[0.14em] uppercase">
+                    // The month stays in view too, just below the tabs. It is a level-3
+                    // heading when there are no section headings above it (All schools).
+                    <MonthHeading
+                      className={`text-ink-600 sticky z-10 bg-white py-1.5 text-xs font-bold tracking-[0.14em] uppercase ${
+                        scope === "all"
+                          ? "top-[129px] lg:top-16"
+                          : "top-[65px] lg:top-0"
+                      }`}
+                    >
                       {month}
-                    </h4>
+                    </MonthHeading>
                   )}
                   <ul className="mt-1.5 space-y-2">
                     {inMonth.map((row) => (
@@ -441,11 +486,57 @@ function Empty({
         tab !== "upcoming" &&
         tab !== "passed" && (
           <button type="button" onClick={onAllUpcoming} className={link}>
-            See all upcoming deadlines
+            See all open deadlines
           </button>
         )
       )}
     </div>
+  );
+}
+
+/**
+ * Under a deadline: which class it is for, and how sure the date is: published by the school
+ * for this cycle, only expected from its yearly date, or over with no new date yet.
+ */
+function DeadlineNotes({ row }: { row: DeadlineRow }) {
+  const d = row.deadline;
+  if (d.status === "none") return null;
+  const forClass = classStartFor(row.school.classStart, d);
+  const which = forClass
+    ? `Class starts ${forClass}`
+    : "Class start not stated by the school";
+  const sureness =
+    d.status === "passed"
+      ? "Next deadline not announced yet"
+      : d.yearly
+        ? "Expected date, not confirmed yet"
+        : "Confirmed by the school";
+  return (
+    <p className="text-ink-600 mt-0.5 text-xs">
+      {which && (
+        <span className="text-ink-800 font-semibold">
+          {which}
+          {" · "}
+        </span>
+      )}
+      {sureness}
+    </p>
+  );
+}
+
+/**
+ * The cycle a deadline belongs to, named by the year its class starts ("2027 cycle"), so a
+ * deadline in 2026 for a class starting in 2027 reads as the 2027 cycle at a glance.
+ */
+function CycleBadge({ row }: { row: DeadlineRow }) {
+  const year = classStartFor(row.school.classStart, row.deadline)?.match(
+    /\d{4}/,
+  )?.[0];
+  if (!year) return null;
+  return (
+    <span className="border-ink-200 text-ink-900 rounded-full border px-2 py-0.5 text-xs font-bold">
+      {year} cycle
+    </span>
   );
 }
 
@@ -502,8 +593,17 @@ function DeadlineItem({ row, tag }: { row: DeadlineRow; tag: ShownTag }) {
           <span>
             {school.city}, {school.state}
           </span>
+          {tone.word && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${tone.pill}`}
+            >
+              {tone.word}
+            </span>
+          )}
+          <CycleBadge row={row} />
           {tag && <Tag tag={tag} />}
         </p>
+        <DeadlineNotes row={row} />
       </div>
 
       <span className={`shrink-0 text-right ${tone.text}`}>

@@ -310,16 +310,15 @@ export function AdminUserList({
             : "Users"}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
-          {superAdmin && (
-            <a
-              href={`/api/admin/users/export?${exportKey}`}
-              download
-              className="border-ink-200 text-ink-900 hover:border-aqua-600 inline-flex min-h-10 items-center gap-1.5 rounded-xl border bg-white px-3 text-sm font-semibold"
-            >
-              <Download aria-hidden="true" className="text-aqua-700 size-4" />
-              Download CSV
-            </a>
-          )}
+          {/* Admins and super admins; every download is logged in Activity. */}
+          <a
+            href={`/api/admin/users/export?${exportKey}`}
+            download
+            className="border-ink-200 text-ink-900 hover:border-aqua-600 inline-flex min-h-10 items-center gap-1.5 rounded-xl border bg-white px-3 text-sm font-semibold"
+          >
+            <Download aria-hidden="true" className="text-aqua-700 size-4" />
+            Download CSV
+          </a>
           <label className="text-ink-700 flex items-center gap-2 text-sm font-semibold">
             <ArrowUpDown aria-hidden="true" className="text-aqua-700 size-4" />
             Sort by

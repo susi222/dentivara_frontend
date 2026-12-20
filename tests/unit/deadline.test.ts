@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { withinDeadline } from "@/components/schools/school-browser";
-import { deadline, formatDeadline } from "@/lib/schools/deadline";
+import {
+  classStartFor,
+  deadline,
+  formatDeadline,
+} from "@/lib/schools/deadline";
 import type { SchoolSummary } from "@/lib/schools/types";
 
 // A fixed "today" so the tests don't change as real dates pass.
@@ -99,5 +103,31 @@ describe("withinDeadline (dashboard deadline filter)", () => {
       "Alpha",
       "Echo",
     ]);
+  });
+});
+
+describe("classStartFor: which class a deadline is for", () => {
+  const today = new Date(2026, 11, 20);
+  it("keeps a stated class, with a capital letter", () => {
+    expect(classStartFor("May 2027", deadline("2026-06-19", today))).toBe(
+      "May 2027",
+    );
+    expect(classStartFor("spring 2028", deadline("2027-05-15", today))).toBe(
+      "Spring 2028",
+    );
+  });
+  it("works out the year for a yearly date: the year after the deadline shown", () => {
+    // April 30 has passed this year, so the next one is April 30, 2027: class January 2028.
+    expect(
+      classStartFor("the following January", deadline("--04-30", today)),
+    ).toBe("January 2028");
+    expect(
+      classStartFor("the following year", deadline("--06-01", today)),
+    ).toBe("2028");
+  });
+  it("says nothing when the school doesn't", () => {
+    expect(classStartFor("", deadline("2026-06-30", today))).toBeNull();
+    expect(classStartFor(undefined, deadline("2026-06-30", today))).toBeNull();
+    expect(classStartFor("May 2027", deadline("", today))).toBeNull();
   });
 });
