@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { LoadError } from "@/components/status/load-error";
+import { LockedPanel, LockedTag } from "@/components/plans/locked";
 import { Tooth3D } from "./tooth-3d";
 import { hasIdpDetails, type FieldKey } from "@/lib/schools/fields";
 import {
@@ -74,6 +75,31 @@ export function SchoolDetails() {
 
   if (state.status === "idle" || state.status === "loading") {
     return <SchoolDetailsSkeleton />;
+  }
+  if (state.status === "locked") {
+    const { school } = state;
+    return (
+      <Column>
+        <div className="space-y-4">
+          <title>{`${school.name} | DentiVara`}</title>
+          <BackToList />
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-ink-950 text-3xl font-semibold">
+              {school.name}
+            </h1>
+            <LockedTag />
+          </div>
+          <p className="text-ink-700">
+            {school.university} · {school.city}, {school.state} ·{" "}
+            {school.programType}
+          </p>
+          <LockedPanel title="Full details are in the paid plans">
+            The Free plan shows full details for 5 sample schools. Upgrade to
+            see this school&apos;s deadline, tuition, requirements and sources.
+          </LockedPanel>
+        </div>
+      </Column>
+    );
   }
   if (state.status === "notFound") {
     return (

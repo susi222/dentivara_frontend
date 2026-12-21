@@ -1,5 +1,6 @@
 "use client";
 
+import { LockedTag } from "@/components/plans/locked";
 import {
   AlarmClock,
   CalendarCheck2,
@@ -580,7 +581,10 @@ function DeadlineItem({ row, tag }: { row: DeadlineRow; tag: ShownTag }) {
       </div>
 
       <span className={`shrink-0 text-right ${tone.text}`}>
-        {d.status === "none" ? (
+        {school.locked ? (
+          // Free plan: the date exists, but only paid plans see it.
+          <LockedTag />
+        ) : d.status === "none" ? (
           <span className="text-xs font-semibold">Not published</span>
         ) : days === 0 && d.status === "upcoming" ? (
           <span className="font-heading block text-lg font-extrabold">

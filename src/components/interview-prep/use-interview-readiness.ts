@@ -10,7 +10,7 @@ import {
   type QuestionTypeId,
 } from "@/content/interview-prep";
 import type { SaveState } from "@/components/status/save-indicator";
-import { api } from "@/lib/profile/api";
+import { api, isUpgradeError } from "@/lib/profile/api";
 
 type Checklist<Id extends string> = {
   percent: number;
@@ -148,7 +148,8 @@ export function useInterviewReadiness() {
     } catch (error) {
       console.error(error);
       apply(!ready);
-      setSaveFailed(true);
+      // Free plan: the upgrade dialog explains; nothing failed.
+      if (!isUpgradeError(error)) setSaveFailed(true);
     } finally {
       setPending((n) => n - 1);
     }
@@ -171,7 +172,7 @@ export function useInterviewReadiness() {
     } catch (error) {
       console.error(error);
       setReadiness((current) => current && withCourse(current, before));
-      setSaveFailed(true);
+      if (!isUpgradeError(error)) setSaveFailed(true);
     } finally {
       setPending((n) => n - 1);
     }

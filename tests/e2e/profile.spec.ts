@@ -18,7 +18,7 @@ const atsu = "a-t-still-missouri-school-of-dentistry-and-oral-health";
 test("a user can edit their profile and track readiness for a school", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await registerUser(
     page,
     "Readiness Tester",

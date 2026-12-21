@@ -2,6 +2,7 @@
 
 import {
   Ban,
+  Gem,
   Bookmark,
   BookmarkX,
   ClipboardCheck,
@@ -45,6 +46,9 @@ type Action =
   | "admin_promoted"
   | "admin_demoted"
   | "role_changed"
+  | "plan_granted"
+  | "plan_ended"
+  | "plan_changed"
   | "password_changed"
   | "account_suspended"
   | "account_reactivated"
@@ -157,6 +161,9 @@ const FILTERS: { label: string; actions: Action[] }[] = [
       "account_erased",
       "password_reset",
       "terms_accepted",
+      "plan_granted",
+      "plan_ended",
+      "plan_changed",
     ],
   },
   {
@@ -182,6 +189,9 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   admin_promoted: { icon: UserPlus, tone: "bg-aqua-50 text-aqua-700" },
   admin_demoted: { icon: UserMinus, tone: "bg-amber-50 text-amber-700" },
   role_changed: { icon: UserCog, tone: "bg-violet-50 text-violet-700" },
+  plan_granted: { icon: Gem, tone: "bg-emerald-50 text-emerald-700" },
+  plan_ended: { icon: Gem, tone: "bg-amber-50 text-amber-700" },
+  plan_changed: { icon: Gem, tone: "bg-sky-50 text-sky-700" },
   account_suspended: { icon: Ban, tone: "bg-amber-50 text-amber-700" },
   account_reactivated: {
     icon: RotateCcw,
@@ -302,6 +312,26 @@ function describe(entry: Entry): ReactNode {
       return (
         <>
           {actor} made {target} an admin
+        </>
+      );
+    case "plan_granted":
+      // The detail chip names the plan or service.
+      return (
+        <>
+          {actor} gave {target} a plan or service
+        </>
+      );
+    case "plan_ended":
+      return (
+        <>
+          {actor} ended {target}&apos;s plan
+        </>
+      );
+    case "plan_changed":
+      // The detail chip says which plan and its new end date.
+      return (
+        <>
+          {actor} changed {target}&apos;s plan end date
         </>
       );
     case "role_changed":

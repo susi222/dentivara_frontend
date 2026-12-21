@@ -20,7 +20,9 @@ const schools = [
 
 describe("saved schools search", () => {
   it("matches an abbreviation, ignoring case", () => {
-    expect(matching(schools, "ucla").map((s) => s.city)).toEqual(["Los Angeles"]);
+    expect(matching(schools, "ucla").map((s) => s.city)).toEqual([
+      "Los Angeles",
+    ]);
   });
 
   it("matches any listed abbreviation, not just the badge one", () => {

@@ -3,11 +3,18 @@
 import { useEffect, useState } from "react";
 import { redirectToLogin } from "@/lib/auth/client";
 import { load } from "@/lib/load";
-import type { SchoolDetail } from "@/lib/schools/types";
+import type { SchoolDetail, SchoolSummary } from "@/lib/schools/types";
+
+export type LockedSchool = Pick<
+  SchoolSummary,
+  "slug" | "name" | "university" | "city" | "state" | "programType"
+>;
 
 type Loaded =
   | { slug: string; status: "ready"; school: SchoolDetail }
   | { slug: string; status: "notFound" }
+  /** The Free plan doesn't include this school: only its name and place. */
+  | { slug: string; status: "locked"; school: LockedSchool }
   | { slug: string; status: "error" };
 
 export type SchoolState =
@@ -26,6 +33,11 @@ export function useSchool(slug: string | null): SchoolState {
       .then(async (res) => {
         if (res.status === 401) {
           redirectToLogin(); // session expired
+          return;
+        }
+        if (res.status === 402) {
+          const data: { school: LockedSchool } = await res.json();
+          setLoaded({ slug, status: "locked", school: data.school });
           return;
         }
         if (res.status === 404) {

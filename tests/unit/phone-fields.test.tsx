@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -45,7 +45,8 @@ describe("PhoneFields: the Country button and the number box", () => {
       "Country: India (+91). Change",
     );
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    expect(box()).toHaveFocus();
+    // Focus moves on the next frame, once the list has closed.
+    await waitFor(() => expect(box()).toHaveFocus());
     expect(document.querySelector('input[name="phoneCountry"]')).toHaveValue(
       "IN",
     );

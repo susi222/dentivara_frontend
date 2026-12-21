@@ -1,3 +1,4 @@
+import type { PlanSummary } from "@/content/plans";
 import type { Application, Profile, Readiness } from "@/lib/profile/types";
 
 export type Role =
@@ -83,4 +84,6 @@ export type AdminUserPage = {
 export type AdminUserDetail = {
   user: AdminUser;
   applications: Application[];
+  /** The applicant's plan and purchases (missing from an older server). */
+  plan?: PlanSummary | null;
 };

@@ -3,6 +3,7 @@
 import {
   Bookmark,
   ClipboardList,
+  Gem,
   GraduationCap,
   LayoutDashboard,
   ListChecks,
@@ -86,6 +87,13 @@ const appLinks: AppLink[] = [
     icon: UserRound,
     sections: ["/profile"],
   },
+  {
+    href: "/plan",
+    label: "My plan",
+    short: "Plan",
+    icon: Gem,
+    sections: ["/plan"],
+  },
 ];
 
 /** The links a user can see: the Admin link only for admins. */
@@ -165,9 +173,10 @@ export function TabBar() {
 }
 
 export function TabBarLinks({ pathname }: { pathname?: string | null }) {
-  // Compare and Profile are in the menu; the bar keeps the six main sections.
+  // Compare, Profile and My plan are in the menu; the bar keeps the six main sections.
   const links = appLinks.filter(
-    (link) => !["/compare", "/profile"].includes(link.href) && !link.adminOnly,
+    (link) =>
+      !["/compare", "/profile", "/plan"].includes(link.href) && !link.adminOnly,
   );
   return (
     <nav

@@ -32,6 +32,11 @@ export type SchoolSummary = {
    * The first is shown on its badge; search matches all of them.
    */
   abbreviations: string;
+  /**
+   * True on the Free plan for a school beyond its first 5: only the name and place are sent;
+   * the other fields are empty until the user upgrades.
+   */
+  locked?: boolean;
 };
 
 /** Every dataset field, used by the details page and the comparison. */

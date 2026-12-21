@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { upgradeNeeded } from "@/components/plans/upgrade-prompt";
 import { redirectToLogin } from "@/lib/auth/client";
 import { load as loadData } from "@/lib/load";
 import type { SchoolSummary } from "@/lib/schools/types";
@@ -79,6 +80,8 @@ async function toggle(school: SchoolSummary): Promise<boolean> {
       redirectToLogin();
       return false;
     }
+    // Free plan: only 2 saved schools, and only open ones. The dialog explains; undo below.
+    if (await upgradeNeeded(res)) throw new Error("Upgrade required");
     if (!res.ok) throw new Error(`Request failed (${res.status})`);
     return true;
   } catch (error) {

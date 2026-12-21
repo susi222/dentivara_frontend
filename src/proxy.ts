@@ -150,6 +150,7 @@ export const config = {
     "/compare/:path*",
     "/saved/:path*",
     "/profile/:path*",
+    "/plan/:path*",
     "/preparation/:path*",
     "/applications/:path*",
     "/interview-prep/:path*",

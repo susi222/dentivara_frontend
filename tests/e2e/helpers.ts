@@ -50,7 +50,11 @@ export async function registerUser(
   page: Page,
   name: string,
   email: string,
-  { phone = uniquePhone(), confirm = true } = {},
+  {
+    phone = uniquePhone(),
+    confirm = true,
+    plan = "premium",
+  }: { phone?: string; confirm?: boolean; plan?: "free" | "premium" } = {},
 ) {
   const [firstName, ...rest] = name.split(" ");
   await page.goto("/register");
@@ -62,7 +66,26 @@ export async function registerUser(
   await confirmInput(page).fill(password);
   await termsBox(page).check();
   await page.getByRole("button", { name: "Create account" }).click();
-  if (confirm) await confirmEmail(page);
+  if (!confirm) return;
+  await confirmEmail(page);
+  // New accounts start on Free. Most specs test the full app, so they get a paid plan; the
+  // Free plan has its own spec (plans.spec.ts).
+  if (plan !== "free") {
+    setPlan(email, plan);
+    await page.reload();
+  }
+}
+
+/** Gives an account a plan for a year (or Free), straight in the test database. */
+export function setPlan(email: string, plan: "free" | "premium") {
+  const sql = (v: string) => `'${v.replaceAll("'", "''")}'`;
+  const expires = plan === "free" ? "NULL" : "now() + interval '1 year'";
+  execSync("npx prisma db execute --stdin", {
+    cwd: path.join(__dirname, "../../../dentivara_backend"),
+    env: { ...process.env, DATABASE_URL: process.env.E2E_TEST_DATABASE_URL },
+    input: `UPDATE "User" SET plan = ${sql(plan)}, "planExpiresAt" = ${expires} WHERE email = ${sql(email.toLowerCase())};`,
+    stdio: "pipe",
+  });
 }
 
 /** On /verify-email: enters the emailed code (checked as soon as it's in), then waits for the dashboard. */

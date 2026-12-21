@@ -1,5 +1,8 @@
 "use client";
 
+import { Lock } from "lucide-react";
+import { LockedTag, UpgradeLink } from "@/components/plans/locked";
+import { useFreeLimits } from "@/components/plans/use-plan";
 import { LoadError } from "@/components/status/load-error";
 import { SaveIndicator } from "@/components/status/save-indicator";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
@@ -22,9 +25,14 @@ import {
  * (like an application's steps), and a few facts about Kira, Casper and written tests. The full
  * guides and the practice tool are kept for a later paid plan.
  */
+/** How many items of each list the Free plan can tick (the rest are in the paid plans). */
+const FREE_ITEMS = 2;
+
 export function InterviewChecklist() {
   const { readiness, loadFailed, saveFailed, saveState, setReady, setCourse } =
     useInterviewReadiness();
+  const limited = useFreeLimits();
+  const open = limited ? FREE_ITEMS : Infinity;
   const course = readiness?.bench.course ?? "not_done";
   return (
     <div className="space-y-5">
@@ -44,6 +52,7 @@ export function InterviewChecklist() {
           summary={(done, total) => `${done} of ${total} question types ready`}
           note="Tick each type of question once you're ready to answer it."
           items={QUESTION_TYPES}
+          open={open}
           state={readiness}
           onReady={setReady}
         />
@@ -56,9 +65,12 @@ export function InterviewChecklist() {
           }
           note="Tick each task once you can do it on a typodont within the time. Not every school has a bench test."
           items={BENCH_ITEMS}
+          open={open}
           state={readiness?.bench ?? null}
           onReady={setReady}
-          lead={<BenchCourse value={course} onChange={setCourse} />}
+          lead={
+            <BenchCourse value={course} onChange={setCourse} locked={limited} />
+          }
         />
       </div>
       <OtherTests />
@@ -73,6 +85,7 @@ function Checklist({
   summary,
   note,
   items,
+  open,
   state,
   onReady,
   lead,
@@ -83,6 +96,8 @@ function Checklist({
   summary: (done: number, total: number) => string;
   note: string;
   items: readonly { id: PrepItemId; name: string }[];
+  /** How many items can be ticked; the rest show locked (Free plan). */
+  open: number;
   /** Null while loading: the ticks are disabled. */
   state: { percent: number; ready: readonly string[]; total: number } | null;
   onReady: (id: PrepItemId, ready: boolean) => void;
@@ -126,8 +141,27 @@ function Checklist({
         </p>
         {lead}
         <ul className="grid gap-y-1">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const ready = state?.ready.includes(item.id) ?? false;
+            if (index >= open) {
+              return (
+                <li
+                  key={item.id}
+                  className="text-ink-600 -mx-2 flex items-center gap-3 px-2 py-2 text-[15px]"
+                >
+                  <Lock
+                    aria-label="Locked"
+                    className="size-[18px] shrink-0 text-amber-600"
+                  />
+                  <span className="blur-[2px] select-none" aria-hidden="true">
+                    {item.name}
+                  </span>
+                  <span className="sr-only">
+                    {item.name}: in the paid plans
+                  </span>
+                </li>
+              );
+            }
             return (
               <li key={item.id}>
                 <label className="hover:bg-enamel -mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[15px]">
@@ -145,6 +179,15 @@ function Checklist({
             );
           })}
         </ul>
+        {items.length > open && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-3 py-2.5">
+            <p className="text-ink-900 flex-1 text-sm">
+              The free plan has {open} samples. Upgrade to track all{" "}
+              {items.length}.
+            </p>
+            <UpgradeLink />
+          </div>
+        )}
       </fieldset>
     </section>
   );
@@ -170,10 +213,24 @@ const COURSE_TONES: Record<BenchCourseStatus, string> = {
 function BenchCourse({
   value,
   onChange,
+  locked,
 }: {
   value: BenchCourseStatus;
   onChange: (status: BenchCourseStatus) => void;
+  /** Free plan: shown, but only paid plans can set it. */
+  locked: boolean;
 }) {
+  if (locked) {
+    return (
+      <div className="border-ink-100 bg-enamel mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border px-3 py-2">
+        <span className="text-ink-950 text-sm font-semibold">
+          Prep course{" "}
+          <span className="text-ink-600 font-normal">(required)</span>
+        </span>
+        <LockedTag />
+      </div>
+    );
+  }
   return (
     <fieldset className="border-ink-100 bg-enamel mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border px-3 py-2">
       <legend className="sr-only">Bench test prep course (required)</legend>

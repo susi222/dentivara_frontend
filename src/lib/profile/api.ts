@@ -1,4 +1,5 @@
 import { redirectToLogin } from "@/lib/auth/client";
+import { showUpgrade } from "@/components/plans/upgrade-prompt";
 import { load } from "@/lib/load";
 
 /** Field errors from a 400 response: { field: [message, ...] }. */
@@ -11,6 +12,11 @@ export class ApiError extends Error {
   ) {
     super(`Request failed (${status})`);
   }
+}
+
+/** The server refused a change because it needs a paid plan; the upgrade dialog is open. */
+export function isUpgradeError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 402;
 }
 
 /**
@@ -46,9 +52,8 @@ export async function api<T = void>(
     return new Promise<T>(() => {});
   }
   if (!res.ok) {
-    const data: { errors?: FieldErrors; code?: string } = await res
-      .json()
-      .catch(() => ({}));
+    const data: { errors?: FieldErrors; code?: string; error?: string } =
+      await res.json().catch(() => ({}));
     if (res.status === 403 && data.code === "email_unverified") {
       // Signed up but hasn't entered the emailed code yet.
       // A full page load, like redirectToLogin.
@@ -56,6 +61,9 @@ export async function api<T = void>(
       window.location.assign("/verify-email");
       return new Promise<T>(() => {});
     }
+    // A change the Free plan can't make: explain and offer the upgrade. Callers undo the
+    // change and treat ApiError 402 as handled (see isUpgradeError).
+    if (res.status === 402 && method !== "GET") showUpgrade(data.error);
     throw new ApiError(res.status, data.errors ?? null);
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);

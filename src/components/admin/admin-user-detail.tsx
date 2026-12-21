@@ -30,6 +30,7 @@ import { AccountActions } from "./account-actions";
 import { UserActivity } from "./activity-log";
 import { Avatar, RolePill } from "./admin-user-list";
 import { displayName, formatDate, timeAgo } from "./format";
+import { PlanControls } from "./plan-controls";
 import { RoleSelect } from "./role-select";
 
 type State =
@@ -262,6 +263,16 @@ function Detail({
             onDeleted={onDeleted}
           />
         </section>
+      )}
+
+      {user.role === "user" && detail.plan && (
+        <PlanControls
+          key={user.id}
+          userId={user.id}
+          name={name || p.email}
+          plan={detail.plan}
+          superAdmin={superAdmin && !user.deleteOn}
+        />
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -25,6 +25,9 @@ import { CompareBar } from "./compare-bar";
 import { useCompareSelection } from "./compare-selection";
 import { Pagination } from "./pagination";
 import { SchoolCard } from "./school-card";
+import { UpgradeLink } from "@/components/plans/locked";
+import { useFreeLimits } from "@/components/plans/use-plan";
+import { FREE_LIMITS } from "@/content/plans";
 
 type Result =
   | { key: string; ok: true; schools: SchoolSummary[]; states: string[] }
@@ -81,6 +84,7 @@ function pageFromUrl(value: string | null): number {
  */
 export function SchoolBrowser() {
   const searchParams = useSearchParams();
+  const limited = useFreeLimits();
 
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [debouncedQuery, setDebouncedQuery] = useState(query);
@@ -378,6 +382,16 @@ export function SchoolBrowser() {
           </h2>
         </div>
 
+        {limited && (
+          <div className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <p className="text-ink-900 flex-1 text-sm">
+              <strong>Free plan:</strong> full details for {FREE_LIMITS.schools}{" "}
+              sample schools, {FREE_LIMITS.saved} saved and{" "}
+              {FREE_LIMITS.tracked} tracked. Upgrade to see every school.
+            </p>
+            <UpgradeLink />
+          </div>
+        )}
         {!result ? (
           <SchoolGridSkeleton />
         ) : !result.ok ? (

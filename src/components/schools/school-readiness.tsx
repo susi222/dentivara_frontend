@@ -18,7 +18,7 @@ import { ReadinessRing } from "@/components/readiness/readiness-ring";
 import { ReadinessSteps } from "@/components/readiness/readiness-steps";
 import { CAAPID_URL } from "@/content/caapid";
 import { LoadError } from "@/components/status/load-error";
-import { api } from "@/lib/profile/api";
+import { api, isUpgradeError } from "@/lib/profile/api";
 import {
   DECISION_LABELS,
   type ApplicationSteps,
@@ -71,6 +71,8 @@ export function SchoolReadiness({ school }: { school: SchoolInfo }) {
       await request();
       setData(await api<Loaded>(path));
     } catch (e) {
+      // Free plan limit: the upgrade dialog is already showing.
+      if (isUpgradeError(e)) return;
       console.error(e);
       setError(true);
     } finally {

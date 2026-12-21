@@ -1,10 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  afterSubmit,
-  appNav,
-  registerUser,
-  uniqueEmail,
-} from "./helpers";
+import { afterSubmit, appNav, registerUser, uniqueEmail } from "./helpers";
 
 // Admin pages are for admins and super admins only. (Who can do what is covered in detail by the
 // backend tests, backend/tests/admin.test.ts.)

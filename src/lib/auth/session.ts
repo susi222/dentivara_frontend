@@ -16,6 +16,8 @@ export type CurrentUser = {
    * only open /verify-email until they do. Always true for staff.
    */
   emailVerified: boolean;
+  /** The plan in force now ("free" once a paid plan has run out). Staff have no limits. */
+  plan: "free" | "monthly" | "yearly" | "pro" | "premium";
 };
 
 /**

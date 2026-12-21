@@ -33,12 +33,43 @@ describe("landing page", () => {
     expect(within(footer).getByText(siteConfig.disclaimer)).toBeInTheDocument();
   });
 
-  it("lists the three pilot offers with prices", () => {
+  it("lists the plans and single services with prices", () => {
     render(<Home />);
     const plans = screen.getByRole("region", { name: /Start free/i });
-    expect(within(plans).getByText("Explorer")).toBeInTheDocument();
-    expect(within(plans).getByText("$149")).toBeInTheDocument();
-    expect(within(plans).getByText("$99")).toBeInTheDocument();
+    for (const name of ["Free", "Yearly", "Pro", "Premium"]) {
+      expect(within(plans).getByRole("heading", { name })).toBeInTheDocument();
+    }
+    for (const price of ["$0", "$1,499", "$2,799"]) {
+      expect(within(plans).getByText(price)).toBeInTheDocument();
+    }
+    const yearly = within(plans)
+      .getByRole("heading", { name: "Yearly" })
+      .closest("li")!;
+    expect(within(yearly).getByText("$200")).toBeInTheDocument();
+    expect(
+      within(plans).getByText("Mock interview and review (90 min)"),
+    ).toBeInTheDocument();
+  });
+
+  it("switches the plan price between yearly and monthly", async () => {
+    render(<Home />);
+    const plans = screen.getByRole("region", { name: /Start free/i });
+    expect(within(plans).getByRole("radio", { name: /Yearly/ })).toBeChecked();
+    expect(within(plans).getByText("Save $40")).toBeInTheDocument();
+    await userEvent.click(
+      within(plans).getByRole("radio", { name: "Monthly" }),
+    );
+    expect(
+      within(plans).getByRole("heading", { name: "Monthly" }),
+    ).toBeInTheDocument();
+    const monthly = within(plans)
+      .getByRole("heading", { name: "Monthly" })
+      .closest("li")!;
+    expect(within(monthly).getByText("$20")).toBeInTheDocument();
+    expect(within(monthly).getByText("a month")).toBeInTheDocument();
+    expect(
+      within(plans).queryByRole("heading", { name: "Yearly" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders all FAQ entries", () => {

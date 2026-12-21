@@ -1,0 +1,141 @@
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { PurchaseHistory } from "@/components/plans/purchase-history";
+import {
+  UpgradePrompt,
+  upgradeNeeded,
+} from "@/components/plans/upgrade-prompt";
+import { SchoolCard } from "@/components/schools/school-card";
+import { formatPrice, GRANTABLE, PLAN_CARDS } from "@/content/plans";
+
+vi.mock("@/components/schools/saved-schools", () => ({
+  useSavedSchools: () => ({
+    status: "ready",
+    schools: [],
+    isSaved: () => false,
+    toggle: vi.fn(),
+    retry: vi.fn(),
+  }),
+}));
+
+// jsdom has no <dialog> methods.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute("open", "");
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.removeAttribute("open");
+};
+
+describe("plans", () => {
+  it("shows prices the way people write them", () => {
+    expect(formatPrice(149900)).toBe("$1,499");
+    expect(formatPrice(2000)).toBe("$20");
+    expect(formatPrice(1999)).toBe("$19.99");
+  });
+
+  it("offers the manager's four plan cards and every item to the super admin", () => {
+    expect(PLAN_CARDS.map((p) => p.price)).toEqual([
+      "$0",
+      "$20",
+      "$1,499",
+      "$2,799",
+    ]);
+    expect(GRANTABLE.map((g) => g.id)).toEqual([
+      "monthly",
+      "yearly",
+      "pro",
+      "premium",
+      "interview_prep",
+      "mock_interview",
+      "bench_prep",
+      "documents",
+      "caapid_filing",
+    ]);
+  });
+
+  it("opens the upgrade dialog with the server's message on a 402 only", async () => {
+    render(<UpgradePrompt />);
+    expect(await upgradeNeeded(new Response(null, { status: 500 }))).toBe(
+      false,
+    );
+    let handled = false;
+    await act(async () => {
+      handled = await upgradeNeeded(
+        new Response(
+          JSON.stringify({
+            error: "The Free plan can save up to 2 schools.",
+            code: "upgrade_required",
+          }),
+          { status: 402 },
+        ),
+      );
+    });
+    expect(handled).toBe(true);
+    expect(
+      screen.getByText("The Free plan can save up to 2 schools."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See plans" })).toHaveAttribute(
+      "href",
+      "/plan",
+    );
+  });
+
+  it("shows a locked school's name and place, with Upgrade instead of its facts", () => {
+    render(
+      <ul>
+        <SchoolCard
+          school={{
+            slug: "z-school",
+            name: "Zed School of Dentistry",
+            university: "Zed University",
+            city: "Zed City",
+            state: "Texas",
+            programType: "DDS",
+            programDuration: "",
+            tuitionFees: "",
+            internationalDentistProgram: "",
+            programName: "",
+            acceptsInternational: "",
+            deadlineDate: "",
+            classStart: "",
+            abbreviations: "",
+            locked: true,
+          }}
+          compare={{ selected: false, selectionFull: false, onToggle: vi.fn() }}
+        />
+      </ul>,
+    );
+    expect(screen.getByText("Zed School of Dentistry")).toBeInTheDocument();
+    expect(screen.getByText("Paid plans")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Upgrade" })).toHaveAttribute(
+      "href",
+      "/plan",
+    );
+    expect(screen.queryByText("Not published")).not.toBeInTheDocument();
+  });
+
+  it("lists purchases with their price, dates and status", () => {
+    render(
+      <PurchaseHistory
+        purchases={[
+          {
+            id: "p1",
+            item: "pro",
+            name: "Pro",
+            kind: "plan",
+            priceCents: 149900,
+            startsAt: "2026-12-21T10:00:00.000Z",
+            expiresAt: "2027-12-21T10:00:00.000Z",
+            endedAt: null,
+            createdAt: "2026-12-21T10:00:00.000Z",
+            status: "active",
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Pro plan")).toBeInTheDocument();
+    expect(screen.getByText("$1,499")).toBeInTheDocument();
+    expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(screen.getByText(/Ends Dec 21, 2027/)).toBeInTheDocument();
+  });
+});

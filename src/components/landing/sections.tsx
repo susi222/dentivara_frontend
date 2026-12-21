@@ -5,9 +5,10 @@ import {
   faqs,
   howItWorks,
   intakeTopics,
-  plans,
   principles,
 } from "@/content/landing";
+import { SERVICE_CARDS } from "@/content/plans";
+import { PlanCards } from "./plan-cards";
 import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow, Section } from "@/components/ui/section";
 import { ToothMark } from "@/components/layout/logo";
@@ -211,77 +212,29 @@ export function Plans() {
       id="plans"
       eyebrow="Plans"
       title="Start free. Upgrade only if it helps."
-      intro="Pilot pricing for early access. Third-party school and exam fees are not included."
+      intro="Every account starts on Free. Pro and Premium last one year. Third-party school and exam fees are not included."
     >
-      <ul className="grid items-stretch gap-4 lg:grid-cols-3">
-        {plans.map((p) => (
-          <li
-            key={p.name}
-            className={`reveal relative flex flex-col overflow-hidden rounded-[2rem] p-6 transition-transform duration-300 hover:-translate-y-1 ${
-              p.highlighted
-                ? "bg-ink-900 shadow-lift text-white"
-                : "border-ink-100 shadow-soft border bg-white"
-            }`}
-          >
-            {p.highlighted && (
-              <>
-                <div
-                  aria-hidden="true"
-                  className="bg-aqua-500/30 absolute -top-24 -right-24 size-64 rounded-full blur-3xl"
-                />
-                <p className="bg-aqua-400 text-ink-950 absolute top-5 right-5 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase">
-                  Pilot
-                </p>
-              </>
-            )}
-            <h3 className="font-display relative text-2xl font-medium">
-              {p.name}
-            </h3>
-            <p className="relative mt-3 flex items-baseline gap-2">
-              <span className="font-display text-5xl font-medium tracking-tight">
-                {p.price}
-              </span>
-              {p.cadence && (
-                <span
-                  className={`text-sm ${p.highlighted ? "text-ink-300" : "text-ink-600"}`}
-                >
-                  {p.cadence}
-                </span>
-              )}
-            </p>
-            <p
-              className={`relative mt-3 text-sm font-semibold ${p.highlighted ? "text-aqua-300" : "text-aqua-700"}`}
+      <PlanCards />
+      <div className="border-ink-100 shadow-soft mt-5 rounded-[2rem] border bg-white p-6">
+        <h3 className="font-display text-ink-950 text-xl font-medium">
+          Or add a single service
+        </h3>
+        <ul className="divide-ink-100 mt-3 grid gap-x-8 sm:grid-cols-2">
+          {SERVICE_CARDS.map((s) => (
+            <li
+              key={s.id}
+              className="border-ink-100 flex items-center justify-between gap-4 border-b py-2.5 text-sm"
             >
-              {p.status}
-            </p>
-            <hr
-              className={`relative my-4 ${p.highlighted ? "border-white/15" : "border-ink-100"}`}
-            />
-            <ul className="relative space-y-2.5">
-              {p.features.map((f) => (
-                <li key={f} className="flex gap-3">
-                  <span
-                    className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${p.highlighted ? "bg-aqua-400 text-ink-950" : "bg-aqua-100 text-aqua-700"}`}
-                  >
-                    <Check
-                      aria-hidden="true"
-                      className="size-3"
-                      strokeWidth={3.5}
-                    />
-                  </span>
-                  <span
-                    className={p.highlighted ? "text-ink-100" : "text-ink-700"}
-                  >
-                    {f}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+              <span className="text-ink-700">{s.name}</span>
+              <span className="text-ink-950 font-semibold tabular-nums">
+                {s.price}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
       <p className="text-ink-600 mt-5 text-sm">
-        Prices are pilot values and may change before launch.
+        Prices are in US dollars and may change before launch.
       </p>
     </Section>
   );

@@ -85,6 +85,17 @@ export function PhoneFields({
   const describedBy = error ? errorId : hint ? hintId : undefined;
   const example = isCountry(country) ? exampleNumber(country) : null;
 
+  // A number typed or pasted before the page finished loading is in the box but was never
+  // seen by React (no country picked, so "Create account" stays off): read it once now.
+  useEffect(() => {
+    const box = numberBox.current;
+    if (box && box.value && box.value !== number) {
+      typeNumber(box.value, box.value.length);
+    }
+    // Only on the first render: later changes arrive through onChange.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Close the list on a click anywhere else.
   useEffect(() => {
     if (!open) return;

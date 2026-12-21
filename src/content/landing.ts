@@ -71,55 +71,6 @@ export const howItWorks: Step[] = [
   },
 ];
 
-export type Plan = {
-  name: string;
-  price: string;
-  cadence: string;
-  status: string;
-  features: string[];
-  highlighted?: boolean;
-};
-
-export const plans: Plan[] = [
-  {
-    name: "Explorer",
-    price: "Free",
-    cadence: "",
-    status: "Included at early access",
-    features: [
-      "Account and applicant profile",
-      "Personalized readiness checklist",
-      "Browse the program directory",
-      "Shortlist schools",
-      "Limited reminders",
-    ],
-  },
-  {
-    name: "Navigator",
-    price: "$149",
-    cadence: "per application cycle",
-    status: "Pilot price, opens at early access",
-    highlighted: true,
-    features: [
-      "Everything in Explorer",
-      "Progress workspace and application tracker",
-      "Enhanced reminders and templates",
-      "Defined support scope",
-    ],
-  },
-  {
-    name: "Mentor session",
-    price: "$99",
-    cadence: "per 45-minute session",
-    status: "Optional add-on, limited availability",
-    features: [
-      "Live video guidance",
-      "Booked at your convenience",
-      "Offered once qualified mentors are ready",
-    ],
-  },
-];
-
 export const principles: Step[] = [
   {
     title: "You stay in control",
@@ -170,7 +121,7 @@ export const faqs = [
   },
   {
     q: "How much does it cost?",
-    a: "Explorer is free. Navigator is planned at a pilot price of $149 per application cycle, and optional 45-minute mentor sessions are planned at $99. Prices are pilot values and may change. Third-party school fees and exam fees are not included.",
+    a: "Free lets you try the website. Monthly is $20 a month or Yearly $200 a year for the complete website and a monthly group webinar. Pro ($1,499) and Premium ($2,799) last one year and add one-to-one help. Single services, such as a mock interview, start at $200. Third-party school fees and exam fees are not included.",
   },
   {
     q: "What personal information do you store?",

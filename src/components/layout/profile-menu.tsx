@@ -1,6 +1,8 @@
 "use client";
 
-import { ChevronDown, ChevronsUpDown } from "lucide-react";
+import { ChevronDown, ChevronsUpDown, Gem } from "lucide-react";
+import Link from "next/link";
+import { PLAN_NAMES, type PlanId } from "@/content/plans";
 import { useEffect, useId, useRef, useState } from "react";
 import { LogoutButton } from "./logout-button";
 
@@ -20,11 +22,14 @@ export function initials(name: string): string {
 export function ProfileMenu({
   name,
   email,
+  plan,
   placement = "header",
   logoutTo,
 }: {
   name: string;
   email: string;
+  /** An applicant's plan, shown with a link to My plan; staff have none. */
+  plan?: PlanId;
   /** Where to go after logging out. */
   logoutTo?: string;
   /**
@@ -134,6 +139,22 @@ export function ProfileMenu({
             </p>
             <p className="text-ink-600 mt-0.5 text-xs wrap-anywhere">{email}</p>
           </div>
+          {plan && (
+            <div className="border-ink-100 border-t p-1.5">
+              <Link
+                href="/plan"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="text-ink-900 hover:bg-ink-100 flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium"
+              >
+                <Gem aria-hidden="true" className="text-aqua-700 size-4" />
+                My plan
+                <span className="bg-aqua-100 text-aqua-800 ml-auto rounded-full px-2 py-0.5 text-xs font-semibold">
+                  {PLAN_NAMES[plan]}
+                </span>
+              </Link>
+            </div>
+          )}
           <div className="border-ink-100 border-t p-1.5">
             <LogoutButton redirectTo={logoutTo} />
           </div>

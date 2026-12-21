@@ -29,6 +29,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Notice } from "@/components/auth/notice";
 import { LoadError } from "@/components/status/load-error";
+import { LockedPanel } from "@/components/plans/locked";
 import { buttonClass } from "@/components/ui/button";
 import { redirectToLogin } from "@/lib/auth/client";
 import { load } from "@/lib/load";
@@ -232,9 +233,10 @@ function SchoolSelect({
                 <option
                   key={school.slug}
                   value={school.slug}
-                  disabled={school.slug === disabledSlug}
+                  disabled={school.slug === disabledSlug || school.locked}
                 >
                   {school.name}
+                  {school.locked ? " (paid plans)" : ""}
                 </option>
               ))}
             </optgroup>
@@ -262,6 +264,14 @@ function groupByState(schools: SchoolSummary[]): [string, SchoolSummary[]][] {
 function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
   if (a.status === "error" || b.status === "error") {
     return <LoadError what="these schools" />;
+  }
+  if (a.status === "locked" || b.status === "locked") {
+    return (
+      <LockedPanel title="Compare more schools">
+        The Free plan compares its 5 sample schools. Upgrade to compare any
+        school.
+      </LockedPanel>
+    );
   }
   if (a.status === "notFound" || b.status === "notFound") {
     return (

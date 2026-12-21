@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { CampusArt } from "@/components/illustrations/hero-art";
+import { LockedTag, UpgradeLink } from "@/components/plans/locked";
 import type { ReactNode } from "react";
 import {
   deadline,
@@ -50,6 +51,7 @@ export function SchoolCard({
   compare: CompareProps;
 }) {
   const { selected, selectionFull, onToggle } = compare;
+  if (school.locked) return <LockedSchoolCard school={school} />;
   return (
     <li
       data-testid="school-card"
@@ -158,6 +160,69 @@ export function SchoolCard({
               )}
               Compare
             </button>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A school the Free plan doesn't show in full: its name and place, with the facts blurred and an
+ * Upgrade link (the server sent no details for it).
+ */
+function LockedSchoolCard({ school }: { school: SchoolSummary }) {
+  return (
+    <li
+      data-testid="school-card"
+      data-locked=""
+      className="border-ink-100 shadow-soft relative overflow-hidden rounded-2xl border bg-white p-4 sm:p-5"
+    >
+      <div className="flex items-start gap-4">
+        <SchoolBadge
+          slug={school.slug}
+          university={school.university || school.name}
+          abbreviations={school.abbreviations}
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-ink-950 text-lg leading-snug font-semibold tracking-tight">
+                {school.name}
+              </h2>
+              <p className="text-ink-600 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm">
+                <span>{school.university}</span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin aria-hidden="true" className="size-3.5" />
+                  {school.city}, {school.state}
+                </span>
+              </p>
+            </div>
+            <LockedTag />
+          </div>
+        </div>
+      </div>
+      <div className="sm:pl-[60px]">
+        <div
+          aria-hidden="true"
+          className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 blur-[3px] select-none sm:grid-cols-3"
+        >
+          {["Duration", "Tuition", "Deadline"].map((label) => (
+            <div key={label}>
+              <p className="text-ink-600 text-xs font-medium">{label}</p>
+              <p className="bg-ink-100 mt-1.5 h-4 w-24 rounded-full" />
+            </div>
+          ))}
+        </div>
+        <div className="border-ink-100 mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+          <p className="text-ink-700 text-sm">
+            Duration, tuition and deadline are in the paid plans.
+          </p>
+          <div className="flex items-center gap-2">
+            {/* Still there to remove a school saved before the plan ended. */}
+            <SaveButton school={school} variant="outline" />
+            <UpgradeLink />
           </div>
         </div>
       </div>

@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         "/compare",
         "/dashboard",
         "/interview-prep",
+        "/plan",
         "/preparation",
         "/profile",
         "/saved",

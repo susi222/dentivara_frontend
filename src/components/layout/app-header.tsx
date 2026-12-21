@@ -13,6 +13,8 @@ import {
   SidebarReadiness,
 } from "@/components/readiness/readiness-badge";
 import { TermsUpdateNotice } from "@/components/legal/terms-update-notice";
+import { UpgradePrompt } from "@/components/plans/upgrade-prompt";
+import { PlanSync } from "@/components/plans/use-plan";
 import { Logo } from "./logo";
 import { ProfileMenu } from "./profile-menu";
 
@@ -84,6 +86,10 @@ export function AppHeader({
       <Suspense fallback={null}>
         <TermsGate />
       </Suspense>
+      <Suspense fallback={null}>
+        <PlanState />
+      </Suspense>
+      <UpgradePrompt />
     </>
   );
 }
@@ -92,8 +98,19 @@ async function UserMenu({ placement }: { placement: "header" | "sidebar" }) {
   const user = await getCurrentUser();
   if (!user) return null;
   return (
-    <ProfileMenu name={user.name} email={user.email} placement={placement} />
+    <ProfileMenu
+      name={user.name}
+      email={user.email}
+      plan={user.role === "user" ? user.plan : undefined}
+      placement={placement}
+    />
   );
+}
+
+/** Tells the page whether the Free plan's limits apply (applicants on Free only). */
+async function PlanState() {
+  const user = await getCurrentUser();
+  return <PlanSync limited={user?.role === "user" && user.plan === "free"} />;
 }
 
 /** Asks an applicant to agree to the updated terms if they agreed to an older version. */

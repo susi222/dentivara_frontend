@@ -25,6 +25,8 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LoadError } from "@/components/status/load-error";
+import { LockedTag, UpgradeLink } from "@/components/plans/locked";
+import { useFreeLimits } from "@/components/plans/use-plan";
 import { initials } from "@/components/layout/profile-menu";
 import { announceReadiness } from "@/components/readiness/readiness-badge";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
@@ -972,7 +974,9 @@ function Section({
 }) {
   const section = SECTIONS.find((s) => s.id === id)!;
   const Icon: LucideIcon = section.icon;
-  const complete = sectionComplete(id, draft);
+  // The Free plan shows these sections blurred, as a sample (the server refuses changes too).
+  const locked = useFreeLimits() && PAID_SECTIONS.has(id);
+  const complete = !locked && sectionComplete(id, draft);
   return (
     <section
       id={id}
@@ -989,6 +993,7 @@ function Section({
             className="text-ink-950 flex items-center gap-1.5 text-lg font-semibold tracking-tight"
           >
             {section.title}
+            {locked && <LockedTag />}
             {complete && (
               <Check
                 aria-label="Complete"
@@ -1010,10 +1015,31 @@ function Section({
           </span>
         )}
       </div>
-      {children}
+      {locked ? (
+        <div className="relative">
+          <div
+            inert
+            aria-hidden="true"
+            className="pointer-events-none blur-[3px] select-none"
+          >
+            {children}
+          </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-white/60 p-4 text-center">
+            <p className="text-ink-900 max-w-sm text-sm font-medium">
+              This section is in the paid plans. Upgrade to track it here.
+            </p>
+            <UpgradeLink />
+          </div>
+        </div>
+      ) : (
+        children
+      )}
     </section>
   );
 }
+
+/** Sections only paid plans can fill in (the server's PAID_PROFILE_FIELDS). */
+const PAID_SECTIONS = new Set<SectionId>(["toefl", "credential", "documents"]);
 
 const inputClass =
   "text-ink-900 placeholder:text-ink-300 focus:border-aqua-600 focus:ring-aqua-100 block min-h-11 w-full rounded-xl border px-3.5 text-[15px] outline-none focus:ring-4";
