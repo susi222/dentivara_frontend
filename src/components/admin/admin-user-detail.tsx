@@ -32,6 +32,7 @@ import { Avatar, RolePill } from "./admin-user-list";
 import { displayName, formatDate, timeAgo } from "./format";
 import { PlanControls } from "./plan-controls";
 import { RoleSelect } from "./role-select";
+import { earnedShare, stepShare } from "@/lib/profile/step-share";
 
 type State =
   | { status: "loading" }
@@ -78,7 +79,7 @@ export function AdminUserDetailView({
     <div className="space-y-6">
       <Link
         href="/admin"
-        className="text-aqua-700 hover:text-ink-900 inline-flex min-h-6 items-center gap-1.5 text-sm font-semibold"
+        className="text-aqua-700 hover:text-ink-900 inline-flex min-h-11 -my-2.5 items-center gap-1.5 text-sm font-semibold"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         All users
@@ -375,7 +376,8 @@ function Detail({
                   )}
                 </span>
                 <span className="text-aqua-700 shrink-0 font-semibold tabular-nums">
-                  {step.earned} of {step.weight}%
+                  {earnedShare(step, user.readiness.steps)} of{" "}
+                  {stepShare(step, user.readiness.steps)}%
                 </span>
               </li>
             ))}

@@ -3,14 +3,16 @@
 import { Gem } from "lucide-react";
 import { useState } from "react";
 import { Notice } from "@/components/auth/notice";
+import { CancelPlan } from "@/components/plans/cancel-plan";
 import { PurchaseHistory } from "@/components/plans/purchase-history";
 import {
   GRANTABLE,
   PLAN_NAMES,
+  type PaidPlanId,
   type PlanSummary,
   type Purchase,
 } from "@/content/plans";
-import { formatDate } from "./format";
+import { formatDay } from "./format";
 
 /**
  * An applicant's plan and purchase history on their admin page. Super admins can also give a
@@ -84,7 +86,12 @@ export function PlanControls({
   }
 
   function end(p: Purchase) {
-    if (!window.confirm(`End ${name}'s ${p.name} plan today?`)) return;
+    if (
+      !window.confirm(
+        `End ${name}'s ${p.name} plan today? No money is refunded (use Cancel this plan for a refund), and its automatic renewal stops.`,
+      )
+    )
+      return;
     void send(
       `/purchases/${p.id}/end`,
       undefined,
@@ -93,7 +100,7 @@ export function PlanControls({
   }
 
   async function saveEndDate(p: Purchase, day: string) {
-    const shown = formatDate(`${day}T12:00:00.000Z`);
+    const shown = formatDay(`${day}T23:59:59.999Z`);
     const saved = await send(
       `/purchases/${p.id}/end-date`,
       { endsOn: day },
@@ -188,7 +195,7 @@ export function PlanControls({
         Plan: {PLAN_NAMES[summary.plan]}
         {summary.expiresAt && (
           <span className="text-ink-600 text-sm font-normal">
-            (ends {formatDate(summary.expiresAt)})
+            (ends {formatDay(summary.expiresAt)})
           </span>
         )}
       </h2>
@@ -222,6 +229,28 @@ export function PlanControls({
             Give
           </button>
         </div>
+      )}
+      {superAdmin && summary.plan !== "free" && summary.cancel && (
+        <CancelPlan
+          key={summary.expiresAt ?? ""}
+          plan={summary.plan as PaidPlanId}
+          quote={summary.cancel}
+          url={`/api/admin/accounts/${userId}/cancel-plan`}
+          forUser
+          onCancelled={(data) => {
+            setSummary(data as PlanSummary);
+            setMessage({
+              tone: "success",
+              text: `${name}'s plan is cancelled.`,
+            });
+          }}
+        />
+      )}
+      {summary.cancelled && (
+        <p className="text-ink-700 mt-3 text-sm">
+          Cancelled: the plan stays open to the end of{" "}
+          {summary.expiresAt ? formatDay(summary.expiresAt) : "its last day"}.
+        </p>
       )}
       {superAdmin && (
         <p className="text-ink-600 mt-1.5 text-xs">

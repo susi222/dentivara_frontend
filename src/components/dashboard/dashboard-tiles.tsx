@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useInterviewReadiness } from "@/components/interview-prep/use-interview-readiness";
 import { readinessStatus } from "@/components/readiness/readiness-badge";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
+import { FreeReadinessNote } from "@/components/plans/free-readiness-note";
 import { useDashboard } from "./dashboard-data";
 
 /** How far along interview or bench test practice is. */
@@ -60,61 +61,69 @@ export function DashboardTiles() {
   ];
 
   return (
-    <ul
-      aria-label="Your scores"
-      className="grid grid-cols-3 gap-2 py-2 sm:gap-6"
-    >
-      {scores.map((s) => (
-        <li key={s.name}>
-          <Link
-            href={s.href}
-            className="group flex flex-col items-center rounded-3xl px-1 py-2 text-center"
-          >
-            <span className="relative grid place-items-center">
-              {/* A soft glow in the score's colour behind the ring. */}
-              <span
-                aria-hidden="true"
-                className={`absolute inset-2 rounded-full blur-2xl transition-opacity group-hover:opacity-100 sm:opacity-80 ${s.glow}`}
-              />
-              <span className="relative rounded-full bg-white/80 p-1.5 shadow-[0_14px_30px_-18px_rgb(11_53_80/0.7)] transition-transform duration-300 group-hover:scale-105">
-                <span className="sm:hidden">
-                  <ReadinessRing
-                    percent={s.percent}
-                    size={84}
-                    label=""
-                    headingFont
-                    colors={s.colors}
-                    track={s.track}
-                  />
-                </span>
-                <span className="max-sm:hidden">
-                  <ReadinessRing
-                    percent={s.percent}
-                    size={112}
-                    label=""
-                    headingFont
-                    colors={s.colors}
-                    track={s.track}
-                  />
+    <>
+      <ul
+        aria-label="Your scores"
+        className="grid grid-cols-3 gap-2 py-2 sm:gap-6"
+      >
+        {scores.map((s) => (
+          <li key={s.name}>
+            <Link
+              href={s.href}
+              className="group flex flex-col items-center rounded-3xl px-1 py-2 text-center"
+            >
+              <span className="relative grid place-items-center">
+                {/* A soft glow in the score's colour behind the ring. */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-2 rounded-full blur-2xl transition-opacity group-hover:opacity-100 sm:opacity-80 ${s.glow}`}
+                />
+                <span className="relative rounded-full bg-white/80 p-1.5 shadow-[0_14px_30px_-18px_rgb(11_53_80/0.7)] transition-transform duration-300 group-hover:scale-105">
+                  <span className="sm:hidden">
+                    <ReadinessRing
+                      percent={s.percent}
+                      size={84}
+                      label=""
+                      headingFont
+                      colors={s.colors}
+                      track={s.track}
+                    />
+                  </span>
+                  <span className="max-sm:hidden">
+                    <ReadinessRing
+                      percent={s.percent}
+                      size={112}
+                      label=""
+                      headingFont
+                      colors={s.colors}
+                      track={s.track}
+                    />
+                  </span>
                 </span>
               </span>
-            </span>
-            <span className="text-ink-950 group-hover:text-aqua-700 mt-3 font-semibold transition-colors sm:text-lg">
-              {s.name}
-            </span>
-            <span className={`text-xs font-semibold sm:text-sm ${s.accent}`}>
-              {s.name === "Readiness"
-                ? readinessStatus(s.percent)
-                : practiceStatus(s.percent)}
-            </span>
-            {s.note && (
-              <span className="text-ink-600 mt-0.5 hidden text-sm sm:block">
-                {s.note}
+              <span className="text-ink-950 group-hover:text-aqua-700 mt-3 font-semibold transition-colors sm:text-lg">
+                {s.name}
               </span>
-            )}
-          </Link>
-        </li>
-      ))}
-    </ul>
+              <span className={`text-xs font-semibold sm:text-sm ${s.accent}`}>
+                {s.name === "Readiness"
+                  ? readinessStatus(s.percent)
+                  : practiceStatus(s.percent)}
+              </span>
+              {s.note && (
+                <span className="text-ink-600 mt-0.5 hidden text-sm sm:block">
+                  {s.note}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {readiness && (
+        <FreeReadinessNote
+          steps={readiness.steps}
+          className="mx-auto mt-2 max-w-xl"
+        />
+      )}
+    </>
   );
 }

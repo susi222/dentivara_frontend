@@ -25,7 +25,10 @@ export type PlanCard = {
   features: string[];
   highlighted?: boolean;
   /** A card with a Monthly / Yearly switch: what it shows for each. */
-  billing?: Record<Billing, Pick<PlanCard, "id" | "name" | "price" | "cadence">>;
+  billing?: Record<
+    Billing,
+    Pick<PlanCard, "id" | "name" | "price" | "cadence">
+  >;
 };
 
 /** The Monthly / Yearly switch on the plan cards. */
@@ -50,6 +53,7 @@ export const PLAN_CARDS: PlanCard[] = [
       `Full details for ${FREE_LIMITS.schools} schools (and compare them)`,
       `Save ${FREE_LIMITS.saved} schools and track ${FREE_LIMITS.tracked} applications`,
       "Samples of the requirements, interview and bench test checklists",
+      "Your readiness score, to see what's left to do",
     ],
   },
   {
@@ -59,7 +63,12 @@ export const PLAN_CARDS: PlanCard[] = [
     cadence: "a month, or $200 a year",
     tagline: "On your own, with a monthly webinar",
     billing: {
-      monthly: { id: "monthly", name: "Monthly", price: "$20", cadence: "a month" },
+      monthly: {
+        id: "monthly",
+        name: "Monthly",
+        price: "$20",
+        cadence: "a month",
+      },
       yearly: {
         id: "yearly",
         name: "Yearly",
@@ -69,6 +78,8 @@ export const PLAN_CARDS: PlanCard[] = [
     },
     features: [
       "The complete website: every school, no limits",
+      "Save and track as many schools as you like",
+      "Every school's deadlines in one place",
       "All checklists: requirements, interview and bench test",
       "One group webinar every month",
     ],
@@ -82,10 +93,10 @@ export const PLAN_CARDS: PlanCard[] = [
     highlighted: true,
     features: [
       "Everything in Monthly / Yearly",
-      "Documents prep",
+      "Documents prep and review: CV, statement of purpose and letters",
       "CAAPID application prep and review (for every school you apply to)",
-      "Interview prep and 2 mock interviews",
-      "Bench test guidance and 4 reviews",
+      "Interview prep and 2 mock interviews with feedback",
+      "Bench test guidance and 4 reviews of your work",
       "Logistics help",
       "One bonus session with a doctor",
     ],
@@ -98,31 +109,58 @@ export const PLAN_CARDS: PlanCard[] = [
     tagline: "Hand-holding for the whole process",
     features: [
       "Everything in Pro",
-      "A 1-hour one-to-one call every two weeks, for 1 year",
+      "A 1-hour one-to-one call every two weeks, for 1 year (26 calls)",
+      "Use the calls for whatever you need help with next",
     ],
   },
 ];
 
-export type ServiceCard = { id: ServiceId; name: string; price: string };
+export type ServiceCard = {
+  id: ServiceId;
+  name: string;
+  price: string;
+  /** One line on what the session is. */
+  description: string;
+};
+
+/** Every single service is one session, to be used within a month of buying it. */
+export const SERVICE_TERMS =
+  "One session each, to use within 1 month of buying.";
 
 /** Single services anyone can add, on any plan. */
 export const SERVICE_CARDS: ServiceCard[] = [
-  { id: "interview_prep", name: "Interview prep (90 min)", price: "$200" },
+  {
+    id: "interview_prep",
+    name: "Interview prep (90 min)",
+    price: "$200",
+    description:
+      "One-to-one practice of common interview questions, with tips on your answers.",
+  },
   {
     id: "mock_interview",
     name: "Mock interview and review (90 min)",
     price: "$200",
+    description:
+      "A full practice interview with a mentor, then written feedback.",
   },
   {
     id: "bench_prep",
     name: "Bench test prep and review (90 min)",
     price: "$300",
+    description: "Guidance on bench test procedures and a review of your work.",
   },
-  { id: "documents", name: "Documents prep and review", price: "$200" },
+  {
+    id: "documents",
+    name: "Documents prep and review",
+    price: "$200",
+    description:
+      "A review of your CV, statement of purpose and letters, with edits.",
+  },
   {
     id: "caapid_filing",
     name: "CAAPID application filing help and review",
     price: "$200",
+    description: "Help filling in CAAPID and a full check before you submit.",
   },
 ];
 
@@ -134,6 +172,27 @@ export const GRANTABLE: { id: PaidPlanId | ServiceId; label: string }[] = [
   { id: "premium", label: "Premium plan ($2,799, 1 year)" },
   ...SERVICE_CARDS.map((s) => ({ id: s.id, label: `${s.name} (${s.price})` })),
 ];
+
+/** What each plan and service costs, in US cents (the backend charges the same). */
+export const PRICE_CENTS: Record<PaidPlanId | ServiceId, number> = {
+  monthly: 20_00,
+  yearly: 200_00,
+  pro: 1499_00,
+  premium: 2799_00,
+  interview_prep: 200_00,
+  mock_interview: 200_00,
+  bench_prep: 300_00,
+  documents: 200_00,
+  caapid_filing: 200_00,
+};
+
+/** How long a plan bought online lasts, for the cart ("1 year"). */
+export const PLAN_LENGTH: Record<PaidPlanId, string> = {
+  monthly: "1 month",
+  yearly: "1 year",
+  pro: "1 year",
+  premium: "1 year",
+};
 
 export const PLAN_NAMES: Record<PlanId, string> = {
   free: "Free",
@@ -153,6 +212,8 @@ export type Purchase = {
   startsAt: string;
   expiresAt: string | null;
   endedAt: string | null;
+  /** The plan was cancelled (it runs to the end of the month it was in, or ended at once). */
+  cancelledAt?: string | null;
   createdAt: string;
   /** Services are "bought"; plans are "active", "expired" or "ended" (stopped early). */
   status: "active" | "expired" | "ended" | "bought";
@@ -162,8 +223,58 @@ export type Purchase = {
 export type PlanSummary = {
   plan: PlanId;
   startedAt: string | null;
+  /** The plan's last day (it runs to the end of that day, UTC). */
   expiresAt: string | null;
+  /** Automatic renewal of the plan in use (null on Free, and from older servers). */
+  renewal?: {
+    renews: boolean;
+    /** A renewal payment failed; Stripe is trying the card again. */
+    paymentFailed: boolean;
+    /** When the next period would start (the day after the last day). */
+    nextStartsOn: string | null;
+    priceCents: number;
+  } | null;
+  /** Cancelling the plan in use now: the refund and when it would end. Null on Free or once cancelled. */
+  cancel?: {
+    refundCents: number;
+    monthsCharged: number;
+    fullRefund: boolean;
+    endsAt: string;
+    /** Given by an admin (paid offline): any refund is settled with the team. */
+    offline: boolean;
+  } | null;
+  /** The plan in use is cancelled (it ends on expiresAt). */
+  cancelled?: boolean;
+  /** Plans it can be upgraded to, and what each costs now after the credit. */
+  upgrades?: { plan: PaidPlanId; priceCents: number; creditCents: number }[];
   purchases: Purchase[];
+};
+
+/** How cancelling works, shown before the user confirms. */
+export const CANCEL_RULES: Record<PaidPlanId, string> = {
+  monthly:
+    "Monthly isn't refunded: a month that has started is charged in full. Your plan stays open to its last day and doesn't renew.",
+  yearly:
+    "The months started so far are charged ($20 each, the Monthly price) and the rest is refunded to your card. Your plan stays open to the end of the month it's in.",
+  pro: "The months started so far are charged (one twelfth of the price each) and the rest is refunded to your card. Your plan stays open to the end of the month it's in.",
+  premium:
+    "The months started so far are charged (one twelfth of the price each) and the rest is refunded to your card. Your plan stays open to the end of the month it's in.",
+};
+
+/** Plans that renew automatically unless the user unticks it: Monthly only. */
+export const RENEWS_BY_DEFAULT: Record<PaidPlanId, boolean> = {
+  monthly: true,
+  yearly: false,
+  pro: false,
+  premium: false,
+};
+
+/** "every month" / "every year", for a plan's renewal. */
+export const RENEWAL_CADENCE: Record<PaidPlanId, string> = {
+  monthly: "every month",
+  yearly: "every year",
+  pro: "every year",
+  premium: "every year",
 };
 
 /** "$1,499.00" -> "$1,499"; keeps cents only when there are some. */
@@ -178,3 +289,7 @@ export function formatPrice(cents: number): string {
 /** Where people ask to buy, until online payment opens. */
 export const BUY_NOTE =
   "Online payment opens soon. To buy a plan or a service now, contact us and we'll set it up for you.";
+
+/** The note above the plans once online payment is open. */
+export const PAY_NOTE =
+  "Add a plan or services to your cart and pay by card. Upgrading? The unused time on your plan comes off the price. Questions:";

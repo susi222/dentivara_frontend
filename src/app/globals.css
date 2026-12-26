@@ -92,12 +92,27 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* iPhones zoom the whole page in when a field with text under 16px is tapped. */
-@media (pointer: coarse) {
-  input,
+/*
+ * iPhones zoom the whole page in when a field with text under 16px is tapped, so on touch
+ * screens and phone-width windows every field gets at least 16px. Fields that are already
+ * bigger (the 6 sign-in code boxes) keep their size.
+ */
+@media (pointer: coarse), (max-width: 39.99rem) {
+  input:not(.text-lg, .text-xl, .text-2xl, .text-3xl),
   select,
   textarea {
     font-size: 1rem;
+  }
+}
+
+/*
+ * Touch screens and phone-width windows: a link inside a sentence gets a taller tap area
+ * (about 44px). Padding on an inline link does not move the text around it. Links laid out as
+ * flex, block or grid boxes, or with their own min-h-*, size themselves.
+ */
+@media (pointer: coarse), (max-width: 39.99rem) {
+  a:not([class*="flex"], [class*="block"], [class*="grid"], [class*="min-h"]) {
+    padding-block: 0.8125rem;
   }
 }
 

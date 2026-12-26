@@ -241,37 +241,37 @@ function stored(p: Profile): Profile {
 }
 
 /**
- * Preparation readiness, worked out here from the published rules (not by the app): DENTPIN and
- * CAAPID account 5 (half each), board 20, TOEFL 10, credential evaluation 10, documents 15
- * (resume 5, statement 5, letters 5 for 3), CAAPID checks 5 (shared by 4 sections); the
- * percentage of 65.
+ * Preparation readiness, worked out here from the published rules (not by the app), out of 100:
+ * DENTPIN and CAAPID account 10 (half each), board 30, TOEFL 15, credential evaluation 15,
+ * documents 20 (resume, statement and 3 letters a third each), CAAPID checks 10 (shared by 4
+ * sections).
  */
 function expectedReadiness(p: Profile) {
   const accounts =
-    (p.dentpinObtained ? 2.5 : 0) + (p.caapidAccountCreated ? 2.5 : 0);
-  const board = p.inbdeStatus === "done" || p.nbdePassed ? 20 : 0;
+    (p.dentpinObtained ? 5 : 0) + (p.caapidAccountCreated ? 5 : 0);
+  const board = p.inbdeStatus === "done" || p.nbdePassed ? 30 : 0;
   // A taken TOEFL counts once a score is entered.
   const toeflPoints =
     p.toeflStatus === "done" &&
     (p.toeflIbtScore != null || p.toeflBandScore != null)
-      ? 10
+      ? 15
       : 0;
   const credential =
-    p.eceStatus === "completed" || p.wesStatus === "completed" ? 10 : 0;
+    p.eceStatus === "completed" || p.wesStatus === "completed" ? 15 : 0;
   const documents =
-    (p.resumeStatus === "reviewed" ? 5 : 0) +
-    (p.sopStatus === "reviewed" ? 5 : 0) +
-    (5 * Math.min(p.lettersCount, 3)) / 3;
+    (20 / 3) *
+    ((p.resumeStatus === "reviewed" ? 1 : 0) +
+      (p.sopStatus === "reviewed" ? 1 : 0) +
+      Math.min(p.lettersCount, 3) / 3);
   const checks = [
     p.caapidBoard,
     p.caapidToefl,
     p.caapidCredential,
     p.caapidDocuments,
   ];
-  const caapid = (5 * checks.filter(Boolean).length) / 4;
+  const caapid = (10 * checks.filter(Boolean).length) / 4;
   return Math.round(
-    ((accounts + board + toeflPoints + credential + documents + caapid) / 65) *
-      100,
+    accounts + board + toeflPoints + credential + documents + caapid,
   );
 }
 

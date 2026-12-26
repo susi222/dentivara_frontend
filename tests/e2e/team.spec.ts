@@ -70,8 +70,8 @@ const LEVELS = [
   { label: "just signed up", expected: 0, profile: {} },
   {
     label: "getting started",
-    // Letters 1 of 3: 5 × 1/3 = 1.67 of 65 → 3%.
-    expected: 3,
+    // Letters 1 of 3: 20/3 × 1/3 = 2.22 of 100 → 2%.
+    expected: 2,
     profile: {
       inbdeStatus: "preparing",
       toeflStatus: "preparing",
@@ -81,8 +81,8 @@ const LEVELS = [
   },
   {
     label: "halfway",
-    // Board 20 + résumé 5 + letters 3.33 + 1 CAAPID check 1.25 = 29.58 of 65 → 46%.
-    expected: 46,
+    // Board 30 + résumé 6.67 + letters 4.44 + 1 CAAPID check 2.5 = 43.61 → 44%.
+    expected: 44,
     profile: {
       inbdeStatus: "done",
       toeflStatus: "scheduled",
@@ -95,8 +95,8 @@ const LEVELS = [
   },
   {
     label: "nearly ready",
-    // 20 + TOEFL 10 + ECE 10 + 5 + 5 + 3.33 + 3 checks 3.75 = 57.08 of 65 → 88%.
-    expected: 88,
+    // 30 + TOEFL 15 + ECE 15 + 6.67 + 6.67 + 4.44 + 3 checks 7.5 = 85.28 → 85%.
+    expected: 85,
     profile: {
       inbdeStatus: "done",
       toeflStatus: "done",

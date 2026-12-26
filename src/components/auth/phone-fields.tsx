@@ -275,6 +275,8 @@ export function PhoneFields({
             name={names.number}
             type="tel"
             aria-label={label}
+            // Sign-up needs a number (its fields show no star); the profile says so with `required`.
+            required={required || look === "auth"}
             autoComplete="tel"
             inputMode="tel"
             maxLength={PHONE_MAX}

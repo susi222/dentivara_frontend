@@ -164,7 +164,7 @@ function Checklist({
             }
             return (
               <li key={item.id}>
-                <label className="hover:bg-enamel -mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[15px]">
+                <label className="hover:bg-enamel -mx-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[15px]">
                   <input
                     type="checkbox"
                     checked={ready}

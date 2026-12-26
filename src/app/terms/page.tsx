@@ -304,14 +304,94 @@ export default function TermsPage() {
 
       <LegalSection {...s.payments}>
         <p>
-          DentiVara&apos;s current features are free, and we do not collect
-          payment details. Before any paid plan opens, we will publish its
-          price, what it includes, how to cancel and our refund rules, and you
-          will have to agree to them before you pay. Cancelling a paid plan will
-          be as easy as signing up for it. Fees charged by schools, CAAPID, exam
-          providers or credential evaluators are separate and are never paid
-          through DentiVara.
+          Prices are in US dollars and shown on My plan before you pay. You pay
+          by card on the secure page of our payment provider, Stripe; DentiVara
+          never sees or stores your card number. Fees charged by schools,
+          CAAPID, exam providers or credential evaluators are separate and are
+          never paid through DentiVara.
         </p>
+        <h3>How plans are counted</h3>
+        <p>
+          A plan starts the day you pay. A month runs from the start date to the
+          day before the same date next month (for example, January 10 to
+          February 9), to the end of that day (UTC). Monthly lasts 1 month;
+          Yearly, Pro and Premium last 12 months. Charging is by the month: a
+          month that has started is charged in full.
+        </p>
+        <h3>Automatic renewal</h3>
+        <p>
+          Monthly renews automatically unless you untick it when you buy.
+          Yearly, Pro and Premium renew only if you choose it. A renewing plan
+          is charged its full price to the card you used, on the day after its
+          last day, until you turn auto-renew off on My plan. We email you 30
+          days before a yearly plan renews. If a renewal payment fails, your
+          plan stays open for 3 days while the card is tried again.
+        </p>
+        <h3>Cancelling and refunds</h3>
+        <ul>
+          <li>
+            <strong>Monthly</strong> is not refunded. Cancelling stops the next
+            renewal, and the plan stays open to its last day.
+          </li>
+          <li>
+            <strong>Yearly, Pro and Premium:</strong> cancelled within 7 days of
+            starting, with no session used, you get a full refund and the plan
+            ends that day. After that, the months started so far are charged
+            (for Yearly, $20 each, the Monthly price; for Pro and Premium, one
+            twelfth of the price each), and the rest is refunded. Sessions used
+            are charged at their single price. The plan stays open to the end of
+            the month it is in.
+          </li>
+          <li>
+            My plan shows the exact refund before you confirm. Refunds go back
+            to the card you paid with and usually arrive in 5 to 10 business
+            days.
+          </li>
+        </ul>
+        <h3>Upgrades</h3>
+        <p>
+          You can move up from Monthly to Yearly, Pro or Premium, from Yearly to
+          Pro or Premium, and from Pro to Premium. The new plan starts that day,
+          and the unused months of your plan (worked out as for a refund; for
+          Monthly, the month&apos;s price) come off its price. To move to a
+          smaller plan, cancel yours first.
+        </p>
+        <h3>Single services</h3>
+        <p>
+          Anyone can buy a single service, on any plan. Each is one session, to
+          be used within 1 month of buying it.
+        </p>
+        <ul>
+          <li>
+            <strong>Not booked yet:</strong> a full refund if you ask within 7
+            days of buying. After that there is no refund, but you can still use
+            it within the month.
+          </li>
+          <li>
+            <strong>Booked, and you cancel more than 24 hours before:</strong>{" "}
+            you can move it to another time (up to 2 times, within the month) or
+            have a full refund.
+          </li>
+          <li>
+            <strong>
+              Less than 24 hours before, or you don&apos;t attend:
+            </strong>{" "}
+            no refund, and the session counts as used.
+          </li>
+          <li>
+            <strong>If we cancel:</strong> you choose a new time, with 1 extra
+            month to use it, or a full refund.
+          </li>
+          <li>
+            <strong>Documents review and CAAPID help</strong> (no live session):
+            a full refund until you send your documents and we start the review;
+            no refund after that.
+          </li>
+          <li>
+            <strong>Not used within the month:</strong> it expires, with no
+            refund.
+          </li>
+        </ul>
       </LegalSection>
 
       <LegalSection {...s.ending}>

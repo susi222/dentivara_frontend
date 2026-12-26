@@ -12,6 +12,19 @@ export function formatDate(iso: string) {
   });
 }
 
+/**
+ * A plan's day ("Jan 24, 2027"). Plans are counted on UTC days (a plan runs to the end of its
+ * last day, UTC), so the day reads the same wherever the reader is.
+ */
+export function formatDay(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 /** "Just now", "5 minutes ago", "3 hours ago", "Yesterday", "4 days ago", then a date; "Never". */
 export function timeAgo(iso: string | null, now = new Date()): string {
   if (!iso) return "Never";

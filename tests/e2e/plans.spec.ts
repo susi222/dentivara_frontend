@@ -82,7 +82,9 @@ test("the Free plan shows samples, with Upgrade for the rest", async ({
     timeout: 15_000,
   });
   await expect(bench.getByRole("checkbox")).toHaveCount(2);
-  await expect(page.getByRole("link", { name: "Upgrade" })).toHaveCount(2);
+  await expect(
+    page.getByRole("link", { name: "Upgrade", exact: true }),
+  ).toHaveCount(2);
   await shot(page, "interview", info.project.name);
 
   // My Requirements: TOEFL, credential evaluation and documents are blurred.

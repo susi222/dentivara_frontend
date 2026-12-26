@@ -25,6 +25,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LoadError } from "@/components/status/load-error";
+import { FreeReadinessNote } from "@/components/plans/free-readiness-note";
 import { LockedTag, UpgradeLink } from "@/components/plans/locked";
 import { useFreeLimits } from "@/components/plans/use-plan";
 import { initials } from "@/components/layout/profile-menu";
@@ -46,6 +47,7 @@ import {
 } from "@/lib/profile/types";
 import { PhoneFields } from "@/components/auth/phone-fields";
 import { internationalPhone, phoneProblem, splitPhone } from "@/lib/auth/phone";
+import { EmailChoice } from "./email-choice";
 import { YourData } from "./your-data";
 
 type Editable = keyof ProfileUpdate;
@@ -472,6 +474,7 @@ export function ProfileEditor({
                   </p>
                 </div>
               </div>
+              <FreeReadinessNote steps={readiness.steps} className="mt-4" />
               {nextSection && (
                 <a
                   href={`#${nextSection.id}`}
@@ -888,6 +891,7 @@ export function ProfileEditor({
           )}
         </form>
         {/* Outside the profile form: it has a form of its own. */}
+        {!preparation && <EmailChoice />}
         {!preparation && <YourData />}
       </div>
     </div>

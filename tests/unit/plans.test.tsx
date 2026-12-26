@@ -1,6 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { PlanBadge } from "@/components/plans/plan-badge";
+import {
+  FreeReadinessNote,
+  freeMaximum,
+} from "@/components/plans/free-readiness-note";
 import { PurchaseHistory } from "@/components/plans/purchase-history";
+import { setFreeLimits } from "@/components/plans/use-plan";
 import {
   UpgradePrompt,
   upgradeNeeded,
@@ -137,5 +143,94 @@ describe("plans", () => {
     expect(screen.getByText("$1,499")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.getByText(/Ends Dec 21, 2027/)).toBeInTheDocument();
+  });
+});
+
+describe("the Free plan's readiness note", () => {
+  const toSteps = (rows: [string, number][]) =>
+    rows.map(([key, weight]) => ({
+      key: key as string,
+      label: key as string,
+      group: "preparation" as const,
+      weight: weight as number,
+      earned: 0,
+      state: "todo" as const,
+      note: null,
+    }));
+  // Overall readiness, out of 100.
+  const steps = toSteps([
+    ["accounts", 10],
+    ["board", 30],
+    ["toefl", 15],
+    ["credential", 15],
+    ["documents", 20],
+    ["caapid", 10],
+  ]);
+
+  it("says how far Free can go: accounts, board and a quarter of the CAAPID check (43%)", () => {
+    setFreeLimits(true);
+    render(<FreeReadinessNote steps={steps} />);
+    expect(
+      screen.getByText(/On the Free plan your readiness can reach 43%/),
+    ).toHaveTextContent("the other 57%");
+    expect(screen.getByRole("link", { name: "Upgrade" })).toHaveAttribute(
+      "href",
+      "/plan",
+    );
+  });
+
+  it("works out a school's maximum (requirements 60 + application 40)", () => {
+    act(() => setFreeLimits(true));
+    const school = toSteps([
+      ["accounts", 6],
+      ["board", 18],
+      ["toefl", 9],
+      ["credential", 9],
+      ["documents", 12],
+      ["caapid", 6],
+      ["submitted", 10],
+      ["invited", 5],
+      ["interviewPrep", 4],
+      ["mockInterview", 4],
+      ["benchPrep", 4],
+      ["benchMock", 4],
+      ["interviewAttended", 9],
+    ]);
+    expect(freeMaximum(school)).toBe(66); // 6 + 18 + 1.5 + 40
+    render(<FreeReadinessNote steps={school} scope="school" />);
+    expect(
+      screen.getByText(/a school's readiness can reach about 66%/),
+    ).toBeInTheDocument();
+  });
+
+  it("is not shown on a paid plan", () => {
+    act(() => setFreeLimits(false));
+    const { container } = render(<FreeReadinessNote steps={steps} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("PlanBadge", () => {
+  it("shows the Free plan with an Upgrade link to My plan", () => {
+    render(<PlanBadge plan="free" />);
+    const link = screen.getByRole("link", {
+      name: "Current plan: Free. See plans and upgrade",
+    });
+    expect(link).toHaveAttribute("href", "/plan");
+    expect(link).toHaveTextContent("Current planFreeUpgrade");
+  });
+
+  it("shows a paid plan by name", () => {
+    render(<PlanBadge plan="premium" />);
+    expect(
+      screen.getByRole("link", {
+        name: "Current plan: Premium. See My plan",
+      }),
+    ).toHaveTextContent("Current planPremium");
+  });
+
+  it("shows only the name when compact", () => {
+    render(<PlanBadge plan="pro" compact />);
+    expect(screen.getByRole("link")).toHaveTextContent(/^Pro$/);
   });
 });

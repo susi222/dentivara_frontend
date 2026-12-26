@@ -13,7 +13,17 @@ export function ToothMark({ className = "size-6" }: { className?: string }) {
   );
 }
 
-export function Logo({ onDark = false }: { onDark?: boolean }) {
+/**
+ * `narrow`: on screens under 420px only the tooth shows (the name stays for screen readers), so
+ * the signed-in top bar has room for the plan badge.
+ */
+export function Logo({
+  onDark = false,
+  narrow = false,
+}: {
+  onDark?: boolean;
+  narrow?: boolean;
+}) {
   return (
     <Link
       href="/"
@@ -25,7 +35,9 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
       >
         <ToothMark className="size-5" />
       </span>
-      <span className="font-display text-2xl">
+      <span
+        className={`font-display text-2xl ${narrow ? "max-[419px]:sr-only" : ""}`}
+      >
         Denti<span className="italic">Vara</span>
       </span>
     </Link>

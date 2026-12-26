@@ -238,6 +238,22 @@ export function RegisterForm() {
           </p>
         )}
       </div>
+      <label className="text-ink-700 -mt-1 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+        {/* Optional, ticked to start with: the user can untick it here or later on Profile.
+            Account emails are sent either way. */}
+        <input
+          id="marketingEmails"
+          name="marketingEmails"
+          type="checkbox"
+          value="true"
+          defaultChecked
+          className="accent-aqua-700 mt-0.5 size-[18px] shrink-0"
+        />
+        <span>
+          Send me tips and updates by email (optional). You can turn this off
+          any time on your Profile.
+        </span>
+      </label>
       <SubmitButton
         pending={pending}
         label="Create account"

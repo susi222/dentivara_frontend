@@ -3,6 +3,7 @@
 import {
   History,
   KeyRound,
+  LayoutDashboard,
   Menu,
   ShieldCheck,
   Users,
@@ -23,6 +24,13 @@ type AdminLink = {
 };
 
 const adminLinks: AdminLink[] = [
+  {
+    href: "/admin/overview",
+    label: "Overview",
+    icon: LayoutDashboard,
+    current: (p) => p.startsWith("/admin/overview"),
+    superOnly: true,
+  },
   {
     href: "/admin",
     label: "Users",

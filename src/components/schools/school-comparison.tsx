@@ -201,6 +201,8 @@ function SchoolSelect({
   disabledSlug: string;
   loading: boolean;
 }) {
+  const openSchools = schools.filter((school) => !school.locked);
+  const lockedSchools = schools.filter((school) => school.locked);
   return (
     <label className="block min-w-0">
       <span className="text-ink-900 mb-1.5 block text-sm font-semibold">
@@ -225,22 +227,45 @@ function SchoolSelect({
           </option>
           {/* Keep a school from the URL selectable before the list has loaded. */}
           {loading && value && <option value={value}>{value}</option>}
+          {/* On the Free plan, its schools come first; the rest follow, marked as paid. */}
+          {openSchools.length > 0 && lockedSchools.length > 0 && (
+            <optgroup label="Your Free plan schools">
+              {[...openSchools]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((school) => (
+                  <option
+                    key={school.slug}
+                    value={school.slug}
+                    disabled={school.slug === disabledSlug}
+                  >
+                    {school.name}
+                  </option>
+                ))}
+            </optgroup>
+          )}
           {/* Grouped by state so each option is just the school name, which keeps the
             closed dropdown short enough for phone screens. */}
-          {groupByState(schools).map(([state, group]) => (
-            <optgroup key={state} label={state}>
-              {group.map((school) => (
-                <option
-                  key={school.slug}
-                  value={school.slug}
-                  disabled={school.slug === disabledSlug || school.locked}
-                >
-                  {school.name}
-                  {school.locked ? " (paid plans)" : ""}
-                </option>
-              ))}
-            </optgroup>
-          ))}
+          {groupByState(lockedSchools.length > 0 ? lockedSchools : schools).map(
+            ([state, group]) => (
+              <optgroup
+                key={state}
+                label={
+                  lockedSchools.length > 0 ? `${state} · paid plans` : state
+                }
+              >
+                {group.map((school) => (
+                  <option
+                    key={school.slug}
+                    value={school.slug}
+                    disabled={school.slug === disabledSlug || school.locked}
+                  >
+                    {school.name}
+                    {school.locked ? " (paid plans)" : ""}
+                  </option>
+                ))}
+              </optgroup>
+            ),
+          )}
         </select>
       </span>
     </label>

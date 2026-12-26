@@ -1,4 +1,4 @@
-import { formatDate } from "@/components/admin/format";
+import { formatDate, formatDay } from "@/components/admin/format";
 import { formatPrice, type Purchase } from "@/content/plans";
 
 const STATUS: Record<Purchase["status"], { label: string; tone: string }> = {
@@ -38,10 +38,20 @@ export function PurchaseHistory({
               </p>
               <p className="text-ink-600 mt-0.5 text-xs">
                 Bought {formatDate(p.createdAt)}
+                {p.kind === "service" && p.expiresAt && (
+                  <>
+                    {" · "}Use by {formatDay(p.expiresAt)}
+                  </>
+                )}
                 {p.kind === "plan" && end && (
                   <>
                     {" · "}
-                    {p.status === "active" ? "Ends" : "Ended"} {formatDate(end)}
+                    {p.status === "active" ? "Ends" : "Ended"} {formatDay(end)}
+                  </>
+                )}
+                {p.kind === "plan" && p.cancelledAt && (
+                  <>
+                    {" · "}Cancelled {formatDay(p.cancelledAt)}
                   </>
                 )}
               </p>

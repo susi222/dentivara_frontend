@@ -141,14 +141,34 @@ export default function PrivacyPage() {
               "No",
             ],
             ["Interview Prep", "Which checklist items you tick", "No"],
+            [
+              "Purchases",
+              "Plans and services you buy, prices, dates, renewals, cancellations and refunds",
+              "Only to buy something",
+            ],
+            [
+              "Email choice",
+              "Whether you want tips and updates by email, and why you unsubscribed if you tell us",
+              "No",
+            ],
             ["Messages to us", "What you write when you email us", "No"],
           ]}
         />
         <p>
           We store your password only as a secure one-way hash, so nobody at
           DentiVara can read it. We do not ask for your date of birth, passport,
-          government ID, payment card or the documents themselves: you track
-          your documents&apos; progress, you do not upload them.
+          government ID or the documents themselves: you track your
+          documents&apos; progress, you do not upload them.
+        </p>
+        <p>
+          <strong>Payments.</strong> You pay on the secure page of our payment
+          provider, Stripe. Your card number never reaches DentiVara and we
+          never store it; Stripe keeps the card when a plan renews
+          automatically. We keep only Stripe&apos;s reference numbers, the
+          card&apos;s brand and last 4 digits, the amounts and dates, and
+          whether each payment or refund succeeded. We keep these payment
+          records for as long as tax and accounting laws require (usually
+          several years), even after an account is deleted.
         </p>
 
         <h3>Information recorded when you use DentiVara</h3>
@@ -267,6 +287,18 @@ export default function PrivacyPage() {
               <li>
                 <strong>Supabase</strong> hosts the database where your account
                 and progress are stored, in {legal.dataLocation}.
+              </li>
+              <li>
+                <strong>Stripe</strong> takes card payments, keeps the card for
+                plans that renew, and sends refunds. It receives your name,
+                email address and card details, under{" "}
+                <a
+                  href="https://stripe.com/privacy"
+                  className="text-aqua-700 font-semibold underline underline-offset-2"
+                >
+                  its own privacy policy
+                </a>
+                .
               </li>
               <li>
                 <strong>Google (Gmail)</strong>, and later{" "}
@@ -453,12 +485,18 @@ export default function PrivacyPage() {
 
       <LegalSection {...s.emails}>
         <p>
-          We do not send marketing emails. We email you only about your account:
-          a password reset code when you ask for one, a warning if your account
-          is locked after failed sign-in attempts, a security issue, or an
-          important change to this policy or our terms. If we ever offer
-          newsletters or updates, we will ask first, and every such email will
-          have an unsubscribe link.
+          We always email you about your account and payments: sign-in and
+          password reset codes, a warning if your account is locked, receipts, a
+          reminder 30 days before a yearly plan renews, a security issue, or an
+          important change to this policy or our terms.
+        </p>
+        <p>
+          Tips and updates are optional. The box for them is ticked when you
+          sign up; untick it if you don&apos;t want them. Every such email has
+          an unsubscribe link that works straight away, without signing in, and
+          you can also turn them off or on at any time on your Profile. If you
+          tell us why you unsubscribed, we keep your answer to improve our
+          emails; your own words are removed if you delete your account.
         </p>
       </LegalSection>
 

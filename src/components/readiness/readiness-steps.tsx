@@ -6,6 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReadinessStep, StepState } from "@/lib/profile/types";
+import { earnedShare, stepShare } from "@/lib/profile/step-share";
 
 const STATES: Record<
   StepState,
@@ -85,11 +86,11 @@ export function ReadinessSteps({ steps }: { steps: ReadinessStep[] }) {
                             ? "text-aqua-700 font-semibold"
                             : "text-ink-600"
                         }`}
-                        title={`This step is worth ${step.weight}% of the total`}
+                        title={`This step is worth ${stepShare(step, steps)}% of the total`}
                       >
                         {step.state === "done"
-                          ? `${step.weight}%`
-                          : `${Math.round(step.earned)} of ${step.weight}%`}
+                          ? `${stepShare(step, steps)}%`
+                          : `${earnedShare(step, steps)} of ${stepShare(step, steps)}%`}
                       </span>
                     </p>
                     {step.note && (

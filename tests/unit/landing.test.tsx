@@ -49,6 +49,14 @@ describe("landing page", () => {
     expect(
       within(plans).getByText("Mock interview and review (90 min)"),
     ).toBeInTheDocument();
+    expect(
+      within(plans).getByText(
+        "A full practice interview with a mentor, then written feedback.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(plans).getByText(/use within 1 month of buying/),
+    ).toBeInTheDocument();
   });
 
   it("switches the plan price between yearly and monthly", async () => {

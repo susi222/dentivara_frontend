@@ -1,4 +1,41 @@
-import type { PlanSummary } from "@/content/plans";
+import type { PlanId, PlanSummary, ServiceId } from "@/content/plans";
+
+/** GET /api/admin/stats: figures across all applicants. */
+export type AdminStats = {
+  applicants: number;
+  newThisWeek: number;
+  signedInToday: number;
+  applying: number;
+  averageReadiness: number;
+  /** Applicants on each plan now (missing from an older server). */
+  plans?: Record<PlanId, number>;
+  /** Paid plans ending in the next 30 days (missing from an older server). */
+  endingSoon?: number;
+  /** Single services bought, of each kind (missing from an older server). */
+  services?: Record<ServiceId, number>;
+};
+/** GET /api/admin/unsubscribes: why people turned off the tips emails. */
+export type UnsubscribeReport = {
+  total: number;
+  last30Days: number;
+  reasons: Record<
+    | "too_many"
+    | "not_relevant"
+    | "not_asked"
+    | "done_applying"
+    | "other"
+    | "none",
+    number
+  >;
+  latest: {
+    id: string;
+    createdAt: string;
+    source: "email_link" | "one_click" | "profile";
+    reason: string | null;
+    note: string | null;
+    user: { id: string; name: string } | null;
+  }[];
+};
 import type { Application, Profile, Readiness } from "@/lib/profile/types";
 
 export type Role =
@@ -72,6 +109,9 @@ export type AdminUser = {
   readiness: Readiness;
   savedCount: number;
   applicationCount: number;
+  /** The plan in force now (Free once a paid plan ran out); missing from an older server. */
+  plan?: PlanId;
+  planExpiresAt?: string | null;
 };
 
 export type AdminUserPage = {

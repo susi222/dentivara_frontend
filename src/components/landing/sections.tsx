@@ -1,4 +1,4 @@
-import { Check, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import {
   audience,
@@ -7,7 +7,7 @@ import {
   intakeTopics,
   principles,
 } from "@/content/landing";
-import { SERVICE_CARDS } from "@/content/plans";
+import { SERVICE_CARDS, SERVICE_TERMS } from "@/content/plans";
 import { PlanCards } from "./plan-cards";
 import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow, Section } from "@/components/ui/section";
@@ -219,13 +219,21 @@ export function Plans() {
         <h3 className="font-display text-ink-950 text-xl font-medium">
           Or add a single service
         </h3>
+        <p className="text-ink-700 mt-1 text-sm">
+          Available on any plan, Free included. {SERVICE_TERMS}
+        </p>
         <ul className="divide-ink-100 mt-3 grid gap-x-8 sm:grid-cols-2">
           {SERVICE_CARDS.map((s) => (
             <li
               key={s.id}
-              className="border-ink-100 flex items-center justify-between gap-4 border-b py-2.5 text-sm"
+              className="border-ink-100 flex items-start justify-between gap-4 border-b py-3 text-sm"
             >
-              <span className="text-ink-700">{s.name}</span>
+              <span>
+                <span className="text-ink-900 block font-medium">{s.name}</span>
+                <span className="text-ink-600 mt-0.5 block">
+                  {s.description}
+                </span>
+              </span>
               <span className="text-ink-950 font-semibold tabular-nums">
                 {s.price}
               </span>

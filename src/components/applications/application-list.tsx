@@ -19,12 +19,14 @@ import { SchoolBadge } from "@/components/schools/school-badge";
 import { StatTiles } from "@/components/ui/stat-tiles";
 import { api } from "@/lib/profile/api";
 import { SaveIndicator } from "@/components/status/save-indicator";
+import { FreeReadinessNote } from "@/components/plans/free-readiness-note";
 import {
   DECISION_LABELS,
   type Application,
   type ApplicationStepKey,
   type Decision,
 } from "@/lib/profile/types";
+import { stepShare } from "@/lib/profile/step-share";
 
 type State =
   | { status: "loading" }
@@ -164,6 +166,11 @@ export function ApplicationList() {
           state={busy ? "saving" : saved && !failed ? "saved" : "idle"}
         />
       </div>
+      {/* Free: why a school's ring stops short of 100% even with every step ticked. */}
+      <FreeReadinessNote
+        steps={state.applications[0].readiness.steps}
+        scope="school"
+      />
       <ul className="space-y-4">
         {state.applications.map((item) => (
           <ApplicationCard
@@ -329,7 +336,7 @@ function ApplicationCard({
                   {step.label}
                 </span>
                 <span className="text-ink-600 ml-auto text-xs tabular-nums">
-                  {step.weight}%
+                  {stepShare(step, readiness.steps)}%
                 </span>
               </label>
             </li>

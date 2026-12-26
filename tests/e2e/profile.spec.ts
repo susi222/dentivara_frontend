@@ -110,13 +110,13 @@ test("a user can edit their profile and track readiness for a school", async ({
   await choose("Resume / CV", "Reviewed and final");
   await form.getByRole("button", { name: "One more letter" }).click();
   // Saved automatically; the status updates straight away.
-  // 20 + 10 + 10 + resume 5 + one of three letters (5/3) of 65 preparation points = 72%.
+  // Board 30 + TOEFL 15 + credential 15 + resume 20/3 + one of three letters (20/9) = 69%.
   await afterSubmit(saved).toBeVisible();
   await expect(
-    preparation.getByRole("img", { name: "72% ready" }),
+    preparation.getByRole("img", { name: "69% ready" }),
   ).toBeVisible();
   // A card is complete once it is filled in and checked in CAAPID; each check is a quarter of
-  // the CAAPID step (5 / 4 = 1.25 points): 46.67 + 1.25 of 65 = 74%.
+  // the CAAPID step (10 / 4 = 2.5): 68.89 + 2.5 = 71%.
   const tabs = page.getByRole("navigation", {
     name: "My Requirements sections",
   });
@@ -133,7 +133,7 @@ test("a user can edit their profile and track readiness for a school", async ({
     tabs.getByRole("link", { name: "Board exams (complete)" }),
   ).toBeVisible();
   await afterSubmit(
-    preparation.getByRole("img", { name: "74% ready" }),
+    preparation.getByRole("img", { name: "71% ready" }),
   ).toBeVisible();
   // The next step links to its section: the DENTPIN and CAAPID account come first.
   await expect(
@@ -145,7 +145,7 @@ test("a user can edit their profile and track readiness for a school", async ({
   await form
     .getByRole("switch", { name: "I've created my CAAPID account" })
     .check({ force: true });
-  // + 5 of 65 = 81%, and the next step moves on to the documents.
+  // + 10 = 81%, and the next step moves on to the documents.
   await afterSubmit(
     preparation.getByRole("img", { name: "81% ready" }),
   ).toBeVisible();
@@ -173,8 +173,9 @@ test("a user can edit their profile and track readiness for a school", async ({
   await expect(
     readiness.getByText("Your iBT 92 meets this school's 90 minimum."),
   ).toBeVisible();
-  // 5 + 20 + 10 + 0 + (5 + 5/3) + 1.25 of 105 = 41%.
-  await expect(readiness.getByRole("img", { name: "41% ready" })).toBeVisible();
+  // Requirements count 60 of the school's 100: accounts 6 + board 18 + TOEFL 9 + credential 0
+  // (WES, not ECE) + documents (resume + 1 letter) 5.33 + 1 CAAPID check 1.5 = 39.83 → 40%.
+  await expect(readiness.getByRole("img", { name: "40% ready" })).toBeVisible();
 
   // "How to apply": applying happens on CAAPID; add the school, then mark it as applied.
   const apply = page.getByRole("region", {
@@ -186,7 +187,7 @@ test("a user can edit their profile and track readiness for a school", async ({
   await apply.getByRole("button", { name: "Add to Apply & Track" }).click();
   await apply.getByRole("button", { name: "I've applied on CAAPID" }).click();
   await expect(apply.getByText("You applied through CAAPID.")).toBeVisible();
-  // Applying adds 10: 52.92 of 105 = 50%.
+  // Applying adds 10: 49.83 → 50%.
   await expect(readiness.getByRole("img", { name: "50% ready" })).toBeVisible();
 
   // The guide on the dashboard has caught up: profile, school chosen, applied.

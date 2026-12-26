@@ -15,6 +15,7 @@ import {
 import { TermsUpdateNotice } from "@/components/legal/terms-update-notice";
 import { UpgradePrompt } from "@/components/plans/upgrade-prompt";
 import { PlanSync } from "@/components/plans/use-plan";
+import { PlanBadge } from "@/components/plans/plan-badge";
 import { Logo } from "./logo";
 import { ProfileMenu } from "./profile-menu";
 
@@ -66,9 +67,12 @@ export function AppHeader({
             <Suspense fallback={<MobileNavMenu />}>
               <MobileNav />
             </Suspense>
-            <Logo />
+            <Logo narrow />
           </div>
           <div className="flex shrink-0 items-center gap-x-3">
+            <Suspense fallback={null}>
+              <CurrentPlan placement="header" />
+            </Suspense>
             {showReadiness && <HeaderReadiness />}
             <Suspense
               fallback={<span className="bg-ink-100 size-9 rounded-full" />}
@@ -78,6 +82,13 @@ export function AppHeader({
           </div>
         </div>
       </header>
+
+      {/* Wide screens have no top bar: the plan sits in the page's top-right corner. */}
+      <div className="absolute top-4 right-6 z-20 hidden lg:block">
+        <Suspense fallback={null}>
+          <CurrentPlan placement="corner" />
+        </Suspense>
+      </div>
 
       <Suspense fallback={<TabBarLinks />}>
         <TabBar />
@@ -104,6 +115,23 @@ async function UserMenu({ placement }: { placement: "header" | "sidebar" }) {
       plan={user.role === "user" ? user.plan : undefined}
       placement={placement}
     />
+  );
+}
+
+/** The applicant's plan badge (staff have no plan). The phone top bar has room for its name only. */
+async function CurrentPlan({ placement }: { placement: "header" | "corner" }) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "user") return null;
+  if (placement === "corner") return <PlanBadge plan={user.plan} large />;
+  return (
+    <>
+      <span className="sm:hidden">
+        <PlanBadge plan={user.plan} compact />
+      </span>
+      <span className="hidden sm:inline-flex">
+        <PlanBadge plan={user.plan} />
+      </span>
+    </>
   );
 }
 

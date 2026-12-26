@@ -8,6 +8,7 @@ import {
   X,
   ClipboardList,
   Gauge,
+  Gem,
   GraduationCap,
   LogIn,
   Search,
@@ -15,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { PLAN_NAMES, type PlanId } from "@/content/plans";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/notice";
@@ -24,6 +26,7 @@ import { StatTiles } from "@/components/ui/stat-tiles";
 import {
   isInstructorRole,
   ROLE_LABELS,
+  type AdminStats,
   type AdminUser,
   type AdminUserPage,
   type AssignableRole,
@@ -52,6 +55,18 @@ const FILTERS = [
       { value: "user", label: ROLE_LABELS.user },
       { value: "doctor_instructor", label: ROLE_LABELS.doctor_instructor },
       { value: "general_instructor", label: ROLE_LABELS.general_instructor },
+    ],
+  },
+  {
+    key: "plan",
+    label: "Plan",
+    options: [
+      { value: "free", label: "Free" },
+      { value: "paid", label: "Any paid plan" },
+      { value: "monthly", label: "Monthly" },
+      { value: "yearly", label: "Yearly" },
+      { value: "pro", label: "Pro" },
+      { value: "premium", label: "Premium" },
     ],
   },
   {
@@ -220,7 +235,10 @@ export function AdminUserList({
     : 1;
   return (
     <div className="space-y-5">
-      <AdminStats />
+      <AdminStats
+        plan={filters.plan}
+        onPlan={(plan) => setFilter("plan", plan)}
+      />
 
       <div className="relative">
         <label htmlFor="user-search" className="sr-only">
@@ -469,6 +487,7 @@ function UserRow(props: RowProps) {
           <span className="max-w-56 min-w-0 xl:max-w-72">
             <span className="text-ink-950 flex items-center gap-2 font-semibold group-hover:underline">
               {displayName(profile) || "No name yet"}
+              <PlanPill user={user} />
               {user.suspendedAt && <SuspendedPill />}
               {user.deleteOn && <DeletingPill on={user.deleteOn} />}
             </span>
@@ -555,6 +574,7 @@ function UserCard(props: RowProps) {
             {displayName(profile) || "No name yet"}
           </Link>
           {!superAdmin && <RolePill role={user.role} />}
+          <PlanPill user={user} />
           {user.suspendedAt && <SuspendedPill />}
           {user.deleteOn && <DeletingPill on={user.deleteOn} />}
         </span>
@@ -680,14 +700,7 @@ function Muted() {
   return <span className="text-ink-600">Not entered</span>;
 }
 
-/** GET /api/admin/stats: figures across all applicants. */
-type Stats = {
-  applicants: number;
-  newThisWeek: number;
-  signedInToday: number;
-  applying: number;
-  averageReadiness: number;
-};
+type Stats = AdminStats;
 
 /** How often the figures refresh while the page is open. */
 const STATS_REFRESH_MS = 60_000;
@@ -696,7 +709,15 @@ const STATS_REFRESH_MS = 60_000;
  * Figures across all applicants (not just this page), refreshed every minute while the page is
  * open and visible.
  */
-function AdminStats() {
+function AdminStats({
+  plan,
+  onPlan,
+}: {
+  /** The Plan filter in use, so its count shows as selected. */
+  plan?: string;
+  /** Filters the list by a plan (or clears it, with ""). */
+  onPlan: (plan: string) => void;
+}) {
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -721,38 +742,117 @@ function AdminStats() {
   }, []);
 
   const dash = "–";
+  const paid = stats?.plans
+    ? stats.plans.monthly +
+      stats.plans.yearly +
+      stats.plans.pro +
+      stats.plans.premium
+    : null;
   return (
-    <StatTiles
-      label="Applicants at a glance"
-      items={[
-        {
-          icon: Users,
-          value: stats ? stats.applicants : dash,
-          label: stats?.applicants === 1 ? "Applicant" : "Applicants",
-          note: stats ? `+${stats.newThisWeek} this week` : undefined,
-        },
-        {
-          icon: LogIn,
-          value: stats ? stats.signedInToday : dash,
-          label: "Signed in today",
-          note: "In the last 24 hours",
-          tone: "green",
-        },
-        {
-          icon: ClipboardList,
-          value: stats ? stats.applying : dash,
-          label: "Applying to schools",
-          note: "With at least one school",
-          tone: "blue",
-        },
-        {
-          icon: Gauge,
-          value: stats ? `${stats.averageReadiness}%` : dash,
-          label: "Average readiness",
-          note: "Across all applicants",
-          tone: "amber",
-        },
-      ]}
-    />
+    <>
+      <StatTiles
+        label="Applicants at a glance"
+        items={[
+          {
+            icon: Users,
+            value: stats ? stats.applicants : dash,
+            label: stats?.applicants === 1 ? "Applicant" : "Applicants",
+            note: stats ? `+${stats.newThisWeek} this week` : undefined,
+          },
+          {
+            icon: LogIn,
+            value: stats ? stats.signedInToday : dash,
+            label: "Signed in today",
+            note: "In the last 24 hours",
+            tone: "green",
+          },
+          {
+            icon: ClipboardList,
+            value: stats ? stats.applying : dash,
+            label: "Applying to schools",
+            note: "With at least one school",
+            tone: "blue",
+          },
+          {
+            icon: Gauge,
+            value: stats ? `${stats.averageReadiness}%` : dash,
+            label: "Average readiness",
+            note: "Across all applicants",
+            tone: "amber",
+          },
+        ]}
+      />
+      {stats?.plans && (
+        <section
+          aria-label="Applicants by plan"
+          className="border-ink-100 flex flex-wrap items-center gap-2 rounded-2xl border bg-white px-4 py-3"
+        >
+          <span className="text-ink-950 mr-1 flex items-center gap-1.5 text-sm font-semibold">
+            <Gem aria-hidden="true" className="text-aqua-700 size-4" />
+            Plans
+            <span className="text-ink-600 font-normal">
+              · {paid} paid of {stats.applicants}
+            </span>
+          </span>
+          {(["free", "monthly", "yearly", "pro", "premium"] as const).map(
+            (id) => {
+              const selected = plan === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onPlan(selected ? "" : id)}
+                  title={
+                    selected ? "Show every plan" : `Show only ${PLAN_NAMES[id]}`
+                  }
+                  className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors ${
+                    selected
+                      ? "border-ink-900 bg-ink-900 text-white"
+                      : "border-ink-200 text-ink-900 hover:border-aqua-400 bg-white"
+                  }`}
+                >
+                  {PLAN_NAMES[id]}
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+                      selected ? "bg-white/20" : PLAN_TONES[id]
+                    }`}
+                  >
+                    {stats.plans![id]}
+                  </span>
+                </button>
+              );
+            },
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Each plan's colour, on its count and on the pill in the list. */
+const PLAN_TONES: Record<PlanId, string> = {
+  free: "bg-ink-100 text-ink-700",
+  monthly: "bg-sky-100 text-sky-800",
+  yearly: "bg-sky-100 text-sky-800",
+  pro: "bg-aqua-100 text-aqua-800",
+  premium: "bg-amber-100 text-amber-800",
+};
+
+/** An applicant's paid plan, next to their name (Free shows nothing, to keep the list calm). */
+function PlanPill({ user }: { user: AdminUser }) {
+  if (user.role !== "user" || !user.plan || user.plan === "free") return null;
+  return (
+    <span
+      title={
+        user.planExpiresAt
+          ? `Ends ${formatDate(user.planExpiresAt)}`
+          : undefined
+      }
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${PLAN_TONES[user.plan]}`}
+    >
+      <Gem aria-hidden="true" className="size-3" />
+      {PLAN_NAMES[user.plan]}
+    </span>
   );
 }

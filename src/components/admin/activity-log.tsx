@@ -49,6 +49,13 @@ type Action =
   | "plan_granted"
   | "plan_ended"
   | "plan_changed"
+  | "payment_succeeded"
+  | "payment_failed"
+  | "plan_cancelled"
+  | "refund_failed"
+  | "email_preference_changed"
+  | "renewal_reminder_sent"
+  | "plan_ending_email_sent"
   | "password_changed"
   | "account_suspended"
   | "account_reactivated"
@@ -167,6 +174,17 @@ const FILTERS: { label: string; actions: Action[] }[] = [
     ],
   },
   {
+    label: "Payments",
+    actions: [
+      "payment_succeeded",
+      "payment_failed",
+      "plan_cancelled",
+      "refund_failed",
+      "renewal_reminder_sent",
+      "plan_ending_email_sent",
+    ],
+  },
+  {
     label: "Downloads",
     actions: ["users_exported", "activity_exported", "data_exported"],
   },
@@ -192,6 +210,16 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   plan_granted: { icon: Gem, tone: "bg-emerald-50 text-emerald-700" },
   plan_ended: { icon: Gem, tone: "bg-amber-50 text-amber-700" },
   plan_changed: { icon: Gem, tone: "bg-sky-50 text-sky-700" },
+  payment_succeeded: { icon: Gem, tone: "bg-emerald-50 text-emerald-700" },
+  payment_failed: { icon: Ban, tone: "bg-red-50 text-red-700" },
+  plan_cancelled: { icon: Gem, tone: "bg-amber-50 text-amber-700" },
+  refund_failed: { icon: Ban, tone: "bg-red-50 text-red-700" },
+  email_preference_changed: { icon: UserCog, tone: "bg-sky-50 text-sky-700" },
+  renewal_reminder_sent: { icon: MailCheck, tone: "bg-sky-50 text-sky-700" },
+  plan_ending_email_sent: {
+    icon: MailCheck,
+    tone: "bg-amber-50 text-amber-700",
+  },
   account_suspended: { icon: Ban, tone: "bg-amber-50 text-amber-700" },
   account_reactivated: {
     icon: RotateCcw,
@@ -334,6 +362,31 @@ function describe(entry: Entry): ReactNode {
           {actor} changed {target}&apos;s plan end date
         </>
       );
+    case "payment_succeeded":
+      // The detail chip says what was bought and the amount.
+      return <>{actor} paid online</>;
+    case "payment_failed":
+      // The detail chip gives the card's reason (declined, not enough money…).
+      return <>{actor}&apos;s card payment failed</>;
+    case "plan_cancelled":
+      // The detail chip says which plan and the refund.
+      return <>{actor} cancelled a plan</>;
+    case "refund_failed":
+      // Stripe refused the refund: a super admin follows up in Stripe.
+      return (
+        <>
+          A refund for {target} failed (cancelled by {actor})
+        </>
+      );
+    case "renewal_reminder_sent":
+      // Sent by the daily job; the detail chip says which plan and when it renews.
+      return <>&ldquo;Your plan renews soon&rdquo; emailed to {target}</>;
+    case "plan_ending_email_sent":
+      // Sent by the daily job; the detail chip says which plan and its last day.
+      return <>&ldquo;Your plan ends soon&rdquo; emailed to {target}</>;
+    case "email_preference_changed":
+      // The detail chip says on or off.
+      return <>{actor} changed their email choice</>;
     case "role_changed":
       // The detail chip says from which role to which.
       return (
