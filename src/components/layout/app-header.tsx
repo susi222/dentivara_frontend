@@ -83,8 +83,9 @@ export function AppHeader({
         </div>
       </header>
 
-      {/* Wide screens have no top bar: the plan sits in the page's top-right corner. */}
-      <div className="absolute top-4 right-6 z-20 hidden lg:block">
+      {/* Wide screens have no top bar: the plan stays in the top-right corner while the page
+          scrolls (below dialogs, which open on top of everything). */}
+      <div className="fixed top-4 right-6 z-20 hidden lg:block">
         <Suspense fallback={null}>
           <CurrentPlan placement="corner" />
         </Suspense>

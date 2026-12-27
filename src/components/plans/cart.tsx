@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, ShoppingCart, X } from "lucide-react";
+import { Lock, ShoppingCart, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 import {
   formatPrice,
@@ -187,9 +187,27 @@ export function Cart({
         <Lock aria-hidden="true" className="size-4" />
         {paying ? "Opening the payment page…" : `Pay ${formatPrice(total)}`}
       </button>
-      <p className="text-ink-600 mt-2 text-center text-xs">
-        You pay on Stripe&apos;s secure page. We never see your card number.
-      </p>
+      {paying ? (
+        <div
+          role="status"
+          className="mt-3 flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950"
+        >
+          <TriangleAlert
+            aria-hidden="true"
+            className="mt-0.5 size-5 shrink-0 text-amber-600"
+          />
+          <p className="text-sm">
+            <strong className="block text-base">
+              Please don&apos;t close this page or press Back.
+            </strong>
+            Taking you to Stripe&apos;s secure payment page…
+          </p>
+        </div>
+      ) : (
+        <p className="text-ink-600 mt-2 text-center text-xs">
+          You pay on Stripe&apos;s secure page. We never see your card number.
+        </p>
+      )}
     </section>
   );
 }

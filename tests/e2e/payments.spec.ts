@@ -202,6 +202,30 @@ test("a declined card shows Stripe's error and adds nothing", async ({
   await expect(page.getByText(/Payment received/)).toHaveCount(0);
 });
 
+test("a floating View cart button shows what's in the cart and jumps to it", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  await freeApplicantOnPlan(page, "Cart Finder", info.project.name);
+  const jump = page.getByRole("link", { name: /^View cart/ });
+  await expect(jump).toHaveCount(0);
+
+  // A service near the bottom, then a plan near the top: the button follows along.
+  await page
+    .getByRole("button", { name: "Add Interview prep (90 min) to cart" })
+    .click();
+  await page.getByRole("button", { name: "Add Pro plan to cart" }).click();
+  await expect(jump).toContainText("2 items");
+  await expect(jump).toContainText("$1,699");
+
+  await jump.click();
+  await expect(
+    page.getByRole("heading", { name: "Your cart" }),
+  ).toBeInViewport();
+  // With the cart on screen, the button steps aside.
+  await expect(jump).toHaveCount(0);
+});
+
 test("the tips box is ticked at sign-up; the email's link unsubscribes at once and saves why", async ({
   page,
 }, info) => {

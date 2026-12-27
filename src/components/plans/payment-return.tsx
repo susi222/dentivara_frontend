@@ -118,8 +118,14 @@ export function PaymentReturn({
   if (state.status === "none") return null;
   if (state.status === "waiting") {
     return (
-      <Banner tone="info" icon={<Loader2 className="size-5 animate-spin" />}>
-        Confirming your payment…
+      <Banner tone="wait" icon={<Loader2 className="size-6 animate-spin" />}>
+        <strong className="block text-lg">Confirming your payment…</strong>
+        <span className="mt-1 block font-semibold">
+          Please don&apos;t close this page, refresh or press Back.
+        </span>
+        <span className="mt-1 block">
+          This takes a few seconds. You won&apos;t be charged twice.
+        </span>
       </Banner>
     );
   }
@@ -176,7 +182,7 @@ function Banner({
   icon,
   children,
 }: {
-  tone: "good" | "bad" | "info";
+  tone: "good" | "bad" | "info" | "wait";
   icon: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -184,6 +190,8 @@ function Banner({
     good: "border-emerald-200 bg-emerald-50 text-emerald-900",
     bad: "border-red-200 bg-red-50 text-red-900",
     info: "border-aqua-200 bg-aqua-50 text-ink-900",
+    // While a payment is being confirmed: hard to miss.
+    wait: "border-2 border-amber-400 bg-amber-50 text-amber-950 text-base shadow-soft",
   };
   return (
     <div
@@ -193,7 +201,7 @@ function Banner({
       <span aria-hidden="true" className="mt-px shrink-0">
         {icon}
       </span>
-      <p>{children}</p>
+      <p className="min-w-0">{children}</p>
     </div>
   );
 }

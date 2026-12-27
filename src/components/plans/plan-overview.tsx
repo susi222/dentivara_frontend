@@ -31,6 +31,7 @@ import {
 import { BillingSwitch } from "./billing-switch";
 import { CancelledBanner, CancelPlan, type CancelResult } from "./cancel-plan";
 import { Cart } from "./cart";
+import { CartJump } from "./cart-jump";
 import { PaymentReturn } from "./payment-return";
 import { PurchaseHistory } from "./purchase-history";
 import { RenewalSwitch } from "./renewal-switch";
@@ -180,6 +181,10 @@ export function PlanOverview() {
       payments.enabled && id !== "free" && (free || upgradeTo(id) !== null);
     const toggle = (item: CartItem) =>
       cart.items.includes(item) ? cart.remove(item) : cart.add(item);
+    const cartTotalCents = cartTotal(
+      cart.items,
+      cartUpgrade ? { [cartUpgrade.plan]: cartUpgrade.priceCents } : {},
+    );
 
     return (
       <div className="space-y-6">
@@ -273,15 +278,7 @@ export function PlanOverview() {
                 className="bg-aqua-50 text-aqua-800 ring-aqua-300 hover:bg-aqua-100 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1"
               >
                 <ShoppingCart aria-hidden="true" className="size-4" />
-                Go to cart ({cart.items.length}) ·{" "}
-                {formatPrice(
-                  cartTotal(
-                    cart.items,
-                    cartUpgrade
-                      ? { [cartUpgrade.plan]: cartUpgrade.priceCents }
-                      : {},
-                  ),
-                )}
+                Go to cart ({cart.items.length}) · {formatPrice(cartTotalCents)}
               </a>
             )}
           </div>
@@ -432,6 +429,9 @@ export function PlanOverview() {
             onRemove={cart.remove}
             upgrade={cartUpgrade}
           />
+        )}
+        {payments.enabled && (
+          <CartJump count={cart.items.length} totalCents={cartTotalCents} />
         )}
 
         <section
