@@ -80,10 +80,11 @@ export function TermsUpdateNotice() {
     <>
       {onProfile && (
         // A banner at the top of the page, in the normal flow, so it never covers the
-        // Download and Delete controls further down.
+        // Download and Delete controls further down. On wide screens it leaves room on the right
+        // for the plan badge in the page's top-right corner, which would cover its button.
         <div
           role="status"
-          className="border-coral-500/30 bg-coral-100 border-b px-5 py-3 sm:px-8"
+          className="border-coral-500/30 bg-coral-100 border-b px-5 py-3 sm:px-8 lg:pr-72"
         >
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <p className="text-ink-900 min-w-0 flex-1">

@@ -33,7 +33,8 @@ test("register, log out, log in again and log out", async ({
   const email = uniqueEmail(testInfo.project.name);
 
   // 1. A new user can register and lands on the dashboard with a success message
-  await registerUser(page, "Eve Tester", email);
+  // (On Free: giving a paid plan reloads the page, which would drop the one-time message.)
+  await registerUser(page, "Eve Tester", email, { plan: "free" });
   await afterSubmit(page).toHaveURL(/\/dashboard/);
   await afterSubmit(
     page.getByText("Your account has been created"),
@@ -67,9 +68,13 @@ test("register, log out, log in again and log out", async ({
   const menu = page.getByRole("menu", { name: "Account" });
   await expect(menu).toContainText("Eve Tester");
   await expect(menu).toContainText(email);
-  // Log out is the only action (the profile link is in the main navigation); it gets focus.
-  await expect(menu.getByRole("menuitem")).toHaveCount(1);
-  await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeFocused();
+  // Two actions: My plan (with the plan's name), which gets focus, and Log out (the profile
+  // link is in the main navigation).
+  await expect(menu.getByRole("menuitem")).toHaveCount(2);
+  await expect(
+    menu.getByRole("menuitem", { name: /My plan\s*Free/ }),
+  ).toBeFocused();
+  await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeVisible();
   // Escape closes it and returns focus to the avatar button
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
@@ -216,7 +221,7 @@ test("sign-up: the Country button and number box check the number for that count
   // The number is formatted as it is typed, and checked for India: 10 digits, a mobile.
   await phone.pressSequentially("98765");
   await expect(phone).toHaveValue("98765");
-  await page.getByLabel("Email").click();
+  await page.getByLabel("Email", { exact: true }).click();
   await expect(
     page.getByText("India mobile numbers have 10 digits, e.g. 81234 56789."),
   ).toBeVisible();
@@ -331,11 +336,11 @@ test("sign-up validates fields in real time and on submit", async ({
   await page.goto("/register");
 
   // Errors appear while typing, before submitting
-  await page.getByLabel("Email").fill("not-an-email");
+  await page.getByLabel("Email", { exact: true }).fill("not-an-email");
   await expect(
     page.getByText("Enter a valid email address, like name@example.com."),
   ).toBeVisible();
-  await page.getByLabel("Email").fill("valid@example.com");
+  await page.getByLabel("Email", { exact: true }).fill("valid@example.com");
   await expect(
     page.getByText("Enter a valid email address, like name@example.com."),
   ).toBeHidden();

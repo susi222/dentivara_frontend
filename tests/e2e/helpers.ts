@@ -60,7 +60,7 @@ export async function registerUser(
   await page.goto("/register");
   await page.getByLabel("First name").fill(firstName);
   await page.getByLabel("Last name").fill(rest.join(" "));
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await fillPhone(page, phone);
   await passwordInput(page).fill(password);
   await confirmInput(page).fill(password);
@@ -100,7 +100,7 @@ export const termsBox = (page: Page) =>
   page.getByRole("checkbox", { name: /I agree to the DentiVara Terms/ });
 
 export async function logIn(page: Page, email: string, pass = password) {
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await passwordInput(page).fill(pass);
   await page.getByRole("button", { name: "Log in" }).click();
 }

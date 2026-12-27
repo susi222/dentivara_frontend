@@ -85,6 +85,8 @@ export default defineConfig({
         DATABASE_URL: TEST_DATABASE_URL,
         NODE_ENV: "test",
         TEST_EMAIL_CODE,
+        // Where Stripe sends the browser back after paying: this test site, not your own.
+        APP_URL: `http://localhost:${PORT}`,
       },
       url: `http://localhost:${BACKEND_PORT}/api/health`,
       // Always a fresh backend, so it can't be one left running on the real database.

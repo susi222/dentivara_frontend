@@ -394,7 +394,7 @@ test.describe("25 users, mixed roles and statuses", () => {
       if (existing.includes(a.email)) continue;
       await form.getByLabel("First name").fill(a.first);
       await form.getByLabel("Last name").fill(a.last);
-      await form.getByLabel("Email").fill(a.email);
+      await form.getByLabel("Email", { exact: true }).fill(a.email);
       await form.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
       await form.getByRole("button", { name: "Add admin" }).click();
       await expect(page.getByText(a.email).first()).toBeVisible({
