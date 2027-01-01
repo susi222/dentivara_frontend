@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, ShoppingCart, TriangleAlert, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import {
   formatPrice,
@@ -15,6 +16,20 @@ import {
   isPlanItem,
   type CartItem,
 } from "@/lib/payments/cart";
+
+/**
+ * The refund rule for an item, shown before paying (they are in Terms, "Prices, payments and
+ * refunds"). US auto-renewal rules want them next to the Pay button, not only after buying.
+ */
+export function refundRule(item: CartItem): string {
+  if (item === "monthly") {
+    return "Monthly: not refundable. Switching renewal off stops the next charge, and the plan stays open to its last day.";
+  }
+  if (isPlanItem(item)) {
+    return `${cartItemName(item)}: a full refund if you cancel within 7 days. After that, the months started are charged and the rest is refunded.`;
+  }
+  return `${cartItemName(item)}: a full refund within 7 days if not booked yet. A booked session can be moved or refunded up to 24 hours before.`;
+}
 
 /**
  * The cart on the My plan page: what's in it, the total, and "Pay" (which opens Stripe's own
@@ -97,7 +112,8 @@ export function Cart({
     >
       <h2
         id="cart"
-        className="text-ink-950 flex items-center gap-2 text-lg font-semibold"
+        tabIndex={-1}
+        className="text-ink-950 flex items-center gap-2 text-lg font-semibold focus:outline-none"
       >
         <ShoppingCart aria-hidden="true" className="text-aqua-600 size-5" />
         Your cart
@@ -178,6 +194,24 @@ export function Cart({
           {error}
         </p>
       )}
+      <div className="text-ink-700 mt-3 text-xs leading-relaxed">
+        <p className="text-ink-900 font-semibold">Refunds and cancelling</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+          {items.map((item) => (
+            <li key={item}>{refundRule(item)}</li>
+          ))}
+        </ul>
+        <p className="mt-1.5">
+          By paying you agree to the{" "}
+          <Link
+            href="/terms#payments"
+            className="text-aqua-800 font-medium underline underline-offset-2"
+          >
+            payment and refund terms
+          </Link>
+          .
+        </p>
+      </div>
       <button
         type="button"
         onClick={pay}

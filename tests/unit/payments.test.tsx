@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlanOverview } from "@/components/plans/plan-overview";
 import { addToCart, cartTotal } from "@/lib/payments/cart";
 
+// My plan redraws the server-made parts (the plan box in the corner) after a change.
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+
 const freeSummary = {
   plan: "free",
   startedAt: null,
@@ -96,6 +100,26 @@ describe("paying on the My plan page", () => {
       renew: false,
     });
     vi.unstubAllGlobals();
+  });
+
+  it("adds with one click and keeps it there when pressed again", async () => {
+    server({
+      "/api/plan": () => freeSummary,
+      "/api/payments/config": () => ({ enabled: true, testMode: true }),
+    });
+    render(<PlanOverview />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add Pro plan to cart" }),
+    );
+    // A second press (a double click, a slow page) shows the cart, not "Add to cart" again.
+    const inCart = screen.getByRole("button", {
+      name: "Pro plan is in the cart. Go to cart",
+    });
+    fireEvent.click(inCart);
+    expect(inCart).toHaveTextContent("In cart");
+    const cart = screen.getByRole("region", { name: "Your cart" });
+    expect(within(cart).getByText("Pro plan")).toBeInTheDocument();
+    expect(document.activeElement).toBe(document.getElementById("cart"));
   });
 
   it("shows the server's reason when checkout is refused", async () => {
@@ -380,8 +404,10 @@ describe("cancelling and upgrading", () => {
     expect(within(panel).getByText("Jan 19, 2027")).toBeInTheDocument();
     fireEvent.click(within(panel).getByRole("button", { name: /Yes, cancel/ }));
     expect(
-      await screen.findByText(/\$140 is on its way back to your card/),
+      await screen.findByText(/\$140 is on its way back to how you paid/),
     ).toBeInTheDocument();
+    // The plan box in the corner is redrawn at once, not on the next page.
+    expect(refresh).toHaveBeenCalled();
     const call = fetch.mock.calls.find(
       ([url]) => String(url) === "/api/payments/cancel",
     )!;

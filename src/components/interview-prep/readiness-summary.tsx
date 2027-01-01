@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandSpinner } from "@/components/ui/page-spinner";
 import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { ReadinessRing } from "@/components/readiness/readiness-ring";
@@ -20,10 +21,7 @@ export function ReadinessSummary() {
       {readiness ? (
         <ReadinessRing percent={readiness.percent} size={96} />
       ) : (
-        <div
-          aria-hidden="true"
-          className="bg-aqua-100 size-24 animate-pulse rounded-full"
-        />
+        <BrandSpinner size={96} />
       )}
       <div className="min-w-0 flex-1 basis-56">
         <h2

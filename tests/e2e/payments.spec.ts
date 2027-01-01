@@ -173,7 +173,7 @@ test("pays for Yearly, sees the upgrade price, and cancels within 7 days for a f
   });
   await expect(page.getByText("It ended today.")).toBeVisible();
   await expect(
-    page.getByText(/\$200 is on its way back to your card/),
+    page.getByText(/\$200 is on its way back to how you paid/),
   ).toBeVisible();
 });
 
@@ -226,7 +226,7 @@ test("a floating View cart button shows what's in the cart and jumps to it", asy
   await expect(jump).toHaveCount(0);
 });
 
-test("the tips box is ticked at sign-up; the email's link unsubscribes at once and saves why", async ({
+test("the tips box starts unticked at sign-up; the email's link unsubscribes at once and saves why", async ({
   page,
 }, info) => {
   test.setTimeout(150_000);
@@ -235,8 +235,8 @@ test("the tips box is ticked at sign-up; the email's link unsubscribes at once a
   await page.goto("/register");
   await expect(
     page.getByRole("checkbox", { name: /Send me tips and updates by email/ }),
-  ).toBeChecked();
-  await registerUser(page, "Tips Reader", email, { plan: "free" });
+  ).not.toBeChecked();
+  await registerUser(page, "Tips Reader", email, { plan: "free", tips: true });
 
   // The secret every tips email links with (made when the first one is sent).
   const token = randomBytes(24).toString("base64url");
@@ -283,7 +283,9 @@ test("turning the tips emails off on Profile asks why", async ({
   page,
 }, info) => {
   test.setTimeout(150_000);
-  await registerUser(page, "Profile Reader", uniqueEmail(info.project.name));
+  await registerUser(page, "Profile Reader", uniqueEmail(info.project.name), {
+    tips: true,
+  });
   await page.goto("/profile");
   const box = page.getByRole("checkbox", {
     name: "Send me tips and updates by email",

@@ -217,6 +217,12 @@ export type Purchase = {
   createdAt: string;
   /** Services are "bought"; plans are "active", "expired" or "ended" (stopped early). */
   status: "active" | "expired" | "ended" | "bought";
+  /** Money given back for it, if any (from older servers: missing). */
+  refund?: {
+    amountCents: number;
+    status: "pending" | "succeeded" | "failed";
+    createdAt: string;
+  } | null;
 };
 
 /** GET /api/plan, and the `plan` part of the admin's user details. */

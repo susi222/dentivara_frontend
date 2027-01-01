@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   ArrowLeftRight,
   BookOpen,
@@ -306,12 +307,7 @@ function ComparisonTable({ a, b }: { a: SchoolState; b: SchoolState }) {
     );
   }
   if (a.status !== "ready" || b.status !== "ready") {
-    return (
-      <div
-        aria-label="Loading comparison"
-        className="border-ink-100 h-[32rem] animate-pulse rounded-3xl border bg-white"
-      />
-    );
+    return <PageSpinner label="Loading comparison…" className="min-h-96" />;
   }
 
   const pair = [a.school, b.school];

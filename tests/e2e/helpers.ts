@@ -54,7 +54,14 @@ export async function registerUser(
     phone = uniquePhone(),
     confirm = true,
     plan = "premium",
-  }: { phone?: string; confirm?: boolean; plan?: "free" | "premium" } = {},
+    tips = false,
+  }: {
+    phone?: string;
+    confirm?: boolean;
+    plan?: "free" | "premium";
+    /** Tick the optional tips and updates box (it starts unticked). */
+    tips?: boolean;
+  } = {},
 ) {
   const [firstName, ...rest] = name.split(" ");
   await page.goto("/register");
@@ -65,6 +72,11 @@ export async function registerUser(
   await passwordInput(page).fill(password);
   await confirmInput(page).fill(password);
   await termsBox(page).check();
+  if (tips) {
+    await page
+      .getByRole("checkbox", { name: /Send me tips and updates by email/ })
+      .check();
+  }
   await page.getByRole("button", { name: "Create account" }).click();
   if (!confirm) return;
   await confirmEmail(page);
@@ -118,6 +130,8 @@ export async function logOut(page: Page) {
 export async function appNav(page: Page) {
   const nav = page.getByRole("navigation", { name: "App" });
   const menu = page.getByRole("button", { name: "Open menu" });
+  // Wait for the header: while the loading spinner shows, neither the menu button nor the nav is there.
+  await expect(nav.or(menu).first()).toBeVisible({ timeout: 15_000 });
   if (await menu.isVisible()) {
     // A click before the page has hydrated does nothing, so retry until the menu opens.
     await expect(async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   CalendarClock,
   ChevronDown,
@@ -512,14 +513,5 @@ export function withinDeadline(
 }
 
 export function SchoolGridSkeleton() {
-  return (
-    <ul aria-label="Loading schools" className="space-y-3">
-      {Array.from({ length: 4 }, (_, i) => (
-        <li
-          key={i}
-          className="border-ink-100 h-48 animate-pulse rounded-xl border bg-white"
-        />
-      ))}
-    </ul>
-  );
+  return <PageSpinner label="Loading schools…" className="min-h-96" />;
 }

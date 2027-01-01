@@ -10,13 +10,15 @@ vi.mock("next/navigation", () => ({
 import { RegisterForm } from "@/components/auth/register-form";
 
 describe("sign-up email choice", () => {
-  it("starts ticked, and the user can untick it", async () => {
+  // Consent to marketing emails must be given, not assumed (GDPR / UK PECR): the box starts
+  // unticked (QA regulatory report, Dec 2026).
+  it("starts unticked, and the user can tick it", async () => {
     render(<RegisterForm />);
     const box = screen.getByRole("checkbox", {
       name: /Send me tips and updates by email/,
     });
-    expect(box).toBeChecked();
-    await userEvent.click(box);
     expect(box).not.toBeChecked();
+    await userEvent.click(box);
+    expect(box).toBeChecked();
   });
 });

@@ -2,6 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { load } from "@/lib/load";
 import type { Readiness } from "@/lib/profile/types";
@@ -54,10 +55,20 @@ function useReadiness(): number | null {
   return percent;
 }
 
+/**
+ * My Requirements is the readiness page itself: it shows its own ring, so the sidebar and top
+ * bar rings are left out there (two rings with the same number, QA UI/UX report Dec 2026).
+ */
+function useOnRequirementsPage(): boolean {
+  return usePathname()?.startsWith("/preparation") ?? false;
+}
+
 /** Wide screens: a card under the logo in the sidebar, linking to My Requirements. */
 export function SidebarReadiness() {
   const percent = useReadiness();
+  const onRequirements = useOnRequirementsPage();
 
+  if (onRequirements) return null;
   if (percent === null) {
     // Same height as the card, so the links below don't jump when it appears.
     return (
@@ -77,7 +88,7 @@ export function SidebarReadiness() {
     >
       <ReadinessRing percent={percent} size={64} label="" />
       <span className="min-w-0 flex-1">
-        <span className="text-ink-600 block text-[11px] font-semibold tracking-[0.12em] uppercase">
+        <span className="text-ink-600 block text-xs font-semibold tracking-[0.12em] uppercase">
           Your readiness
         </span>
         <span className="text-ink-950 mt-0.5 block text-[15px] leading-snug font-semibold">
@@ -95,7 +106,8 @@ export function SidebarReadiness() {
 /** Phones and tablets: a small ring in the top bar, linking to My Requirements. */
 export function HeaderReadiness() {
   const percent = useReadiness();
-  if (percent === null) return null;
+  const onRequirements = useOnRequirementsPage();
+  if (percent === null || onRequirements) return null;
   return (
     <Link
       href="/preparation"

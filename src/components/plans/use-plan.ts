@@ -24,6 +24,9 @@ export function setFreeLimits(value: boolean) {
   listeners.forEach((listener) => listener());
 }
 
+/** The same, outside React (e.g. before saving a school). */
+export const freeLimitsApply = () => limited;
+
 /** True when the Free plan's limits apply to this user. */
 export function useFreeLimits(): boolean {
   return useSyncExternalStore(

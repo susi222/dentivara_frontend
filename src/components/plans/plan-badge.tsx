@@ -1,6 +1,7 @@
-import { ArrowUpRight, Gem, Layers } from "lucide-react";
+import { Gem, Layers } from "lucide-react";
 import Link from "next/link";
 import { PLAN_NAMES, type PlanId } from "@/content/plans";
+import { UpgradeChip } from "./upgrade-chip";
 
 /** The plan's icon tile and name colours. */
 const TONES: Record<PlanId, { tile: string; name: string }> = {
@@ -41,7 +42,9 @@ export function PlanBadge({
           : `Current plan: ${name}. See My plan`
       }
       className={`group border-ink-200 hover:border-aqua-300 inline-flex shrink-0 items-center rounded-xl border bg-white whitespace-nowrap shadow-[0_1px_2px_rgb(11_53_80/0.06)] transition-colors ${
-        large ? "min-h-12 gap-2.5 py-1.5 pl-1.5" : "min-h-9 gap-2 py-1 pl-1"
+        large
+          ? "min-h-12 gap-2.5 py-1.5 pl-1.5"
+          : "min-h-11 gap-2 py-1 pl-1 sm:min-h-9"
       } ${endPad}`}
     >
       <span
@@ -54,7 +57,7 @@ export function PlanBadge({
       </span>
       <span className="flex flex-col text-left leading-tight">
         {!compact && (
-          <span className="text-ink-500 text-[10px] font-semibold tracking-[0.08em] uppercase">
+          <span className="text-ink-500 text-[11px] font-semibold tracking-[0.08em] uppercase">
             Current plan
           </span>
         )}
@@ -64,16 +67,7 @@ export function PlanBadge({
           {name}
         </span>
       </span>
-      {free && !compact && (
-        <span
-          className={`bg-aqua-700 group-hover:bg-aqua-800 ml-1.5 inline-flex items-center gap-1 rounded-lg font-semibold text-white transition-colors ${
-            large ? "px-3.5 py-2 text-sm" : "px-2.5 py-1.5 text-xs"
-          }`}
-        >
-          Upgrade
-          <ArrowUpRight aria-hidden="true" className="size-3.5" />
-        </span>
-      )}
+      {free && !compact && <UpgradeChip large={large} />}
     </Link>
   );
 }

@@ -1,3 +1,4 @@
+import { PageSpinner } from "@/components/ui/page-spinner";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -21,11 +22,7 @@ export default function VerifyEmailPage() {
       title="Confirm your email"
       subtitle="Enter the code we emailed you to finish creating your account."
     >
-      <Suspense
-        fallback={
-          <div className="bg-ink-100/60 h-64 animate-pulse rounded-xl" />
-        }
-      >
+      <Suspense fallback={<PageSpinner />}>
         <VerifyEmail />
       </Suspense>
     </AuthCard>

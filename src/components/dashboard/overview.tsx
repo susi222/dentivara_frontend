@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import { LockedTag } from "@/components/plans/locked";
 import {
   AlarmClock,
@@ -633,11 +634,5 @@ function Tag({ tag }: { tag: NonNullable<ShownTag> }) {
 }
 
 function OverviewSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading your dashboard"
-      className="border-ink-100 h-96 animate-pulse rounded-3xl border bg-white"
-    />
-  );
+  return <PageSpinner label="Loading your dashboard…" className="min-h-96" />;
 }

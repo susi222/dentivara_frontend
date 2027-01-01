@@ -55,7 +55,7 @@ export function SaveButton({
         disabled={status !== "ready"}
         aria-pressed={saved}
         aria-label={label}
-        className={`relative z-10 inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition-colors disabled:opacity-40 ${
+        className={`relative z-10 inline-flex min-h-11 items-center sm:min-h-10 gap-1.5 rounded-xl border px-4 text-sm font-semibold transition-colors disabled:opacity-40 ${
           saved
             ? "text-ink-950 border-amber-300 bg-amber-100 hover:bg-amber-50 [&_svg]:stroke-amber-600 [&_svg]:text-amber-400"
             : "border-ink-200 text-ink-900 bg-white hover:border-amber-400 [&_svg]:text-amber-600"

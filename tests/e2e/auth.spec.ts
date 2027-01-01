@@ -68,12 +68,18 @@ test("register, log out, log in again and log out", async ({
   const menu = page.getByRole("menu", { name: "Account" });
   await expect(menu).toContainText("Eve Tester");
   await expect(menu).toContainText(email);
-  // Two actions: My plan (with the plan's name), which gets focus, and Log out (the profile
-  // link is in the main navigation).
-  await expect(menu.getByRole("menuitem")).toHaveCount(2);
+  // My plan (with the plan's name), which gets focus, the Privacy Policy and Terms, and Log
+  // out (the profile link is in the main navigation).
+  await expect(menu.getByRole("menuitem")).toHaveCount(4);
   await expect(
     menu.getByRole("menuitem", { name: /My plan\s*Free/ }),
   ).toBeFocused();
+  await expect(
+    menu.getByRole("menuitem", { name: "Privacy Policy" }),
+  ).toHaveAttribute("href", "/privacy");
+  await expect(
+    menu.getByRole("menuitem", { name: "Terms of Service" }),
+  ).toHaveAttribute("href", "/terms");
   await expect(menu.getByRole("menuitem", { name: "Log out" })).toBeVisible();
   // Escape closes it and returns focus to the avatar button
   await page.keyboard.press("Escape");

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import { CalendarClock, Gem, MailX, ShoppingBag, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -308,10 +309,5 @@ function Unsubscribes() {
 }
 
 function Placeholder() {
-  return (
-    <div
-      aria-hidden="true"
-      className="border-ink-100 h-72 animate-pulse rounded-3xl border bg-white"
-    />
-  );
+  return <PageSpinner />;
 }

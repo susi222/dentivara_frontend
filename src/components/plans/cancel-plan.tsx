@@ -5,6 +5,7 @@ import { useState } from "react";
 import { formatDay } from "@/components/admin/format";
 import {
   CANCEL_RULES,
+  FREE_LIMITS,
   formatPrice,
   PLAN_NAMES,
   type PaidPlanId,
@@ -91,9 +92,7 @@ export function CancelPlan({
       </p>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl bg-white p-3">
-          <dt className="text-ink-600 text-xs font-medium">
-            Refund to the card
-          </dt>
+          <dt className="text-ink-600 text-xs font-medium">Refund</dt>
           <dd className="text-ink-950 mt-1 text-lg font-semibold tabular-nums">
             {formatPrice(quote.refundCents)}
           </dd>
@@ -107,7 +106,7 @@ export function CancelPlan({
       </dl>
       <p className="text-ink-700 mt-3 text-sm">
         {quote.fullRefund
-          ? `Cancelled within 7 days of starting, so the full price is refunded and the plan ends today.`
+          ? `Cancelled within 7 days of starting, so everything paid for it is refunded (for an upgrade, the plan it replaced too) and the plan ends today.`
           : CANCEL_RULES[plan]}{" "}
         {quote.offline
           ? `This plan was set up by our team, so any refund is arranged with ${forUser ? "them" : "us"} directly.`
@@ -117,6 +116,11 @@ export function CancelPlan({
       </p>
       <p className="text-ink-700 mt-1 text-sm">
         After that, {their} account moves to Free. Nothing more is charged.
+      </p>
+      <p className="text-ink-700 mt-1 text-sm">
+        Saved schools and applications are kept, but on Free no more can be
+        added past {FREE_LIMITS.saved} saved and {FREE_LIMITS.tracked} tracked,
+        and only {FREE_LIMITS.schools} schools show their full details.
       </p>
       {error && (
         <p role="alert" className="mt-3 text-sm font-medium text-red-700">
@@ -170,7 +174,7 @@ export function CancelledBanner({ result }: { result: CancelResult }) {
         {result.refundCents > 0 &&
           (result.refundStatus === "failed"
             ? `The ${formatPrice(result.refundCents)} refund didn't go through yet; our team will sort it out and email you.`
-            : `${formatPrice(result.refundCents)} is on its way back to your card (5–10 business days).`)}
+            : `${formatPrice(result.refundCents)} is on its way back to how you paid (cards: 5–10 business days).`)}
       </span>
     </p>
   );

@@ -56,7 +56,7 @@ export const howItWorks: Step[] = [
   },
   {
     title: "Get your readiness checklist",
-    body: "See transparent tasks, your next three actions and dates. Progress reflects tasks completed, not a prediction of admission.",
+    body: "See transparent tasks, your next step and the dates that matter. Progress reflects tasks completed, not a prediction of admission.",
     icon: ListChecks,
   },
   {
@@ -66,7 +66,7 @@ export const howItWorks: Step[] = [
   },
   {
     title: "Track your applications",
-    body: "Save schools, follow each stage, and keep deadlines, checklists and notes together. You stay in control of every submission.",
+    body: "Save schools, follow each stage, and keep deadlines and checklists together. You stay in control of every submission.",
     icon: Map,
   },
 ];

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   ArrowRight,
   Check,
@@ -98,12 +99,7 @@ export function SchoolReadiness({ school }: { school: SchoolInfo }) {
     );
   }
   if (!data) {
-    return (
-      <div
-        aria-label="Loading your status for this school"
-        className="border-ink-100 h-64 animate-pulse rounded-2xl border bg-white"
-      />
-    );
+    return <PageSpinner label="Loading your status…" />;
   }
 
   const { readiness, application } = data;

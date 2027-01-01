@@ -1,3 +1,4 @@
+import { PageSpinner } from "@/components/ui/page-spinner";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthGate } from "@/components/auth/auth-gate";
@@ -25,11 +26,7 @@ export default function ComparePage() {
           requirements and international dentist pathways side by side.
         </PageHero>
         <div className="mx-auto w-full max-w-6xl px-5 pt-1 pb-8 sm:px-8">
-          <Suspense
-            fallback={
-              <div className="border-ink-100 h-40 animate-pulse rounded-3xl border bg-white" />
-            }
-          >
+          <Suspense fallback={<PageSpinner />}>
             <SchoolComparison />
           </Suspense>
         </div>

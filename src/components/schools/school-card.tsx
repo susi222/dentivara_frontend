@@ -147,7 +147,7 @@ export function SchoolCard({
                   ? "You can compare two schools at a time"
                   : undefined
               }
-              className={`relative z-10 inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`relative z-10 inline-flex min-h-11 items-center sm:min-h-10 gap-1.5 rounded-xl border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 selected
                   ? "border-aqua-700 bg-aqua-700 text-white"
                   : "border-aqua-700/60 text-ink-900 hover:bg-aqua-50 bg-white"
@@ -270,8 +270,11 @@ function TuitionSummary({ text }: { text: string }) {
     <>
       <span className="tabular-nums">{tuition.amount}</span>
       {tuition.note ? (
+        // What the amount covers (a semester, 6 months, a year): wraps onto a second line on
+        // narrow phones rather than being cut off, so prices that cover different periods
+        // don't look alike (QA responsiveness report, Dec 2026).
         <span
-          className="text-ink-600 block truncate text-xs font-normal"
+          className="text-ink-700 line-clamp-2 block text-xs font-medium"
           title={text}
         >
           {tuition.note}

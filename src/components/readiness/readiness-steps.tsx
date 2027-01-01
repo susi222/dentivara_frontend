@@ -48,7 +48,7 @@ export function ReadinessSteps({ steps }: { steps: ReadinessStep[] }) {
       {grouped.map((group) => (
         <div key={group.key}>
           {showTitles && (
-            <p className="text-ink-600 mb-2 text-[11px] font-bold tracking-[0.14em] uppercase">
+            <p className="text-ink-600 mb-2 text-xs font-bold tracking-[0.14em] uppercase">
               {group.title}
             </p>
           )}

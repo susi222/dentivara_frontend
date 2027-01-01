@@ -59,6 +59,25 @@ describe("landing page", () => {
     ).toBeInTheDocument();
   });
 
+  it("gives every plan card a button, and says the refund rules next to the prices", () => {
+    render(<Home />);
+    const plans = screen.getByRole("region", { name: /Start free/i });
+    expect(
+      within(plans).getByRole("link", { name: "Start free" }),
+    ).toHaveAttribute("href", "/register");
+    for (const name of ["Yearly", "Pro", "Premium"]) {
+      expect(
+        within(plans).getByRole("link", { name: `Choose ${name}` }),
+      ).toHaveAttribute("href", "/plan");
+    }
+    expect(
+      within(plans).getByText(/refunded in full if you cancel within 7 days/),
+    ).toBeInTheDocument();
+    expect(
+      within(plans).getByRole("link", { name: "Payment and refund terms" }),
+    ).toHaveAttribute("href", "/terms#payments");
+  });
+
   it("switches the plan price between yearly and monthly", async () => {
     render(<Home />);
     const plans = screen.getByRole("region", { name: /Start free/i });

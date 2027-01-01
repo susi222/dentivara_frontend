@@ -94,7 +94,7 @@ export function ReadinessRing({
         </span>
         {label && (
           <span
-            className={`mt-1 text-[11px] font-semibold tracking-[0.12em] uppercase ${
+            className={`mt-1 text-xs font-semibold tracking-[0.12em] uppercase ${
               tone === "dark" ? "text-aqua-300" : "text-ink-600"
             }`}
           >

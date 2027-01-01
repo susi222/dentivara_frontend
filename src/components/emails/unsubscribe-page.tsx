@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import { CircleCheck, MailX } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -107,12 +108,7 @@ export function UnsubscribePage() {
   );
 
   if (state.step === "loading") {
-    return (
-      <div
-        aria-hidden="true"
-        className="border-ink-100 mx-auto h-56 max-w-xl animate-pulse rounded-3xl border bg-white"
-      />
-    );
+    return <PageSpinner />;
   }
   if (state.step === "invalid") {
     return (

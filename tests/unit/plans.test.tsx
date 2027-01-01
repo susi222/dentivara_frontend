@@ -203,6 +203,18 @@ describe("the Free plan's readiness note", () => {
     ).toBeInTheDocument();
   });
 
+  it("says the score keeps what was filled in on a paid plan, after moving to Free", () => {
+    act(() => setFreeLimits(true));
+    const kept = steps.map((step) =>
+      step.key === "toefl" ? { ...step, earned: step.weight } : step,
+    );
+    render(<FreeReadinessNote steps={kept} />);
+    expect(
+      screen.getByText(/Your readiness still counts the TOEFL/),
+    ).toHaveTextContent("clear them on My Requirements");
+    expect(screen.queryByText(/can reach/)).not.toBeInTheDocument();
+  });
+
   it("is not shown on a paid plan", () => {
     act(() => setFreeLimits(false));
     const { container } = render(<FreeReadinessNote steps={steps} />);

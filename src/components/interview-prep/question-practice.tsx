@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandSpinner } from "@/components/ui/page-spinner";
 import {
   Check,
   ChevronDown,
@@ -97,10 +98,7 @@ function QuestionTypes({
         {readiness ? (
           <ReadinessRing percent={readiness.percent} size={72} />
         ) : (
-          <div
-            aria-hidden="true"
-            className="bg-aqua-100 size-[72px] animate-pulse rounded-full"
-          />
+          <BrandSpinner size={72} />
         )}
         <div className="min-w-0">
           <h2

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandSpinner } from "@/components/ui/page-spinner";
 import { Lock } from "lucide-react";
 import { LockedTag, UpgradeLink } from "@/components/plans/locked";
 import { useFreeLimits } from "@/components/plans/use-plan";
@@ -11,9 +12,9 @@ import {
   BENCH_COURSE_STATUSES,
   BENCH_ITEMS,
   OTHER_TESTS,
-  QUESTION_TYPES,
+  QUESTION_TYPE_ITEMS,
   type BenchCourseStatus,
-} from "@/content/interview-prep";
+} from "@/content/interview-prep-checklist";
 import { GUIDE_ICONS } from "./prep-pages";
 import {
   useInterviewReadiness,
@@ -51,7 +52,7 @@ export function InterviewChecklist() {
           legend="Question types"
           summary={(done, total) => `${done} of ${total} question types ready`}
           note="Tick each type of question once you're ready to answer it."
-          items={QUESTION_TYPES}
+          items={QUESTION_TYPE_ITEMS}
           open={open}
           state={readiness}
           onReady={setReady}
@@ -113,10 +114,7 @@ function Checklist({
         {state ? (
           <ReadinessRing percent={state.percent} size={72} />
         ) : (
-          <div
-            aria-hidden="true"
-            className="bg-aqua-100 size-[72px] shrink-0 animate-pulse rounded-full"
-          />
+          <BrandSpinner size={72} />
         )}
         <div className="min-w-0">
           <h2
@@ -182,7 +180,8 @@ function Checklist({
         {items.length > open && (
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-3 py-2.5">
             <p className="text-ink-900 flex-1 text-sm">
-              The free plan has {open} samples. Upgrade to track all{" "}
+              {/* "all 6" kept together, so "6." never sits alone on a line. */}
+              The free plan has {open} samples. Upgrade to track all&nbsp;
               {items.length}.
             </p>
             <UpgradeLink />

@@ -1,6 +1,8 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import { Check, Gem, Plus, ShoppingCart } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { formatDay } from "@/components/admin/format";
 import { LoadError } from "@/components/status/load-error";
@@ -60,6 +62,16 @@ export function PlanOverview() {
   const [chosenBilling, setChosenBilling] = useState<Billing | null>(null);
   // Bumped by "Try again" (and after a payment) to load once more.
   const [attempt, setAttempt] = useState(0);
+  const router = useRouter();
+  /**
+   * The plan changed (paid, cancelled): load it again, and redraw the server-made parts too
+   * (the plan box in the corner, the Free limits), which otherwise kept the old plan until the
+   * next page (QA bug list, Dec 2026).
+   */
+  const planChanged = () => {
+    setAttempt((n) => n + 1);
+    router.refresh();
+  };
   const [payments, setPayments] = useState<PaymentsConfig>({
     enabled: false,
     testMode: true,
@@ -129,7 +141,7 @@ export function PlanOverview() {
       <PaymentReturn
         onPaid={() => {
           cart.clear();
-          setAttempt((n) => n + 1);
+          planChanged();
         }}
         onRenewalSaved={() => setAttempt((n) => n + 1)}
       />
@@ -139,12 +151,7 @@ export function PlanOverview() {
 
   function body() {
     if (state.status === "loading") {
-      return (
-        <div aria-busy="true" className="space-y-5">
-          <div className="bg-ink-100 h-36 animate-pulse rounded-3xl" />
-          <div className="bg-ink-100 h-72 animate-pulse rounded-3xl" />
-        </div>
-      );
+      return <PageSpinner label="Loading your plan…" className="min-h-96" />;
     }
     if (state.status === "error") {
       return (
@@ -179,8 +186,20 @@ export function PlanOverview() {
     // Plans are bought online from Free, and upgraded online from a paid plan.
     const canBuy = (id: PlanId) =>
       payments.enabled && id !== "free" && (free || upgradeTo(id) !== null);
-    const toggle = (item: CartItem) =>
-      cart.items.includes(item) ? cart.remove(item) : cart.add(item);
+    // One click adds; pressing again (a slow page, a double click) shows the cart instead of
+    // taking it out, so the button never flips back and forth (QA bug list, Dec 2026).
+    // Remove items in the cart itself.
+    const toggle = (item: CartItem) => {
+      if (!cart.items.includes(item)) {
+        cart.add(item);
+        return;
+      }
+      const heading = document.getElementById("cart");
+      heading
+        ?.closest("section")
+        ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+      heading?.focus({ preventScroll: true });
+    };
     const cartTotalCents = cartTotal(
       cart.items,
       cartUpgrade ? { [cartUpgrade.plan]: cartUpgrade.priceCents } : {},
@@ -244,7 +263,7 @@ export function PlanOverview() {
               quote={state.summary.cancel}
               onCancelled={(result) => {
                 setCancelResult(result as CancelResult);
-                setAttempt((n) => n + 1);
+                planChanged();
               }}
             />
           )}
@@ -353,6 +372,19 @@ export function PlanOverview() {
                       label={free ? "Add to cart" : "Upgrade"}
                     />
                   )}
+                  {payments.enabled &&
+                    !free &&
+                    !isCurrent &&
+                    card.id !== "free" &&
+                    RANK[card.id] < RANK[plan] && (
+                      <p
+                        className={`mt-4 text-xs ${card.highlighted ? "text-ink-300" : "text-ink-600"}`}
+                      >
+                        This plan is smaller than yours. To switch to it, cancel
+                        your plan first (see the refund above), then buy this
+                        one.
+                      </p>
+                    )}
                   {!payments.enabled &&
                     !isCurrent &&
                     card.id !== "free" &&
@@ -450,7 +482,7 @@ export function PlanOverview() {
   }
 }
 
-/** "Add to cart", or "In cart" (pressed again, it takes the item out). */
+/** "Add to cart", or "In cart" (pressed again, it shows the cart). */
 function AddButton({
   inCart,
   onClick,
@@ -467,7 +499,7 @@ function AddButton({
   small?: boolean;
 }) {
   const size = small
-    ? "min-h-9 px-3.5 text-xs"
+    ? "min-h-11 px-3.5 text-xs sm:min-h-9"
     : "mt-4 min-h-11 px-4 text-sm w-full";
   const look = inCart
     ? dark
@@ -480,8 +512,9 @@ function AddButton({
     <button
       type="button"
       onClick={onClick}
-      aria-pressed={inCart}
-      aria-label={`Add ${name} to cart`}
+      aria-label={
+        inCart ? `${name} is in the cart. Go to cart` : `Add ${name} to cart`
+      }
       className={`inline-flex items-center justify-center gap-1.5 rounded-full font-semibold ${size} ${look}`}
     >
       {inCart ? (

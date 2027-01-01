@@ -1,3 +1,4 @@
+import { PageSpinner } from "@/components/ui/page-spinner";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActivityLog } from "@/components/admin/activity-log";
@@ -25,11 +26,7 @@ export default function ActivityPage() {
               be edited or deleted.
             </p>
           </div>
-          <Suspense
-            fallback={
-              <div className="border-ink-100 h-72 animate-pulse rounded-3xl border bg-white" />
-            }
-          >
+          <Suspense fallback={<PageSpinner />}>
             <AdminGate>
               {(viewer) =>
                 viewer.role === "super_admin" ? (

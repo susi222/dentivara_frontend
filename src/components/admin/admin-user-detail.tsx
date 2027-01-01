@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   ArrowLeft,
   Check,
@@ -36,7 +37,7 @@ import { earnedShare, stepShare } from "@/lib/profile/step-share";
 
 type State =
   | { status: "loading" }
-  | { status: "notFound" }
+  | { status: "notFound"; staffRole?: "admin" | "super_admin" }
   | { status: "error" }
   | { status: "ready"; detail: AdminUserDetail }
   | { status: "deleted" }
@@ -63,7 +64,13 @@ export function AdminUserDetailView({
       cache: "no-store",
     })
       .then(async (res) => {
-        if (res.status === 404) return setState({ status: "notFound" });
+        if (res.status === 404) {
+          // Super admins are told when the account is staff now (made admin since).
+          const body = (await res.json().catch(() => ({}))) as {
+            staffRole?: "admin" | "super_admin";
+          };
+          return setState({ status: "notFound", staffRole: body.staffRole });
+        }
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
         setState({ status: "ready", detail: await res.json() });
       })
@@ -84,15 +91,20 @@ export function AdminUserDetailView({
         <ArrowLeft aria-hidden="true" className="size-4" />
         All users
       </Link>
-      {state.status === "loading" && (
-        <div
-          aria-label="Loading user"
-          className="border-ink-100 h-96 animate-pulse rounded-3xl border bg-white"
-        />
-      )}
-      {state.status === "notFound" && (
-        <Notice tone="error">This user doesn&apos;t exist (anymore).</Notice>
-      )}
+      {state.status === "loading" && <PageSpinner label="Loading user…" />}
+      {state.status === "notFound" &&
+        (state.staffRole ? (
+          <Notice tone="success">
+            This person is now{" "}
+            {state.staffRole === "super_admin" ? "a super admin" : "an admin"},
+            so they are listed under Admins, not Users.{" "}
+            <Link href="/admin/staff" className="font-semibold underline">
+              See admin accounts
+            </Link>
+          </Notice>
+        ) : (
+          <Notice tone="error">This user doesn&apos;t exist (anymore).</Notice>
+        ))}
       {state.status === "error" && (
         <Notice tone="error">
           We couldn&apos;t load this user. Please try again.

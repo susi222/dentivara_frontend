@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   LockKeyhole,
   Mail,
@@ -127,7 +128,7 @@ export function StaffManager({ viewerId }: { viewerId: string }) {
           </div>
         )}
         {!staff ? (
-          <div className="bg-ink-100 mt-4 h-40 animate-pulse rounded-2xl" />
+          <PageSpinner className="mt-4 min-h-40" />
         ) : (
           <ul className="divide-ink-100 mt-4 divide-y">
             {staff.map((member) => {

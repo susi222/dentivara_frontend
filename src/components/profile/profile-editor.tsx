@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import { ProfileArt } from "@/components/illustrations/images";
 import {
   ArrowRight,
@@ -339,6 +340,15 @@ export function ProfileEditor({
     failedKey.current = null;
   }
 
+  /** Puts a section's fields back to their starting values (saved by the autosave). */
+  function clearFields(reset: Partial<Draft>) {
+    const keys = Object.keys(reset) as Editable[];
+    setDraft((d) => (d ? { ...d, ...reset } : d));
+    setErrors((e) => withoutKeys(e, keys));
+    setRefused((r) => withoutKeys(r, keys));
+    failedKey.current = null;
+  }
+
   const suggestedZone = (state: string) =>
     (STATE_TIME_ZONE as Record<string, string>)[state] ?? "";
 
@@ -420,7 +430,9 @@ export function ProfileEditor({
           <p className="text-ink-600 mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Mail aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate">{profile.email}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {profile.email}
+              </span>
             </span>
             {text("state") && (
               <span className="inline-flex items-center gap-1.5">
@@ -525,20 +537,22 @@ export function ProfileEditor({
           aria-label={preparation ? "My Requirements" : "Your profile"}
           className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1"
         >
-          {/* Section tabs */}
+          {/* Section tabs. Wide screens: they wrap onto a second line, so none is cut off.
+              Phones: one row that swipes sideways, fading at the right edge to show there's
+              more (QA UI/UX and responsiveness reports, Dec 2026). */}
           {preparation && (
             <nav
               aria-label="My Requirements sections"
-              className="bg-enamel/90 sticky top-0 z-10 -mx-1 overflow-x-auto px-1 py-1 backdrop-blur"
+              className="bg-enamel/90 sticky top-0 z-10 -mx-1 snap-x overflow-x-auto px-1 py-1 backdrop-blur [mask-image:linear-gradient(to_right,black_85%,transparent)] lg:overflow-visible lg:[mask-image:none]"
             >
-              <ul className="flex gap-2">
+              <ul className="flex gap-2 pr-8 lg:flex-wrap lg:pr-0">
                 {SECTIONS.filter((s) => s.id !== "personal").map((section) => {
                   const complete = sectionComplete(section.id, draft);
                   return (
-                    <li key={section.id} className="shrink-0">
+                    <li key={section.id} className="shrink-0 snap-start">
                       <a
                         href={`#${section.id}`}
-                        className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap shadow-[0_6px_16px_-12px_rgb(11_53_80/0.5)] transition-colors ${
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap shadow-[0_6px_16px_-12px_rgb(11_53_80/0.5)] transition-colors ${
                           complete
                             ? "border-aqua-300 bg-aqua-50 text-aqua-700"
                             : "border-ink-200 text-ink-700 hover:border-ink-900 bg-white"
@@ -738,6 +752,7 @@ export function ProfileEditor({
               <Section
                 id="toefl"
                 draft={draft}
+                onClear={clearFields}
                 description="Add the score you have: the iBT total (0-120) or the new 1-6 band score. Each school's minimum is checked on its page."
               >
                 <Segmented
@@ -793,6 +808,7 @@ export function ProfileEditor({
               <Section
                 id="credential"
                 draft={draft}
+                onClear={clearFields}
                 description="Track each evaluation separately: some schools accept ECE only, others WES or either. Each gives a U.S. GPA."
               >
                 <div className="grid gap-4 md:grid-cols-2">
@@ -854,6 +870,7 @@ export function ProfileEditor({
               <Section
                 id="documents"
                 draft={draft}
+                onClear={clearFields}
                 description="Track your resume, statement of purpose and letters of recommendation. You upload them in CAAPID."
               >
                 <div className="space-y-5">
@@ -969,11 +986,14 @@ function Section({
   id,
   draft,
   description,
+  onClear,
   children,
 }: {
   id: SectionId;
   draft: Draft;
   description?: string;
+  /** Paid sections: lets Free clear what was entered while on a paid plan. */
+  onClear?: (reset: Partial<Draft>) => void;
   children: ReactNode;
 }) {
   const section = SECTIONS.find((s) => s.id === id)!;
@@ -981,6 +1001,14 @@ function Section({
   // The Free plan shows these sections blurred, as a sample (the server refuses changes too).
   const locked = useFreeLimits() && PAID_SECTIONS.has(id);
   const complete = !locked && sectionComplete(id, draft);
+  // Entered while on a paid plan: Free can't change it, but can clear it (QA Super Admin SP-03).
+  const reset = PAID_FIELD_RESET[id as PaidSectionId] as
+    Partial<Draft> | undefined;
+  const filled =
+    reset &&
+    (Object.entries(reset) as [Editable, string | boolean][]).some(
+      ([key, value]) => !same(key, draft[key], value),
+    );
   return (
     <section
       id={id}
@@ -1033,6 +1061,28 @@ function Section({
               This section is in the paid plans. Upgrade to track it here.
             </p>
             <UpgradeLink />
+            {filled && onClear && reset && (
+              <>
+                <p className="text-ink-700 max-w-sm text-xs">
+                  You filled this in on a paid plan. It stays as it is, or you
+                  can clear it.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Clear your ${section.title} details? They go back to "Not started".`,
+                      )
+                    )
+                      onClear(reset);
+                  }}
+                  className="text-ink-700 hover:text-ink-950 min-h-11 text-sm font-semibold underline underline-offset-2"
+                >
+                  Clear what I entered
+                </button>
+              </>
+            )}
           </div>
         </div>
       ) : (
@@ -1044,6 +1094,30 @@ function Section({
 
 /** Sections only paid plans can fill in (the server's PAID_PROFILE_FIELDS). */
 const PAID_SECTIONS = new Set<SectionId>(["toefl", "credential", "documents"]);
+type PaidSectionId = "toefl" | "credential" | "documents";
+
+/** Each paid section's fields at their starting values: what "Clear" puts back. */
+const PAID_FIELD_RESET: Record<PaidSectionId, Partial<Draft>> = {
+  toefl: {
+    toeflStatus: "not_started",
+    toeflIbtScore: "",
+    toeflBandScore: "",
+    caapidToefl: false,
+  },
+  credential: {
+    eceStatus: "not_started",
+    eceGpa: "",
+    wesStatus: "not_started",
+    wesGpa: "",
+    caapidCredential: false,
+  },
+  documents: {
+    resumeStatus: "not_started",
+    sopStatus: "not_started",
+    lettersCount: "0",
+    caapidDocuments: false,
+  },
+};
 
 const inputClass =
   "text-ink-900 placeholder:text-ink-300 focus:border-aqua-600 focus:ring-aqua-100 block min-h-11 w-full rounded-xl border px-3.5 text-[15px] outline-none focus:ring-4";
@@ -1442,20 +1516,5 @@ function Stepper({
 }
 
 function ProfileSkeleton() {
-  return (
-    <div aria-label="Loading your profile" className="animate-pulse space-y-5">
-      <div className="border-ink-100 h-28 rounded-2xl border bg-white" />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="space-y-5">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="border-ink-100 h-48 rounded-2xl border bg-white"
-            />
-          ))}
-        </div>
-        <div className="border-ink-100 h-96 rounded-2xl border bg-white" />
-      </div>
-    </div>
-  );
+  return <PageSpinner label="Loading your profile…" className="min-h-96" />;
 }

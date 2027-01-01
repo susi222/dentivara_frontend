@@ -8,7 +8,14 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
-import { afterSubmit, logIn, logOut, password, registerUser } from "./helpers";
+import {
+  afterSubmit,
+  logIn,
+  logOut,
+  password,
+  registerUser,
+  uniquePhone,
+} from "./helpers";
 
 /*
  * 25 accounts with mixed roles and statuses, end to end:
@@ -364,6 +371,8 @@ test.describe("25 users, mixed roles and statuses", () => {
   test("super admins: 2 created with the terminal command, both sign in to admin", async ({
     page,
   }) => {
+    // Runs the terminal command twice (several seconds each on a busy machine), then signs in.
+    test.slow();
     for (const [k, s] of SUPERS.entries()) {
       await page.context().clearCookies();
       await asSuper(page, k);
@@ -935,11 +944,12 @@ test("super admin: the Role dropdown moves a user through every role, and each r
   test.setTimeout(180_000);
   const mail = soloEmail("promoted");
   const name = "Promo Person";
+  const phone = uniquePhone();
 
   // Someone signs up as a normal user and confirms their email.
   const ctx = await browser.newContext();
   const person = await ctx.newPage();
-  await registerUser(person, name, mail);
+  await registerUser(person, name, mail, { phone });
   // A user can't open the instructor home.
   await person.goto("/instructor");
   await expect(person).toHaveURL(/\/dashboard/);
@@ -962,6 +972,17 @@ test("super admin: the Role dropdown moves a user through every role, and each r
   const { users } = await listed(page.request, "", SOLO);
   const id = users.find((u) => u.profile.email === mail)?.id;
   expect(id, `${mail} in the admin list`).toBeTruthy();
+  // Found by phone too: as typed at sign-up, or just its digits without "+".
+  for (const q of [phone, phone.replace(/\D/g, "")]) {
+    const found = await page.request.get(
+      `/api/admin/users?q=${encodeURIComponent(q)}`,
+    );
+    await ok(found, "search by phone");
+    expect(
+      ((await found.json()).users as ApiUser[]).map((u) => u.profile.email),
+      `search "${q}"`,
+    ).toEqual([mail]);
+  }
   await page.goto(`/admin/users/${id}`);
   const roleOnPage = page.getByLabel("Role", { exact: true });
   await expect(roleOnPage).toHaveValue("user");
@@ -1017,6 +1038,13 @@ test("super admin: the Role dropdown moves a user through every role, and each r
       (u) => u.profile.email === mail,
     ),
   ).toBe(false);
+  // Their old user page says where they are now, not "doesn't exist".
+  await page.goto(`/admin/users/${id}`);
+  await expect(
+    page.getByText(
+      "This person is now an admin, so they are listed under Admins",
+    ),
+  ).toBeVisible({ timeout: 15_000 });
   await signsInTo(/\/admin$/);
   await person.goto("/instructor");
   await expect(person).toHaveURL(/\/admin$/);

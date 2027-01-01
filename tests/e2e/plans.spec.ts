@@ -6,6 +6,7 @@ import {
   logIn,
   logOut,
   registerUser,
+  setPlan,
   uniqueEmail,
 } from "./helpers";
 
@@ -106,6 +107,52 @@ test("the Free plan shows samples, with Upgrade for the rest", async ({
   ).toBeVisible();
   await expect(page.getByText("Nothing bought yet.")).toBeVisible();
   await shot(page, "my-plan-free", info.project.name);
+});
+
+test("after dropping to Free, TOEFL entered while paid can be cleared, not changed", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  const email = uniqueEmail(info.project.name);
+  await registerUser(page, "Downgrade Tester", email);
+  const profile = async () =>
+    (
+      (await (await page.request.get("/api/profile")).json()) as {
+        profile: { toeflStatus: string; toeflIbtScore: number | null };
+      }
+    ).profile;
+  // Entered on the paid plan.
+  const paid = await page.request.patch("/api/profile", {
+    data: { toeflStatus: "done", toeflIbtScore: 105 },
+  });
+  expect(paid.status()).toBe(200);
+
+  setPlan(email, "free");
+  // Free can't change it...
+  const changed = await page.request.patch("/api/profile", {
+    data: { toeflIbtScore: 110 },
+  });
+  expect(changed.status()).toBe(402);
+
+  // ...but can clear it from the locked section.
+  await page.goto("/preparation");
+  const toefl = page.locator("section#toefl");
+  const clear = toefl.getByRole("button", { name: "Clear what I entered" });
+  await expect(clear).toBeVisible({ timeout: 15_000 });
+  page.once("dialog", (dialog) => void dialog.accept());
+  await clear.click();
+  await afterSubmit(page.getByText("All changes saved")).toBeVisible();
+  expect(await profile()).toMatchObject({
+    toeflStatus: "not_started",
+    toeflIbtScore: null,
+  });
+  await expect(clear).toBeHidden();
+  // Nothing entered in the other paid sections, so nothing to clear there.
+  await expect(
+    page.locator("section#documents").getByRole("button", {
+      name: "Clear what I entered",
+    }),
+  ).toHaveCount(0);
 });
 
 test("a super admin gives Pro; the applicant sees it and every school", async ({

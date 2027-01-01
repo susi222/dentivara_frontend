@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   BENCH_COURSE_WEIGHT,
   BENCH_ITEMS,
-  QUESTION_TYPES,
+  QUESTION_TYPE_ITEMS,
   type BenchCourseStatus,
   type BenchItemId,
   type QuestionTypeId,
-} from "@/content/interview-prep";
+} from "@/content/interview-prep-checklist";
 import type { SaveState } from "@/components/status/save-indicator";
 import { api, isUpgradeError } from "@/lib/profile/api";
 
@@ -74,7 +74,7 @@ function withItem(
   return {
     ...toggled(
       current,
-      QUESTION_TYPES.map((t) => t.id),
+      QUESTION_TYPE_ITEMS.map((t) => t.id),
       id,
       ready,
     ),

@@ -8,6 +8,16 @@ const STATUS: Record<Purchase["status"], { label: string; tone: string }> = {
   bought: { label: "Bought", tone: "bg-aqua-100 text-aqua-800" },
 };
 
+/** How far a refund has got. Card refunds usually arrive in 5–10 business days. */
+const REFUND = {
+  pending: { label: "on its way", tone: "text-ink-700" },
+  succeeded: { label: "sent back to how you paid", tone: "text-emerald-800" },
+  failed: {
+    label: "couldn't be sent; we'll contact you",
+    tone: "text-red-700",
+  },
+} as const;
+
 /**
  * Everything bought, newest first: what, the price, the date bought and, for plans, when it
  * ends. `action` adds a control to a row (the admin's "End plan").
@@ -55,6 +65,15 @@ export function PurchaseHistory({
                   </>
                 )}
               </p>
+              {p.refund && (
+                <p
+                  className={`mt-0.5 text-xs font-medium ${REFUND[p.refund.status].tone}`}
+                >
+                  Refunded {formatPrice(p.refund.amountCents)} on{" "}
+                  {formatDay(p.refund.createdAt)} ·{" "}
+                  {REFUND[p.refund.status].label}
+                </p>
+              )}
             </div>
             <span className="text-ink-900 text-sm font-semibold tabular-nums">
               {formatPrice(p.priceCents)}

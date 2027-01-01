@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { upgradeNeeded } from "@/components/plans/upgrade-prompt";
+import { showUpgrade, upgradeNeeded } from "@/components/plans/upgrade-prompt";
+import { freeLimitsApply } from "@/components/plans/use-plan";
+import { FREE_LIMITS } from "@/content/plans";
 import { redirectToLogin } from "@/lib/auth/client";
 import { load as loadData } from "@/lib/load";
 import type { SchoolSummary } from "@/lib/schools/types";
@@ -58,6 +60,14 @@ async function toggle(school: SchoolSummary): Promise<boolean> {
   if (state.status !== "ready") return false;
   const before = state.schools;
   const saved = before.some((s) => s.slug === school.slug);
+  // Free and already at the limit: say so at once, instead of showing "Saved" and taking it
+  // back when the server refuses (QA bug list, Dec 2026). The server still checks.
+  if (!saved && freeLimitsApply() && before.length >= FREE_LIMITS.saved) {
+    showUpgrade(
+      `The Free plan can save up to ${FREE_LIMITS.saved} schools. Upgrade to add more.`,
+    );
+    return false;
+  }
   set({
     status: "ready",
     schools: saved

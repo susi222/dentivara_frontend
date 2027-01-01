@@ -491,12 +491,12 @@ export default function PrivacyPage() {
           important change to this policy or our terms.
         </p>
         <p>
-          Tips and updates are optional. The box for them is ticked when you
-          sign up; untick it if you don&apos;t want them. Every such email has
-          an unsubscribe link that works straight away, without signing in, and
-          you can also turn them off or on at any time on your Profile. If you
-          tell us why you unsubscribed, we keep your answer to improve our
-          emails; your own words are removed if you delete your account.
+          Tips and updates are optional. The box for them is unticked when you
+          sign up; tick it if you want them. Every such email has an unsubscribe
+          link that works straight away, without signing in, and you can also
+          turn them off or on at any time on your Profile. If you tell us why
+          you unsubscribed, we keep your answer to improve our emails; your own
+          words are removed if you delete your account.
         </p>
       </LegalSection>
 

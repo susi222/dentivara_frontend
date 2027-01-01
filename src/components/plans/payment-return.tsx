@@ -74,13 +74,38 @@ export function PaymentReturn({
       );
       return () => timers.forEach(clearTimeout);
     }
-    if (!back.paid) {
-      setState({ status: "cancelled" });
-      return;
-    }
-    setState({ status: "waiting" });
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
+    if (!back.paid) {
+      // Stripe's Back link says "cancelled", but the payment may have gone through anyway (a
+      // QR or bank payment finishing, an old tab): ask the server before saying nothing was
+      // charged (QA Payments PY-03).
+      void (async () => {
+        let order: Order | null = null;
+        try {
+          const res = await fetch(`/api/payments/orders/${back.orderId}`, {
+            cache: "no-store",
+          });
+          if (res.ok) order = await res.json();
+        } catch {
+          // Unknown: say cancelled, as Stripe did; a payment that went through still shows
+          // on My plan.
+        }
+        if (stopped) return;
+        if (order?.status === "paid") {
+          setState({ status: "paid", order });
+          onPaid();
+        } else if (order?.status === "review") {
+          setState({ status: "review" });
+        } else {
+          setState({ status: "cancelled" });
+        }
+      })();
+      return () => {
+        stopped = true;
+      };
+    }
+    setState({ status: "waiting" });
     const check = async (tryNumber: number) => {
       try {
         const res = await fetch(`/api/payments/orders/${back.orderId}`, {

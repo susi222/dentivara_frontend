@@ -239,14 +239,13 @@ export function RegisterForm() {
         )}
       </div>
       <label className="text-ink-700 -mt-1 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
-        {/* Optional, ticked to start with: the user can untick it here or later on Profile.
-            Account emails are sent either way. */}
+        {/* Optional and unticked to start with (consent must be given, not assumed): the user
+            can tick it here or later on Profile. Account emails are sent either way. */}
         <input
           id="marketingEmails"
           name="marketingEmails"
           type="checkbox"
           value="true"
-          defaultChecked
           className="accent-aqua-700 mt-0.5 size-[18px] shrink-0"
         />
         <span>

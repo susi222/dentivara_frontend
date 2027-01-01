@@ -24,13 +24,17 @@ export function DashboardTiles() {
   const readiness = state.status === "ready" ? state.data.readiness : null;
   const interview = useInterviewReadiness().readiness;
   const done = readiness?.steps.filter((s) => s.state === "done").length ?? 0;
+  const started =
+    readiness?.steps.filter((s) => s.state === "in_progress").length ?? 0;
 
   const scores = [
     {
       name: "Readiness",
       percent: readiness?.percent ?? 0,
+      // "1 in progress" too: a partly done step already counts in the %, so "2%" next to
+      // "0 of 6 done" alone looked wrong (QA UI/UX report, Dec 2026).
       note: readiness
-        ? `${done} of ${readiness.steps.length} requirements done`
+        ? `${done} of ${readiness.steps.length} done${started ? ` · ${started} in progress` : ""}`
         : " ",
       href: "/preparation",
       colors: ["#38bdf8", "#0369a1"] as [string, string],
@@ -110,7 +114,7 @@ export function DashboardTiles() {
                   : practiceStatus(s.percent)}
               </span>
               {s.note && (
-                <span className="text-ink-600 mt-0.5 hidden text-sm sm:block">
+                <span className="text-ink-600 mt-0.5 block text-xs sm:text-sm">
                   {s.note}
                 </span>
               )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   Ban,
   Gem,
@@ -629,7 +630,7 @@ export function UserActivity({ userId }: { userId: string }) {
             </Notice>
           </div>
         ) : !data ? (
-          <div className="bg-ink-50 mx-5 mb-5 h-32 animate-pulse rounded-2xl sm:mx-6" />
+          <PageSpinner className="min-h-32" />
         ) : data.entries.length === 0 ? (
           <p className="text-ink-600 px-5 pb-5 text-sm sm:px-6">
             Nothing recorded yet.
@@ -887,7 +888,7 @@ export function ActivityLog() {
       </p>
 
       {!data ? (
-        <div className="border-ink-100 h-64 animate-pulse rounded-3xl border bg-white" />
+        <PageSpinner label="Loading activity…" />
       ) : data.entries.length === 0 ? (
         <p className="border-ink-200 text-ink-700 rounded-2xl border border-dashed bg-white p-8 text-center">
           Nothing here yet.

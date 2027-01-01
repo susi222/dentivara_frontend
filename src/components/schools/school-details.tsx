@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   CalendarClock,
   Clock,
@@ -252,7 +253,7 @@ function Hero({ school }: { school: SchoolDetail }) {
                 />
               </span>
               <div className="min-w-0">
-                <p className="text-aqua-700 text-[11px] font-bold tracking-[0.14em] uppercase">
+                <p className="text-aqua-700 text-xs font-bold tracking-[0.14em] uppercase">
                   {school.programType} ·{" "}
                   {degreeNames[school.programType] ?? school.programType}
                 </p>
@@ -294,7 +295,7 @@ function Hero({ school }: { school: SchoolDetail }) {
                 <div>
                   <h2
                     id="idp-heading"
-                    className="text-aqua-700 text-[11px] font-bold tracking-[0.14em] uppercase"
+                    className="text-aqua-700 text-xs font-bold tracking-[0.14em] uppercase"
                   >
                     International Dentist Program
                   </h2>
@@ -434,7 +435,7 @@ function Fact({
 }) {
   return (
     <div className="px-5 py-4 sm:px-6">
-      <dt className="text-ink-600 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] uppercase">
+      <dt className="text-ink-600 flex items-center gap-1.5 text-xs font-bold tracking-[0.12em] uppercase">
         <Icon aria-hidden="true" className="text-aqua-600 size-3.5" />
         {label}
       </dt>
@@ -683,15 +684,5 @@ function Section({
 }
 
 export function SchoolDetailsSkeleton() {
-  return (
-    <div aria-label="Loading school" className="animate-pulse">
-      <div className="from-aqua-50 to-aqua-100 h-72 bg-gradient-to-br" />
-      <Column>
-        <div className="space-y-6">
-          <div className="border-ink-100 h-32 rounded-2xl border bg-white" />
-          <div className="border-ink-100 h-80 rounded-2xl border bg-white" />
-        </div>
-      </Column>
-    </div>
-  );
+  return <PageSpinner label="Loading school…" className="min-h-[60vh]" />;
 }

@@ -192,7 +192,7 @@ export function TabBarLinks({ pathname }: { pathname?: string | null }) {
               <Link
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className={`relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] leading-tight max-[359px]:px-0.5 max-[359px]:text-[9px] ${
+                className={`relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs leading-tight max-[359px]:px-0.5 max-[359px]:text-[10px] ${
                   current
                     ? "text-ink-950 font-bold"
                     : "text-ink-600 hover:text-ink-900 font-medium"
@@ -253,7 +253,7 @@ export function MobileNavMenu({
         aria-controls="app-menu"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((v) => !v)}
-        className="text-ink-900 hover:bg-ink-100 -ml-2 inline-flex size-10 items-center justify-center rounded-full"
+        className="text-ink-900 hover:bg-ink-100 -ml-2 inline-flex size-11 items-center sm:size-10 justify-center rounded-full"
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </button>

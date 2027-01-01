@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   ArrowRight,
   CalendarCheck,
@@ -107,16 +108,7 @@ export function ApplicationList() {
   }
 
   if (state.status === "loading") {
-    return (
-      <ul aria-label="Loading applications" className="animate-pulse space-y-4">
-        {[0, 1].map((i) => (
-          <li
-            key={i}
-            className="border-ink-100 h-64 rounded-2xl border bg-white"
-          />
-        ))}
-      </ul>
-    );
+    return <PageSpinner label="Loading your applications…" />;
   }
   if (state.status === "error") {
     return <LoadError what="your applications" />;

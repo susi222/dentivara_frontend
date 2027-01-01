@@ -58,7 +58,7 @@ export function ReadinessJourney({ steps }: { steps: ReadinessStep[] }) {
       {hasApplication && (
         <div
           aria-hidden="true"
-          className="text-ink-600 mt-2 flex text-[11px] font-semibold tracking-[0.1em] uppercase"
+          className="text-ink-600 mt-2 flex text-xs font-semibold tracking-[0.1em] uppercase"
         >
           <span style={{ width: `${prepShare}%` }}>My Requirements</span>
           <span>Apply &amp; Track</span>

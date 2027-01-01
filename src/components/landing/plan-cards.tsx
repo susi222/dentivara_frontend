@@ -1,6 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { BillingSwitch } from "@/components/plans/billing-switch";
 import { cardFor, PLAN_CARDS, type Billing } from "@/content/plans";
@@ -81,9 +82,35 @@ export function PlanCards() {
                 </li>
               ))}
             </ul>
+            {/* Free: sign up. A paid plan: My plan, where it can be added to the cart
+                (visitors log in or sign up first, then come back there). */}
+            <div className="relative mt-auto pt-6">
+              <Link
+                href={p.id === "free" ? "/register" : "/plan"}
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-colors ${
+                  p.highlighted
+                    ? "bg-aqua-400 text-ink-950 hover:bg-aqua-300"
+                    : "bg-ink-900 hover:bg-ink-800 text-white"
+                }`}
+              >
+                {p.id === "free" ? "Start free" : `Choose ${p.name}`}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
           </li>
         ))}
       </ul>
+      <p className="text-ink-700 mt-4 text-sm">
+        Refunds: Yearly, Pro and Premium are refunded in full if you cancel
+        within 7 days; after that, the months started are charged and the rest
+        is refunded. Monthly is not refundable.{" "}
+        <Link
+          href="/terms#payments"
+          className="text-aqua-700 font-semibold underline underline-offset-2"
+        >
+          Payment and refund terms
+        </Link>
+      </p>
     </>
   );
 }

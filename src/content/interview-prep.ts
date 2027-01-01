@@ -5,8 +5,11 @@
  * has published. Update the sources when a school changes its format.
  */
 
-export type GuideId =
-  "interview" | "bench-test" | "kira" | "casper" | "written-test";
+import type { GuideId, QuestionTypeId } from "./interview-prep-checklist";
+
+// The checklist's light parts (names and ids) live in their own file, so the checklist page
+// doesn't ship these paid practice questions to every browser (QA plans report, Dec 2026).
+export * from "./interview-prep-checklist";
 
 export type GuideBlock = {
   title: string;
@@ -77,14 +80,6 @@ export const INTERVIEW_GUIDE: Guide = {
     },
   ],
 };
-
-export type QuestionTypeId =
-  | "personal"
-  | "behavioural"
-  | "situational"
-  | "clinical"
-  | "policy"
-  | "your-questions";
 
 /** A kind of interview question: how to spot it, how to answer it, and examples to practise. */
 export type QuestionType = {
@@ -552,57 +547,4 @@ export const GUIDES: Guide[] = [
   KIRA_GUIDE,
   CASPER_GUIDE,
   WRITTEN_GUIDE,
-];
-
-/**
- * The bench test checklist on the Interview Prep page: the tasks schools most often set, then a
- * full timed mock. The ids must match BENCH_ITEM_IDS in backend/src/interview/types.ts.
- */
-export const BENCH_ITEMS = [
-  { id: "bench-class2-prep", name: "Class II amalgam preparation" },
-  { id: "bench-class3-prep", name: "Class III composite preparation" },
-  { id: "bench-crown-prep", name: "Posterior crown preparation" },
-  {
-    id: "bench-restorations",
-    name: "Class II restorations (amalgam and composite)",
-  },
-  { id: "bench-rubber-dam", name: "Rubber dam isolation" },
-  { id: "bench-timed-mock", name: "A full timed mock bench test" },
-] as const;
-
-export type BenchItemId = (typeof BENCH_ITEMS)[number]["id"];
-
-/**
- * The required bench test prep course, above the tasks. It counts double in the bench score:
- * done is full, in progress half. Must match BENCH_COURSE_STATUSES in the backend.
- */
-export const BENCH_COURSE_STATUSES = [
-  { id: "not_done", name: "Not done" },
-  { id: "in_progress", name: "In progress" },
-  { id: "done", name: "Done" },
-] as const;
-export type BenchCourseStatus = (typeof BENCH_COURSE_STATUSES)[number]["id"];
-/** How many tasks the course weighs as. */
-export const BENCH_COURSE_WEIGHT = 2;
-
-/** Two lines on each of the other tests some schools use: what it's like if you take it. */
-export const OTHER_TESTS: { id: GuideId; name: string; about: string }[] = [
-  {
-    id: "kira",
-    name: "Kira",
-    about:
-      "You answer questions online on video (sometimes typed), with no live interviewer. Each question has a short countdown to think and one attempt to answer.",
-  },
-  {
-    id: "casper",
-    name: "Casper",
-    about:
-      "You respond online to short real-life scenarios, typed and on video. There is no right answer: it's about how you reason, communicate and show empathy.",
-  },
-  {
-    id: "written-test",
-    name: "Written test",
-    about:
-      "It's usually the ADAT, a 200-question computer test of biomedical and clinical science and research (scored 200-800). A few schools ask for the DAT instead.",
-  },
 ];

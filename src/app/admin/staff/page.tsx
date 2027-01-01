@@ -1,3 +1,4 @@
+import { PageSpinner } from "@/components/ui/page-spinner";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminGate } from "@/components/admin/admin-gate";
@@ -23,11 +24,7 @@ export default function StaffPage() {
               login.
             </p>
           </div>
-          <Suspense
-            fallback={
-              <div className="border-ink-100 h-72 animate-pulse rounded-3xl border bg-white" />
-            }
-          >
+          <Suspense fallback={<PageSpinner />}>
             <AdminGate>
               {(viewer) =>
                 viewer.role === "super_admin" ? (

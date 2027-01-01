@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSpinner } from "@/components/ui/page-spinner";
 import {
   ArrowUpDown,
   ChevronRight,
@@ -138,7 +139,7 @@ function filtersFromUrl(params: URLSearchParams): Filters {
 }
 
 /**
- * The admin's list of users (applicants and instructors): search by name or email, filter by
+ * The admin's list of users (applicants and instructors): search by name, email or phone, filter by
  * role, state, readiness, exams, applying and joined date, sort, 20 to a page. Super admins
  * can change each person's role from the list. The choices are kept in the address bar.
  */
@@ -257,7 +258,7 @@ export function AdminUserList({
             setQuery(e.target.value);
             setPage(1);
           }}
-          placeholder="Search by name or email…"
+          placeholder="Search by name, email or phone…"
           className="border-ink-100 text-ink-900 placeholder:text-ink-600 focus:border-aqua-500 focus:ring-aqua-100 min-h-13 w-full rounded-2xl border bg-white pr-4 pl-12 text-[15px] shadow-[0_10px_28px_-18px_rgb(11_53_80/0.45)] focus:ring-4 focus:outline-none"
         />
       </div>
@@ -359,7 +360,7 @@ export function AdminUserList({
       </div>
 
       {!data ? (
-        <div className="border-ink-100 h-64 animate-pulse rounded-3xl border bg-white" />
+        <PageSpinner label="Loading users…" />
       ) : data.users.length === 0 ? (
         <p className="border-ink-200 text-ink-700 rounded-2xl border border-dashed bg-white p-8 text-center">
           {debounced || activeFilters

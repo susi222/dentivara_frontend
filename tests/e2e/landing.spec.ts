@@ -29,9 +29,16 @@ test("has no serious or critical accessibility violations", async ({
 });
 
 test("skip link is the first focusable element", async ({ page }) => {
-  await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to main content" });
-  await expect(skip).toBeFocused();
+  // A Tab pressed while the page is still starting up can be lost: start again from the top
+  // of the page until it lands.
+  await expect(async () => {
+    await page.evaluate(() =>
+      (document.activeElement as HTMLElement | null)?.blur(),
+    );
+    await page.keyboard.press("Tab");
+    await expect(skip).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
   await expect(skip).toBeVisible();
 });
 

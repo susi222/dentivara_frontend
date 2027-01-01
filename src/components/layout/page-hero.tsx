@@ -82,8 +82,10 @@ export function PageHero({
               {children}
             </div>
           </div>
-          {/* The picture sits on a soft white glow, with a shadow, floating gently. */}
-          <div className="relative self-start sm:self-center">
+          {/* The picture sits on a soft white glow, with a shadow, floating gently. On wide
+              screens it starts below the plan box pinned in the top-right corner, so the box
+              never covers it. */}
+          <div className="relative self-start sm:self-center lg:self-start lg:pt-14">
             <div
               aria-hidden="true"
               className="absolute inset-[6%] rounded-full bg-white/80 blur-2xl"

@@ -1,3 +1,4 @@
+import { PageSpinner } from "@/components/ui/page-spinner";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminGate } from "@/components/admin/admin-gate";
@@ -16,11 +17,7 @@ export default function AdminUserPage({ params }: { params: Params }) {
       <main id="main" className="bg-enamel bg-page-wash flex-1">
         <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
           {/* The user and the id come from the request, so they are read inside Suspense. */}
-          <Suspense
-            fallback={
-              <div className="border-ink-100 h-96 animate-pulse rounded-3xl border bg-white" />
-            }
-          >
+          <Suspense fallback={<PageSpinner label="Loading user…" />}>
             <UserForId params={params} />
           </Suspense>
         </div>

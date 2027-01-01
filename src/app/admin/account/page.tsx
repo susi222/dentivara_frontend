@@ -1,3 +1,4 @@
+import { PageSpinner } from "@/components/ui/page-spinner";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminGate } from "@/components/admin/admin-gate";
@@ -17,11 +18,7 @@ export default function AdminAccountPage() {
           <h1 className="font-display text-ink-950 text-3xl font-semibold tracking-tight sm:text-[2.6rem]">
             My account
           </h1>
-          <Suspense
-            fallback={
-              <div className="border-ink-100 h-72 max-w-2xl animate-pulse rounded-2xl border bg-white" />
-            }
-          >
+          <Suspense fallback={<PageSpinner />}>
             <AdminGate>
               {(viewer) => (
                 <>

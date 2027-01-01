@@ -48,7 +48,15 @@ export function FreeReadinessNote({
   const limited = useFreeLimits();
   if (!limited || !steps.some((step) => PAID_STEPS.has(step.key))) return null;
   const maximum = freeMaximum(steps);
-  const sentence = `On the Free plan ${scope === "school" ? "a school's readiness can reach about" : "your readiness can reach"} ${maximum}%. TOEFL, credential evaluation and documents, the other ${100 - maximum}%, are in the paid plans.`;
+  // Filled in on a paid plan before moving to Free: that progress still counts, so the score
+  // can be above the Free maximum. Saying "can reach N%" next to a higher score didn't match
+  // (QA bug list, Dec 2026).
+  const keptFromPaid = steps.some(
+    (step) => PAID_STEPS.has(step.key) && step.earned > 0,
+  );
+  const sentence = keptFromPaid
+    ? `${scope === "school" ? "This readiness" : "Your readiness"} still counts the TOEFL, credential evaluation and documents you filled in on a paid plan. On the Free plan you can clear them on My Requirements, but not update them.`
+    : `On the Free plan ${scope === "school" ? "a school's readiness can reach about" : "your readiness can reach"} ${maximum}%. TOEFL, credential evaluation and documents, the other ${100 - maximum}%, are in the paid plans.`;
   return (
     <p
       className={`flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-left text-[13px] leading-relaxed text-amber-900 ${className}`}

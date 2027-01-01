@@ -25,7 +25,7 @@ export function UpgradeLink({
   return (
     <Link
       href="/plan"
-      className={`relative z-10 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-amber-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-amber-600 ${className}`}
+      className={`relative z-10 inline-flex min-h-11 items-center sm:min-h-10 justify-center gap-1.5 rounded-full bg-amber-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-amber-600 ${className}`}
     >
       <Lock aria-hidden="true" className="size-3.5" />
       {children}

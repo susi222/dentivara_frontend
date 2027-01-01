@@ -155,6 +155,23 @@ export function ProfileMenu({
               </Link>
             </div>
           )}
+          {/* The legal pages, also inside the app (QA bug list, Dec 2026). */}
+          <div className="border-ink-100 border-t p-1.5">
+            {[
+              ["/privacy", "Privacy Policy"],
+              ["/terms", "Terms of Service"],
+            ].map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="text-ink-700 hover:bg-ink-100 hover:text-ink-950 flex min-h-10 items-center rounded-lg px-2 text-sm"
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
           <div className="border-ink-100 border-t p-1.5">
             <LogoutButton redirectTo={logoutTo} />
           </div>
