@@ -54,6 +54,8 @@ type Action =
   | "payment_failed"
   | "plan_cancelled"
   | "refund_failed"
+  | "payment_disputed"
+  | "dispute_closed"
   | "email_preference_changed"
   | "renewal_reminder_sent"
   | "plan_ending_email_sent"
@@ -181,6 +183,8 @@ const FILTERS: { label: string; actions: Action[] }[] = [
       "payment_failed",
       "plan_cancelled",
       "refund_failed",
+      "payment_disputed",
+      "dispute_closed",
       "renewal_reminder_sent",
       "plan_ending_email_sent",
     ],
@@ -215,6 +219,8 @@ const STYLE: Record<Action, { icon: LucideIcon; tone: string }> = {
   payment_failed: { icon: Ban, tone: "bg-red-50 text-red-700" },
   plan_cancelled: { icon: Gem, tone: "bg-amber-50 text-amber-700" },
   refund_failed: { icon: Ban, tone: "bg-red-50 text-red-700" },
+  payment_disputed: { icon: ShieldAlert, tone: "bg-red-50 text-red-700" },
+  dispute_closed: { icon: Gem, tone: "bg-sky-50 text-sky-700" },
   email_preference_changed: { icon: UserCog, tone: "bg-sky-50 text-sky-700" },
   renewal_reminder_sent: { icon: MailCheck, tone: "bg-sky-50 text-sky-700" },
   plan_ending_email_sent: {
@@ -379,6 +385,13 @@ function describe(entry: Entry): ReactNode {
           A refund for {target} failed (cancelled by {actor})
         </>
       );
+    case "payment_disputed":
+      // The buyer's bank took the payment back (a chargeback): the plan is paused. The detail
+      // chip gives the amount and the bank's reason. Answer it in Stripe before its deadline.
+      return <>{target} disputed a payment with their bank</>;
+    case "dispute_closed":
+      // The detail chip says who won (won: the plan is back; lost: it stays ended).
+      return <>The bank decided {target}&apos;s payment dispute</>;
     case "renewal_reminder_sent":
       // Sent by the daily job; the detail chip says which plan and when it renews.
       return <>&ldquo;Your plan renews soon&rdquo; emailed to {target}</>;

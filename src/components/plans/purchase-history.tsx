@@ -9,6 +9,11 @@ const STATUS: Record<Purchase["status"], { label: string; tone: string }> = {
   active: { label: "Active", tone: "bg-emerald-100 text-emerald-800" },
   expired: { label: "Expired", tone: "bg-ink-100 text-ink-700" },
   ended: { label: "Ended early", tone: "bg-ink-100 text-ink-700" },
+  // The payment was disputed with the bank (a chargeback): paused until the bank decides.
+  disputed: {
+    label: "Paused: payment disputed",
+    tone: "bg-amber-100 text-amber-800",
+  },
   bought: { label: "Bought", tone: "bg-aqua-100 text-aqua-800" },
 };
 

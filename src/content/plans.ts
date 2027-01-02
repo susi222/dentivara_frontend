@@ -235,8 +235,11 @@ export type Purchase = {
   /** The plan was cancelled (it runs to the end of the month it was in, or ended at once). */
   cancelledAt?: string | null;
   createdAt: string;
-  /** Services are "bought"; plans are "active", "expired" or "ended" (stopped early). */
-  status: "active" | "expired" | "ended" | "bought";
+  /**
+   * Services are "bought"; plans are "active", "expired", "ended" (stopped early) or
+   * "disputed" (paused: the payment was disputed with the bank).
+   */
+  status: "active" | "expired" | "ended" | "disputed" | "bought";
   /** Money given back for it, if any (from older servers: missing). */
   refund?: {
     amountCents: number;
