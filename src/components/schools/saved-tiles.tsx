@@ -2,7 +2,8 @@
 
 import { Bookmark, CalendarClock, Coins, Scale } from "lucide-react";
 import { StatTiles } from "@/components/ui/stat-tiles";
-import { deadline, SOON_DAYS } from "@/lib/schools/deadline";
+import { WINDOWS } from "@/lib/dashboard/next-deadlines";
+import { deadline } from "@/lib/schools/deadline";
 import { tuitionHeadline } from "@/lib/schools/format";
 import { useSavedSchools } from "./saved-schools";
 
@@ -14,9 +15,11 @@ export function SavedTiles() {
   const { status, schools } = useSavedSchools();
   const ready = status === "ready";
 
+  // The same window and words as the dashboard's "3 months" tab (QA bug 20).
+  const window = WINDOWS.quarter;
   const soon = schools.filter((school) => {
     const d = deadline(school.deadlineDate);
-    return d.status === "upcoming" && d.daysLeft <= SOON_DAYS;
+    return d.status === "upcoming" && d.daysLeft <= window.days;
   }).length;
 
   const amounts = schools
@@ -64,8 +67,8 @@ export function SavedTiles() {
           label: "Deadline alerts",
           note:
             soon === 0
-              ? `No deadlines in the next ${SOON_DAYS} days`
-              : `${soon} ${soon === 1 ? "deadline" : "deadlines"} in the next ${SOON_DAYS} days`,
+              ? `No deadlines in the next ${window.label}`
+              : `${soon} ${soon === 1 ? "deadline" : "deadlines"} in the next ${window.label}`,
           tone: "amber",
         },
         {

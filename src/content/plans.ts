@@ -164,6 +164,26 @@ export const SERVICE_CARDS: ServiceCard[] = [
   },
 ];
 
+/** What Pro (and so Premium) already includes of each single service (see the Pro card). */
+export const INCLUDED_IN_PRO: Record<ServiceId, string> = {
+  interview_prep: "interview prep",
+  mock_interview: "2 mock interviews",
+  bench_prep: "bench test guidance and 4 reviews",
+  documents: "documents prep and review",
+  caapid_filing: "CAAPID application prep and review",
+};
+
+/** "interview prep, 2 mock interviews, …": everything Pro includes, for one sentence. */
+export const INCLUDED_LIST = Object.values(INCLUDED_IN_PRO).join(", ");
+
+/**
+ * Beside a single service when Pro or Premium is in the cart or in use: it's already included,
+ * so it's only worth buying as an extra session.
+ */
+export function includedNote(service: ServiceId, planName: string): string {
+  return `${planName} already includes ${INCLUDED_IN_PRO[service]}. Add this only if you want an extra session.`;
+}
+
 /** What a super admin can give by hand: every plan and service, with its price. */
 export const GRANTABLE: { id: PaidPlanId | ServiceId; label: string }[] = [
   { id: "monthly", label: "Monthly plan ($20, 1 month)" },
@@ -267,9 +287,12 @@ export const CANCEL_RULES: Record<PaidPlanId, string> = {
     "The months started so far are charged (one twelfth of the price each) and the rest is refunded to your card. Your plan stays open to the end of the month it's in.",
 };
 
-/** Plans that renew automatically unless the user unticks it: Monthly only. */
+/**
+ * Plans that renew automatically unless the user unticks it: none. The box starts unticked for
+ * every plan, so renewal is the user's own choice (QA bug 36).
+ */
 export const RENEWS_BY_DEFAULT: Record<PaidPlanId, boolean> = {
-  monthly: true,
+  monthly: false,
   yearly: false,
   pro: false,
   premium: false,

@@ -113,10 +113,11 @@ export default function PrivacyPage() {
               "Yes, to create an account",
             ],
             [
-              "Contact and location",
-              "Phone number, U.S. state (or outside the U.S.), time zone",
-              "No",
+              "Phone number",
+              "Your mobile number with its country code. One account per number, so it helps keep each account to one person; we may also use it to contact you about your account or a session you booked",
+              "Yes, to create an account",
             ],
+            ["Location", "U.S. state (or outside the U.S.), time zone", "No"],
             ["Gender", "Female, male, non-binary or prefer not to say", "No"],
             [
               "Exams and scores",

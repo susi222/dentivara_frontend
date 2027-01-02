@@ -3,6 +3,7 @@
 import { Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { UnsubscribeReason } from "@/components/emails/unsubscribe-reason";
+import { SaveIndicator } from "@/components/status/save-indicator";
 import { redirectToLogin } from "@/lib/auth/client";
 import { load } from "@/lib/load";
 
@@ -14,6 +15,8 @@ import { load } from "@/lib/load";
 export function EmailChoice() {
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  // "Saved" once a change went through (QA bug 22).
+  const [savedOnce, setSavedOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Set after turning them off: the record the optional reason is saved to.
   const [unsubscribeId, setUnsubscribeId] = useState<string | null>(null);
@@ -54,6 +57,7 @@ export function EmailChoice() {
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json().catch(() => ({}));
       setOn(value);
+      setSavedOnce(true);
       setUnsubscribeId(
         !value && typeof data.unsubscribeId === "string"
           ? data.unsubscribeId
@@ -92,6 +96,10 @@ export function EmailChoice() {
             />
             <span>Send me tips and updates by email</span>
           </label>
+          <SaveIndicator
+            state={busy ? "saving" : savedOnce && !error ? "saved" : "idle"}
+            className="mt-1"
+          />
           <p className="text-ink-600 mt-2 text-xs">
             Emails about your account and payments (sign-in codes, receipts,
             renewal reminders) are always sent.

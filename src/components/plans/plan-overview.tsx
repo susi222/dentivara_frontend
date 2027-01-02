@@ -11,6 +11,7 @@ import {
   BUY_NOTE,
   FREE_LIMITS,
   formatPrice,
+  INCLUDED_LIST,
   PAY_NOTE,
   PLAN_CARDS,
   PLAN_NAMES,
@@ -167,6 +168,14 @@ export function PlanOverview() {
 
     const { plan, startedAt, expiresAt, purchases } = state.summary;
     const free = plan === "free";
+    // Pro or Premium in the cart, or in use: the single services are already part of it.
+    const coveringPlan =
+      planInCart === "pro" || planInCart === "premium"
+        ? planInCart
+        : plan === "pro" || plan === "premium"
+          ? plan
+          : null;
+    const coveringName = coveringPlan === "premium" ? "Premium" : "Pro";
     const cancelled = state.summary.cancelled === true;
     // The upgrade price of each plan the user can move to (Free: the list price).
     const upgradeTo = (id: PlanId) =>
@@ -293,8 +302,10 @@ export function PlanOverview() {
             />
             {payments.enabled && cart.items.length > 0 && (
               <a
+                id="go-to-cart"
                 href="#cart"
-                className="bg-aqua-50 text-aqua-800 ring-aqua-300 hover:bg-aqua-100 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1"
+                // Wide screens show "View cart" beside the plan box at the top instead.
+                className="lg:hidden bg-aqua-50 text-aqua-800 ring-aqua-300 hover:bg-aqua-100 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1"
               >
                 <ShoppingCart aria-hidden="true" className="size-4" />
                 Go to cart ({cart.items.length}) · {formatPrice(cartTotalCents)}
@@ -417,6 +428,12 @@ export function PlanOverview() {
           <p className="text-ink-700 mt-1 text-sm">
             Available on any plan, Free included. {SERVICE_TERMS}
           </p>
+          {coveringPlan && (
+            <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              {coveringName} already includes every one of these (
+              {INCLUDED_LIST}). Add one only if you want an extra session.
+            </p>
+          )}
           <ul className="divide-ink-100 mt-3 divide-y">
             {SERVICE_CARDS.map((s) => (
               <li
@@ -459,6 +476,8 @@ export function PlanOverview() {
               planInCart && setRenewChoice({ plan: planInCart, renew: value })
             }
             onRemove={cart.remove}
+            onClear={cart.clear}
+            includedIn={coveringPlan ? coveringName : null}
             upgrade={cartUpgrade}
           />
         )}

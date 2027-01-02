@@ -105,10 +105,10 @@ export function PlanCards() {
         within 7 days; after that, the months started are charged and the rest
         is refunded. Monthly is not refundable.{" "}
         <Link
-          href="/terms#payments"
+          href="/refunds"
           className="text-aqua-700 font-semibold underline underline-offset-2"
         >
-          Payment and refund terms
+          Refund policy
         </Link>
       </p>
     </>

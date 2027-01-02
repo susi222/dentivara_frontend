@@ -2,8 +2,9 @@ import { Suspense, type ReactNode } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 
 /**
- * The top of a signed-in page: a soft mint gradient band with a welcome line, a serif title and
- * the intro on the left, an illustration on the right, and optional stat tiles underneath.
+ * The top of a signed-in page: a soft mint gradient band with an optional line above the serif
+ * title (the welcome line, on home pages only: QA bug 20) and the intro on the left, an
+ * illustration on the right, and optional stat tiles underneath.
  */
 export function PageHero({
   eyebrow,
@@ -11,9 +12,8 @@ export function PageHero({
   children,
   art,
   tiles,
-  headingFont = "display",
 }: {
-  /** A short line above the title. Defaults to "Welcome, {name} 👋". */
+  /** A short line above the title, e.g. <Welcome /> on a home page. None by default. */
   eyebrow?: ReactNode;
   title: ReactNode;
   /** The intro under the title. */
@@ -21,8 +21,6 @@ export function PageHero({
   art: ReactNode;
   /** A row of stat tiles under the title (StatTiles). */
   tiles?: ReactNode;
-  /** "heading": the bold sans-serif used on the dashboard instead of the serif. */
-  headingFont?: "display" | "heading";
 }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-[#dff1fc] via-[#f1f7fa] to-[#e6eff4]">
@@ -62,20 +60,12 @@ export function PageHero({
       <div className="relative mx-auto w-full max-w-6xl px-5 pt-5 pb-4 sm:px-8 md:pt-6">
         <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
           <div className="min-w-0">
-            <p className="text-ink-900 mb-1.5 text-sm font-semibold sm:mb-2 sm:text-base">
-              {eyebrow ?? (
-                <Suspense fallback={<span className="invisible">Welcome</span>}>
-                  <Welcome />
-                </Suspense>
-              )}
-            </p>
-            <h1
-              className={`text-ink-950 text-[1.9rem] leading-[1.1] tracking-tight sm:text-[2.75rem] ${
-                headingFont === "heading"
-                  ? "font-heading font-bold tracking-[-0.025em]"
-                  : "font-display font-semibold"
-              }`}
-            >
+            {eyebrow && (
+              <p className="text-ink-900 mb-1.5 text-sm font-semibold sm:mb-2 sm:text-base">
+                {eyebrow}
+              </p>
+            )}
+            <h1 className="text-ink-950 font-display text-[1.9rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.75rem]">
               {title}
             </h1>
             <div className="text-ink-700 mt-2 max-w-xl text-sm leading-relaxed sm:text-base">
@@ -105,7 +95,16 @@ export function PageHero({
   );
 }
 
-async function Welcome() {
+/** "Welcome, {name} 👋": the line above the title on home pages (dashboard, admin, instructor). */
+export function Welcome() {
+  return (
+    <Suspense fallback={<span className="invisible">Welcome</span>}>
+      <WelcomeName />
+    </Suspense>
+  );
+}
+
+async function WelcomeName() {
   const user = await getCurrentUser();
   return (
     <>

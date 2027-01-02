@@ -4,7 +4,7 @@ import { AdminGate } from "@/components/admin/admin-gate";
 import { AdminUserList } from "@/components/admin/admin-user-list";
 import { ProfileArt } from "@/components/illustrations/images";
 import { AdminHeader } from "@/components/admin/admin-header";
-import { PageHero } from "@/components/layout/page-hero";
+import { PageHero, Welcome } from "@/components/layout/page-hero";
 
 export const metadata: Metadata = { title: "Admin: users" };
 
@@ -20,7 +20,11 @@ export default function AdminPage() {
           <AdminGate>
             {(viewer) => (
               <>
-                <PageHero title="Users" art={<ProfileArt className="w-full" />}>
+                <PageHero
+                  eyebrow={<Welcome />}
+                  title="Users"
+                  art={<ProfileArt className="w-full" />}
+                >
                   Everyone who has signed up (applicants and instructors), with
                   the details from their profile. Open a user to see their full
                   profile and the schools they&apos;re applying to.

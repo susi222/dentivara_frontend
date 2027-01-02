@@ -74,8 +74,8 @@ describe("landing page", () => {
       within(plans).getByText(/refunded in full if you cancel within 7 days/),
     ).toBeInTheDocument();
     expect(
-      within(plans).getByRole("link", { name: "Payment and refund terms" }),
-    ).toHaveAttribute("href", "/terms#payments");
+      within(plans).getByRole("link", { name: "Refund policy" }),
+    ).toHaveAttribute("href", "/refunds");
   });
 
   it("switches the plan price between yearly and monthly", async () => {

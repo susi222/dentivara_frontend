@@ -85,7 +85,9 @@ export function AppHeader({
 
       {/* Wide screens have no top bar: the plan stays in the top-right corner while the page
           scrolls (below dialogs, which open on top of everything). */}
-      <div className="fixed top-4 right-6 z-20 hidden lg:block">
+      <div className="fixed top-4 right-6 z-20 hidden items-center gap-3 lg:flex">
+        {/* Pages can put a button here, beside the plan (My plan's "View cart"). */}
+        <div id="corner-slot" className="contents" />
         <Suspense fallback={null}>
           <CurrentPlan placement="corner" />
         </Suspense>

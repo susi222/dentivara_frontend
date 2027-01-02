@@ -55,9 +55,20 @@ async function load() {
 /** The last save/remove request sent; the next one waits for it. */
 let pending: Promise<unknown> = Promise.resolve();
 
+/**
+ * Schools being saved or removed right now: their buttons say "Saving…" and can't be pressed
+ * again until the server answers (QA bug 22: no double clicks).
+ */
+let busy: readonly string[] = [];
+const NOT_BUSY: readonly string[] = [];
+function setBusy(slug: string, on: boolean) {
+  busy = on ? [...busy, slug] : busy.filter((s) => s !== slug);
+  listeners.forEach((listener) => listener());
+}
+
 /** Saves or removes a school; returns false (and restores the list) if the server refused. */
 async function toggle(school: SchoolSummary): Promise<boolean> {
-  if (state.status !== "ready") return false;
+  if (state.status !== "ready" || busy.includes(school.slug)) return false;
   const before = state.schools;
   const saved = before.some((s) => s.slug === school.slug);
   // Free and already at the limit: say so at once, instead of showing "Saved" and taking it
@@ -74,6 +85,7 @@ async function toggle(school: SchoolSummary): Promise<boolean> {
       ? before.filter((s) => s.slug !== school.slug)
       : [school, ...before],
   });
+  setBusy(school.slug, true);
   try {
     // The list updates at once, but requests go to the server one at a time, in click order:
     // two quick saves could otherwise be stored in the wrong order ("most recent first").
@@ -106,6 +118,8 @@ async function toggle(school: SchoolSummary): Promise<boolean> {
       });
     }
     return false;
+  } finally {
+    setBusy(school.slug, false);
   }
 }
 
@@ -123,6 +137,11 @@ export function useSavedSchools() {
     () => state,
     () => SERVER_STATE,
   );
+  const working = useSyncExternalStore(
+    subscribe,
+    () => busy,
+    () => NOT_BUSY,
+  );
   useEffect(() => {
     void load();
   }, []);
@@ -130,6 +149,8 @@ export function useSavedSchools() {
     status: current.status,
     schools: current.schools,
     isSaved: (slug: string) => current.schools.some((s) => s.slug === slug),
+    /** Being saved or removed right now. */
+    isBusy: (slug: string) => working.includes(slug),
     toggle,
     retry,
   };

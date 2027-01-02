@@ -304,11 +304,14 @@ export default function TermsPage() {
 
       <LegalSection {...s.payments}>
         <p>
-          Prices are in US dollars and shown on My plan before you pay. You pay
-          by card on the secure page of our payment provider, Stripe; DentiVara
-          never sees or stores your card number. Fees charged by schools,
-          CAAPID, exam providers or credential evaluators are separate and are
-          never paid through DentiVara.
+          Prices are in US dollars and shown on My plan before you pay. On the
+          payment page, Stripe may show the price in your own currency (for
+          example Indian rupees) at a rate fixed for that payment, and charge
+          you that amount; a refund is paid back in the same currency at the
+          same rate. You pay on the secure page of our payment provider, Stripe;
+          DentiVara never sees or stores your card number. Fees charged by
+          schools, CAAPID, exam providers or credential evaluators are separate
+          and are never paid through DentiVara.
         </p>
         <h3>How plans are counted</h3>
         <p>
@@ -320,12 +323,12 @@ export default function TermsPage() {
         </p>
         <h3>Automatic renewal</h3>
         <p>
-          Monthly renews automatically unless you untick it when you buy.
-          Yearly, Pro and Premium renew only if you choose it. A renewing plan
-          is charged its full price to the card you used, on the day after its
-          last day, until you turn auto-renew off on My plan. We email you 30
-          days before a yearly plan renews. If a renewal payment fails, your
-          plan stays open for 3 days while the card is tried again.
+          A plan renews automatically only if you choose it (the box is unticked
+          to start with). A renewing plan is charged its full price to the card
+          you used, on the day after its last day, until you turn auto-renew off
+          on My plan. We email you 30 days before a yearly plan renews. If a
+          renewal payment fails, your plan stays open for 3 days while the card
+          is tried again.
         </p>
         <h3>Cancelling and refunds</h3>
         <ul>
@@ -344,8 +347,12 @@ export default function TermsPage() {
           </li>
           <li>
             My plan shows the exact refund before you confirm. Refunds go back
-            to the card you paid with and usually arrive in 5 to 10 business
-            days.
+            the way you paid, in the same currency, and card refunds usually
+            arrive in 5 to 10 business days. Our{" "}
+            <Link href="/refunds" className={link}>
+              refund policy
+            </Link>{" "}
+            explains every case with examples.
           </li>
         </ul>
         <h3>Upgrades</h3>

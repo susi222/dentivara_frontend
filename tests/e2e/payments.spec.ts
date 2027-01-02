@@ -32,12 +32,19 @@ const stripeOnly = (project: string) =>
 /** On Stripe's payment page: fills in a test card and pays. Returns Stripe's form frame. */
 async function payOnStripe(page: Page, card: string) {
   await page.waitForURL(/checkout\.stripe\.com/, { timeout: 60_000 });
-  // Stripe's form is in one of its frames: the one with the "Card" choice.
+  // Stripe's form is in one of its frames: the one with the "Card" choice, or (when card is
+  // the only way to pay, e.g. with the local-currency choice shown) the card number box.
   let form: Frame | undefined;
   await expect(async () => {
     for (const frame of page.frames()) {
       const tab = frame.getByRole("button", { name: "Card", exact: true });
-      if ((await tab.count().catch(() => 0)) > 0) form = frame;
+      const box = frame.locator('input[name="number"]');
+      if (
+        (await tab.count().catch(() => 0)) > 0 ||
+        (await box.count().catch(() => 0)) > 0
+      ) {
+        form = frame;
+      }
     }
     expect(form).toBeDefined();
   }).toPass({ timeout: 45_000 });
@@ -102,7 +109,10 @@ test("pays for Monthly with a test card, then cancels it (no refund, open to its
   await billing(page, "Monthly");
   await page.getByRole("button", { name: "Add Monthly plan to cart" }).click();
   const cart = page.getByRole("region", { name: /cart/i });
-  await expect(page.getByText("Renew automatically")).toBeVisible();
+  // Unticked to start with (QA bug 36): renewal is the user's own choice.
+  const renewBox = page.getByRole("checkbox", { name: /Renew automatically/ });
+  await expect(renewBox).not.toBeChecked();
+  await renewBox.check();
   await page.getByRole("button", { name: "Pay $20" }).click();
 
   await payOnStripe(page, "4242424242424242");
@@ -162,6 +172,13 @@ test("pays for Yearly, sees the upgrade price, and cancels within 7 days for a f
       .first(),
   ).toBeVisible();
 
+  // The plan box in the top-right corner shows the new plan.
+  const planBox = (name: string) =>
+    page
+      .getByRole("link", { name: new RegExp(`^Current plan: ${name}\\.`) })
+      .filter({ visible: true });
+  await expect(planBox("Yearly")).toBeVisible();
+
   // Within 7 days: the full $200 back, and the plan ends today.
   await page.getByRole("button", { name: "Cancel my plan" }).click();
   const panel = page.getByRole("group", { name: "Cancel your Yearly plan?" });
@@ -175,6 +192,9 @@ test("pays for Yearly, sees the upgrade price, and cancels within 7 days for a f
   await expect(
     page.getByText(/\$200 is on its way back to how you paid/),
   ).toBeVisible();
+  // The corner box changes to Free straight away, without reloading (QA bug 8).
+  await expect(planBox("Free")).toBeVisible({ timeout: 15_000 });
+  await expect(planBox("Yearly")).toHaveCount(0);
 });
 
 test("a declined card shows Stripe's error and adds nothing", async ({
@@ -222,8 +242,14 @@ test("a floating View cart button shows what's in the cart and jumps to it", asy
   await expect(
     page.getByRole("heading", { name: "Your cart" }),
   ).toBeInViewport();
-  // With the cart on screen, the button steps aside.
-  await expect(jump).toHaveCount(0);
+  if (info.project.name === "desktop") {
+    // Wide screens: it stays at the top beside the plan box, in place of "Go to cart".
+    await expect(jump).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Go to cart/ })).toBeHidden();
+  } else {
+    // Phones and tablets: with the cart on screen, the floating button steps aside.
+    await expect(jump).toHaveCount(0);
+  }
 });
 
 test("the tips box starts unticked at sign-up; the email's link unsubscribes at once and saves why", async ({

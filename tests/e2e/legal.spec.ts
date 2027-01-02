@@ -95,6 +95,48 @@ test("the About page says who runs DentiVara and is linked from the footer", asy
   ).toEqual([]);
 });
 
+test("the refund policy is open to everyone, linked from the footer, and readable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Refund policy" })
+    .click();
+  await expect(page).toHaveURL(/\/refunds$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Refund policy" }),
+  ).toBeVisible();
+  for (const heading of [
+    "Plans",
+    "Upgrades",
+    "Single services",
+    "How the money comes back",
+  ]) {
+    await expect(
+      page.getByRole("heading", { level: 2, name: new RegExp(`${heading}$`) }),
+    ).toBeVisible();
+  }
+  await expect(
+    page.getByRole("region", { name: "Refunds for plans" }),
+  ).toBeVisible();
+
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(
+    violations
+      .filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
+      .map((v) => v.id),
+  ).toEqual([]);
+});
+
 test("the privacy policy describes the app's real data features", async ({
   page,
 }) => {

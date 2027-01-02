@@ -9,6 +9,7 @@ const PUBLIC_PAGES = [
   "/about",
   "/privacy",
   "/terms",
+  "/refunds",
 ];
 
 /** /sitemap.xml: the pages search engines should list. */

@@ -554,7 +554,9 @@ export function ProfileEditor({
                         href={`#${section.id}`}
                         className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap shadow-[0_6px_16px_-12px_rgb(11_53_80/0.5)] transition-colors ${
                           complete
-                            ? "border-aqua-300 bg-aqua-50 text-aqua-700"
+                            ? // Done: filled dark blue with white text, so done and to-do
+                              // sections stand apart at a glance (QA bug 5).
+                              "border-aqua-700 bg-aqua-700 hover:bg-aqua-800 hover:border-aqua-800 text-white"
                             : "border-ink-200 text-ink-700 hover:border-ink-900 bg-white"
                         }`}
                       >

@@ -53,6 +53,12 @@ export function Footer() {
           >
             Terms of Service
           </Link>
+          <Link
+            href="/refunds"
+            className="inline-flex min-h-11 -my-2.5 items-center underline-offset-2 hover:text-white hover:underline"
+          >
+            Refund policy
+          </Link>
           <span>© {siteConfig.name} (working name)</span>
         </p>
       </div>

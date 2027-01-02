@@ -19,6 +19,7 @@ vi.mock("@/components/schools/saved-schools", () => ({
     status: "ready",
     schools: [],
     isSaved: () => false,
+    isBusy: () => false,
     toggle: vi.fn(),
     retry: vi.fn(),
   }),

@@ -30,7 +30,6 @@ export default function DashboardPage({
                 <WelcomeName />
               </Suspense>
             }
-            headingFont="heading"
             title={
               // A longer title than other pages have, so it is smaller beside the picture.
               <span className="block max-sm:text-[1.65rem] sm:max-xl:text-[2rem]">

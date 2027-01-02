@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PrepArt } from "@/components/illustrations/images";
 import { Logo } from "@/components/layout/logo";
-import { PageHero } from "@/components/layout/page-hero";
+import { PageHero, Welcome } from "@/components/layout/page-hero";
 import { ProfileMenu } from "@/components/layout/profile-menu";
 import { homeFor, isInstructorRole, ROLE_LABELS } from "@/lib/admin/types";
 import { requireUser } from "@/lib/auth/dal";
@@ -46,6 +46,7 @@ async function InstructorHome() {
       </header>
       <main id="main" className="bg-enamel flex-1">
         <PageHero
+          eyebrow={<Welcome />}
           title={`${roleName} home`}
           art={<PrepArt className="w-full" />}
         >

@@ -1,10 +1,11 @@
 "use client";
 
-import { Lock, ShoppingCart, TriangleAlert, X } from "lucide-react";
+import { Lock, ShoppingCart, Trash2, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
   formatPrice,
+  includedNote,
   PLAN_LENGTH,
   PRICE_CENTS,
   RENEWAL_CADENCE,
@@ -41,6 +42,8 @@ export function Cart({
   renew,
   onRenewChange,
   onRemove,
+  onClear,
+  includedIn = null,
   upgrade,
 }: {
   items: CartItem[];
@@ -49,6 +52,10 @@ export function Cart({
   renew: boolean;
   onRenewChange: (renew: boolean) => void;
   onRemove: (item: CartItem) => void;
+  /** Empties the cart ("Clear cart", after a confirmation). */
+  onClear: () => void;
+  /** "Pro" or "Premium" when one is in the cart or in use: it already includes the services. */
+  includedIn?: string | null;
   /** The plan in the cart replaces the plan in use: its price after credit. */
   upgrade?: {
     plan: CartItem;
@@ -69,6 +76,18 @@ export function Cart({
   const priceOf = (item: CartItem) =>
     (prices as Partial<Record<CartItem, number>>)[item] ?? PRICE_CENTS[item];
   const plan = items.find(isPlanItem);
+
+  // Empties the cart in one go, after asking (QA bug 4): shown from 2 items, where removing
+  // them one by one starts to be a chore.
+  function clearCart() {
+    if (
+      window.confirm(
+        `Remove all ${items.length} items from your cart? Nothing has been paid for them.`,
+      )
+    ) {
+      onClear();
+    }
+  }
 
   async function pay() {
     setPaying(true);
@@ -110,14 +129,27 @@ export function Cart({
       aria-labelledby="cart"
       className="border-aqua-200 shadow-soft rounded-3xl border bg-white p-6"
     >
-      <h2
-        id="cart"
-        tabIndex={-1}
-        className="text-ink-950 flex items-center gap-2 text-lg font-semibold focus:outline-none"
-      >
-        <ShoppingCart aria-hidden="true" className="text-aqua-600 size-5" />
-        Your cart
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2
+          id="cart"
+          tabIndex={-1}
+          className="text-ink-950 flex items-center gap-2 text-lg font-semibold focus:outline-none"
+        >
+          <ShoppingCart aria-hidden="true" className="text-aqua-600 size-5" />
+          Your cart
+        </h2>
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={clearCart}
+            disabled={paying}
+            className="text-ink-600 hover:bg-ink-50 hover:text-ink-900 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold disabled:opacity-50"
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+            Clear cart
+          </button>
+        )}
+      </div>
       <ul className="divide-ink-100 mt-3 divide-y">
         {items.map((item) => (
           <li key={item} className="flex items-center gap-3 py-3 text-sm">
@@ -130,6 +162,11 @@ export function Cart({
                   ? `Starts when you pay, lasts ${PLAN_LENGTH[item]}`
                   : "One session, to use within 1 month"}
               </span>
+              {includedIn && !isPlanItem(item) && (
+                <span className="mt-0.5 block text-xs font-medium text-amber-800">
+                  {includedNote(item, includedIn)}
+                </span>
+              )}
               {upgrade?.plan === item && (
                 <span className="text-aqua-800 mt-0.5 block text-xs font-medium">
                   Upgrade from {upgrade.fromName}
@@ -208,6 +245,13 @@ export function Cart({
             className="text-aqua-800 font-medium underline underline-offset-2"
           >
             payment and refund terms
+          </Link>
+          . Every case is explained in our{" "}
+          <Link
+            href="/refunds"
+            className="text-aqua-800 font-medium underline underline-offset-2"
+          >
+            refund policy
           </Link>
           .
         </p>

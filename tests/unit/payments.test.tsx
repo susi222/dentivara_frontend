@@ -241,7 +241,7 @@ describe("automatic renewal", () => {
     purchases: [],
   });
 
-  it("ticks renewal for Monthly in the cart, and sends the choice", async () => {
+  it("leaves renewal unticked for Monthly in the cart (QA bug 36), and sends the choice", async () => {
     const fetch = server({
       "/api/plan": () => freeSummary,
       "/api/payments/config": () => ({ enabled: true, testMode: true }),
@@ -253,7 +253,7 @@ describe("automatic renewal", () => {
       await screen.findByRole("button", { name: "Add Monthly plan to cart" }),
     );
     const box = screen.getByRole("checkbox", { name: /Renew automatically/ });
-    expect(box).toBeChecked();
+    expect(box).not.toBeChecked();
     expect(box).toHaveAccessibleName(/every month \(\$20\)/);
     fireEvent.click(box);
     fireEvent.click(screen.getByRole("button", { name: "Pay $20" }));
@@ -269,7 +269,7 @@ describe("automatic renewal", () => {
     )!;
     expect(JSON.parse(String(checkout[1]!.body))).toEqual({
       items: ["monthly"],
-      renew: false,
+      renew: true,
     });
   });
 

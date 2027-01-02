@@ -160,6 +160,7 @@ export function ProfileMenu({
             {[
               ["/privacy", "Privacy Policy"],
               ["/terms", "Terms of Service"],
+              ["/refunds", "Refund policy"],
             ].map(([href, label]) => (
               <Link
                 key={href}
